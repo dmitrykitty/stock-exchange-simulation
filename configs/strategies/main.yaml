@@ -1,0 +1,20 @@
+# Cells of the main study; every cell changes one thing against base.yaml. Protocol: docs/plans/strategies_protocol.md
+base: {}
+# Q2: how long the analysis of a partner's results takes (base 0.5 session)
+processing_0: {news: {processing: 0.0}}
+processing_1: {news: {processing: 1.0}}
+processing_2: {news: {processing: 2.0}}
+processing_3: {news: {processing: 3.0}}
+# Q3: how many investors know the graph (base 50 of 500); they replace investors that only follow news
+share_2: {agents: {valuers_myopic: 190, valuers_network: 60}}
+share_20: {agents: {valuers_myopic: 100, valuers_network: 150}}
+share_30: {agents: {valuers_myopic: 50, valuers_network: 200}}
+share_38: {agents: {valuers_myopic: 10, valuers_network: 240}}
+# Q4: how slowly a company's own news spreads (base 5 sessions; 1 = everybody knows at once)
+diffusion_1: {news: {diffusion: 1}}
+diffusion_2: {news: {diffusion: 2}}
+diffusion_10: {news: {diffusion: 10}}
+diffusion_20: {news: {diffusion: 20}}
+# Q1: more trend followers instead of noise traders (base 50 trend, 100 noise)
+trend_100: {agents: {trend: 150, noise: 50}}
+trend_150: {agents: {trend: 200, noise: 0}}

@@ -1,0 +1,9 @@
+# When do prices speed up the most, if the news spreads faster or more slowly? (docs/plans/strategies_protocol.md)
+# python -m marketsim.analysis.strategy_checks tempo. The markets ``few`` and ``many`` of information.yaml, in which 2 or
+# 38% of the investors know the graph; everybody knows the news within 2, 5 or 10 sessions. Seeds no other series uses.
+few_2: {graphs: [supply50, supply50b], seeds: 2, agents: {valuers_myopic: 190, valuers_network: 60}, news: {diffusion: 2}}
+many_2: {graphs: [supply50, supply50b], seeds: 2, agents: {valuers_myopic: 10, valuers_network: 240}, news: {diffusion: 2}}
+few_5: {graphs: [supply50, supply50b], seeds: 2, agents: {valuers_myopic: 190, valuers_network: 60}, news: {diffusion: 5}}
+many_5: {graphs: [supply50, supply50b], seeds: 2, agents: {valuers_myopic: 10, valuers_network: 240}, news: {diffusion: 5}}
+few_10: {graphs: [supply50, supply50b], seeds: 2, agents: {valuers_myopic: 190, valuers_network: 60}, news: {diffusion: 10}}
+many_10: {graphs: [supply50, supply50b], seeds: 2, agents: {valuers_myopic: 10, valuers_network: 240}, news: {diffusion: 10}}

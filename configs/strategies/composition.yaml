@@ -1,0 +1,4 @@
+# Who has to be on the market for the results to hold (docs/plans/strategies_protocol.md): one losing or one winning group
+# is replaced with noise traders. Compared with ``base`` of the main study, same seeds.
+no_contrarian: {agents: {trend: 50, noise: 150}, news: {contrarian: 0}}
+no_trend: {agents: {trend: 50, noise: 150}, news: {contrarian: 50}}

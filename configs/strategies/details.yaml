@@ -1,0 +1,39 @@
+# Extra measurements that explain the results of the main study (exploratory, one seed). Protocol:
+# docs/plans/strategies_protocol.md. Run with marketsim.analysis.strategy_details.
+# Cells of the main study again, now with price responses, profit paths and the spread between investors
+base: {}
+processing_3: {news: {processing: 3.0}}
+share_2: {agents: {valuers_myopic: 190, valuers_network: 60}}
+share_38: {agents: {valuers_myopic: 10, valuers_network: 240}}
+diffusion_1: {news: {diffusion: 1}}
+diffusion_2: {news: {diffusion: 2}}
+diffusion_10: {news: {diffusion: 10}}
+diffusion_20: {news: {diffusion: 20}}
+trend_100: {agents: {trend: 150, noise: 50}}
+# Q2 x Q4: time of the analysis on markets with fast and slow news
+map_2_1: {news: {diffusion: 2, processing: 1.0}}
+map_10_1: {news: {diffusion: 10, processing: 1.0}}
+map_10_2: {news: {diffusion: 10, processing: 2.0}}
+map_10_3: {news: {diffusion: 10, processing: 3.0}}
+map_10_5: {news: {diffusion: 10, processing: 5.0}}
+map_20_1: {news: {diffusion: 20, processing: 1.0}}
+map_20_2: {news: {diffusion: 20, processing: 2.0}}
+map_20_3: {news: {diffusion: 20, processing: 3.0}}
+map_20_5: {news: {diffusion: 20, processing: 5.0}}
+# Q3 x Q4: how many know the graph on markets with fast and slow news
+crowd_2_2: {agents: {valuers_myopic: 190, valuers_network: 60}, news: {diffusion: 2}}
+crowd_2_38: {agents: {valuers_myopic: 10, valuers_network: 240}, news: {diffusion: 2}}
+crowd_10_2: {agents: {valuers_myopic: 190, valuers_network: 60}, news: {diffusion: 10}}
+crowd_10_38: {agents: {valuers_myopic: 10, valuers_network: 240}, news: {diffusion: 10}}
+# Does the result depend on a chosen parameter? Half and double of the base value
+gamma_low: {agents: {gamma: 0.01}}
+gamma_high: {agents: {gamma: 0.04}}
+# the smallest trade stays at 0.5% of wealth (threshold times max_weight)
+weight_low: {agents: {threshold: 0.1}, news: {max_weight: 0.05}}
+weight_high: {agents: {threshold: 0.025}, news: {max_weight: 0.20}}
+error_low: {agents: {valuation_std: 0.005}}
+error_high: {agents: {valuation_std: 0.02}}
+spread_low: {agents: {market_maker_spread_ticks: 20}}
+spread_high: {agents: {market_maker_spread_ticks: 80}}
+rate_low: {agents: {decision_rate: 1.0}}
+rate_high: {agents: {decision_rate: 4.0}}

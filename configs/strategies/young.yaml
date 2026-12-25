@@ -1,0 +1,7 @@
+# Is the graph worth most where prices are missing? 25 companies drawn for every run have 20 days of prices, as after an
+# IPO, the other 25 have 250. The control group estimates links from these prices without and with the graph, and once more
+# without the graph by the best estimate for prices alone (young_best, added after the first two were measured).
+# Protocol: docs/plans/strategies_protocol.md
+young_prices: {news: {control: empty_history, history: 250, young: 25}}
+young_graph: {news: {control: graph_history, history: 250, young: 25}}
+young_best: {news: {control: history, history: 250, young: 25}}

@@ -1,0 +1,6 @@
+# Do prices follow the graph because it is right, or only because many investors trade alike? Run with
+# python -m marketsim.analysis.strategy_checks placebo (docs/plans/strategies_protocol.md). The control group uses the true
+# graph at the usual times, but on what the partners did 20 to 250 sessions earlier. Seeds no other series uses.
+old: {graphs: [supply50, supply50b], seeds: 2, news: {control: old_graph}}
+old_many_graph: {graphs: [supply50, supply50b], seeds: 2, agents: {valuers_myopic: 10, valuers_network: 240}, news: {control: old_graph}}
+old_many: {graphs: [supply50, supply50b], seeds: 2, agents: {valuers_myopic: 10, valuers_network: 240}, news: {control: old_graph, swap: true}}

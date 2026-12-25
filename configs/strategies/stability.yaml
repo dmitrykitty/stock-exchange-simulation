@@ -1,0 +1,12 @@
+# When does the market leave its values, and does it come back? Base: 50 trend followers (10%) and 100 noise traders
+trend_5: {agents: {trend: 75, noise: 125}}
+trend_12: {agents: {trend: 110, noise: 90}}
+trend_14: {agents: {trend: 120, noise: 80}}
+trend_16: {agents: {trend: 130, noise: 70}}
+trend_18: {agents: {trend: 140, noise: 60}}
+trend_25: {agents: {trend: 175, noise: 25}}
+# 20% again, but the new trend followers replace investors that follow news
+trend_20_news: {agents: {trend: 150, valuers_myopic: 100}}
+# 10%, then 20% or 30% during sessions 30-60, then 10% again
+pulse_20: {news: {switchers: 50, switch_on: 30, switch_off: 60}}
+pulse_30: {news: {switchers: 100, switch_on: 30, switch_off: 60}}

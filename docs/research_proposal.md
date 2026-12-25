@@ -4,6 +4,8 @@
 **Zespół:** _(imiona i nazwiska — 4 osoby)_
 **Wersja:** 28 października 2026 r.
 
+> **Pierwotna propozycja.** Obecny raport bada wartość wiedzy o grafie dostawców i klientów na 50 spółkach: [raport](report/interim_report.pdf).
+
 ---
 
 ## Streszczenie

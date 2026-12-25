@@ -2,16 +2,30 @@
 
 Course project for "Symulacja systemów dyskretnych" (Discrete Systems Simulation), AGH.
 
-About 525 investors and 36 market makers trade the shares of 18 real US companies on simulated limit order books. **Nobody sets the stock prices**: they emerge from trades. During a run, the only real-world inputs are external signals: commodity prices (oil, gas, copper, gold) and the S&P 500 index. Agents know a **dependency graph** ("Delta moves 0.22% when Valero moves 1%") and update their valuations along it, so an oil shock travels from stock to stock **through trades**. We study how agent strategies, herding and capital concentration amplify, dampen or distort that wave.
+How much is it worth to know who supplies whom? 500 investors and 50 market makers trade the shares of 50 real US companies on simulated limit order books. **Nobody sets the stock prices**: they emerge from trades. The *values* of the companies follow their real returns of 2023–2026, and the news about them reaches different investors at different times. One of seven strategies knows a **graph of customers and suppliers** built from annual reports filed in 2022, and we measure what this knowledge earns, how prices change when more investors have it, and when trend followers push prices away from values.
 
-| Start here | |
+An earlier study in the same repository (18 companies, commodity prices, herding) asked how an oil shock travels along a dependency graph. Its code still runs and its documents are kept, but the current report does not use its model.
+
+| Current study: strategies and the value of the graph | |
 |---|---|
-| **Team checklist (Russian): start here** | [docs/team_checklist.md](docs/team_checklist.md) |
+| Report (Polish) | [docs/report/interim_report.pdf](docs/report/interim_report.pdf) |
+| How to rebuild tables, figures and the report | [docs/report/README.md](docs/report/README.md) |
+| Protocol: rules, expectations, results (Russian) | [docs/plans/strategies_protocol.md](docs/plans/strategies_protocol.md) |
+| The model in code | [news.py](src/marketsim/sim/news.py), [base.yaml](configs/strategies/base.yaml) |
+| The graph | [data/graph/supply50](data/graph/supply50) |
+| All simulations of the study | [scripts/run_strategy_study.sh](scripts/run_strategy_study.sh) |
+
+| Earlier study: shocks on the graph of 18 companies | |
+|---|---|
 | Plain-language explainer (Russian) | [docs/model/explainer.md](docs/model/explainer.md) |
 | Model description (Russian) | [docs/model/model_description.md](docs/model/model_description.md) |
 | Research proposal (Polish) | [docs/research_proposal.md](docs/research_proposal.md) |
-| Progress overview with results (Polish) | [docs/progress_overview.md](docs/progress_overview.md) |
 | Main study protocol (Russian) | [docs/plans/main_study_protocol.md](docs/plans/main_study_protocol.md) |
+
+| Working on the project | |
+|---|---|
+| Progress overview with results of both studies (Polish) | [docs/progress_overview.md](docs/progress_overview.md) |
+| Team checklist (Russian) | [docs/team_checklist.md](docs/team_checklist.md) |
 | Plan, phases F0–F10, roles (Russian) | [docs/plans/overall_plan.md](docs/plans/overall_plan.md) |
 | Interfaces between parts | [docs/model/contracts.md](docs/model/contracts.md) |
 | **Repository rules** (team and AI agents) | [AGENTS.md](AGENTS.md) |
@@ -97,7 +111,7 @@ A contract is the interface through which one part of the project uses another. 
 | **K3** run log | `src/marketsim/sim/log_schema.py` | S | D1, O |
 | **K4** experiment config | `src/marketsim/experiments/config.py`, `configs/*.yaml` | S | everyone |
 
-## Companies
+## Companies of the earlier study
 
 18 companies, fixed on 2026-10-28 (`data/mapping/companies.csv`). Every one has complete daily prices for 2021–2025 (1255 NYSE trading days, no gaps) and a verified SIC code from SEC EDGAR.
 
@@ -114,7 +128,7 @@ A contract is the interface through which one part of the project uses another. 
 | 514 Data processing, internet | GOOGL, META | NVDA +0.09 (manual AI edge) |
 | 521CI Banks | JPM | market only (control company) |
 
-## Status
+## Status of the earlier study
 
 Phases F1–F9 are implemented: data, the dependency graph `real_v1`, the exchange (Python and C++), the
 single-asset market (F4), graph valuers on a chain (F5), the full 18-company network on the real signals

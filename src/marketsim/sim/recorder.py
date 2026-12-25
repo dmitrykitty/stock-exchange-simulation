@@ -75,6 +75,9 @@ class Recorder:
         if report.order_id:
             self._orders[report.order_id] = position
 
+    def asset_of(self, order_id: int) -> int:
+        return self.rows["orders"].columns["asset"][self._orders[order_id]]
+
     def fills(self, now: float, fills: np.ndarray) -> list[int]:
         """Update orders once per fill; return newly fully filled order IDs."""
         if not len(fills):

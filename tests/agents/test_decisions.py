@@ -125,6 +125,35 @@ def test_empty_book_has_integer_fallback_quotes_and_hold_sends_nothing():
     assert make_order(0.01, 10000, top, portfolio, s, np.random.default_rng(8)) is None
 
 
+def test_a_lonely_quote_moves_the_price_only_with_the_quote_rule():
+    from marketsim.agents.strategies import market_price
+
+    ex = PyExchange(1)
+    ex.submit(0, 1, int(Side.SELL), 5, 10_000, int(TimeInForce.GTC))
+    ex.submit(0, 2, int(Side.BUY), 5, 10_000, int(TimeInForce.GTC))  # last trade at 10000, empty book
+    assert market_price(ex, 1, one_sided="quote") == 10_000
+    ask = ex.submit(0, 1, int(Side.SELL), 5, 9_900, int(TimeInForce.GTC))[0].order_id
+    assert market_price(ex, 1) == 10_000 and market_price(ex, 1, one_sided="quote") == 9_900
+    ex.cancel(ask)
+    ask = ex.submit(0, 1, int(Side.SELL), 5, 10_100, int(TimeInForce.GTC))[0].order_id
+    assert market_price(ex, 1, one_sided="quote") == 10_000  # an ask above the last trade says nothing new
+    ex.cancel(ask)
+    ex.submit(0, 2, int(Side.BUY), 5, 10_100, int(TimeInForce.GTC))
+    assert market_price(ex, 1) == 10_000 and market_price(ex, 1, one_sided="quote") == 10_100
+
+
+@pytest.mark.parametrize(("side", "top", "last", "quote"), [
+    (Side.SELL, Top(NO_PRICE, 0, 10_000, 5), 10_000, 9_900), (Side.BUY, Top(10_000, 5, NO_PRICE, 0), 10_000, 10_100),
+    (Side.SELL, Top(9_990, 5, 10_010, 5), 10_010, 10_010), (Side.BUY, Top(9_990, 5, 10_010, 5), 9_990, 9_990)])
+def test_who_finds_nobody_on_the_other_side_gives_way(side, top, last, quote):
+    from marketsim.agents.strategies import _limit_and_tif
+    from marketsim.sim.settings import AgentSettings
+
+    for rule, expected in (("last", last), ("quote", quote)):
+        s = AgentSettings(aggressive_prob=0.0, one_sided=rule)
+        assert _limit_and_tif(int(side), 10_000, top, s, np.random.default_rng(1)) == (expected, int(TimeInForce.GTD))
+
+
 def test_inventory_skew_lowers_both_quotes_when_maker_holds_too_many_shares():
     from marketsim.agents.strategies import maker_orders
     from marketsim.sim.settings import AgentSettings

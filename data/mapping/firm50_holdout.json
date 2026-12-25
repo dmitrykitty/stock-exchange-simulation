@@ -1,0 +1,342 @@
+{
+  "firm50_holdout": {
+    "repository": "eshaanmattoo/us_stocks",
+    "ref": "b5277d1291c90e7d03ea983f25575cbec73f837a",
+    "files": {
+      "DOW": [
+        "nyse/DOW/DOW.csv",
+        "a3c283176b8dff9b14e105004bc5936aa27efdaf"
+      ],
+      "CE": [
+        "nyse/CE/CE.csv",
+        "fee7299809a96c06cca3482dac532325c7be1ff1"
+      ],
+      "IR": [
+        "nyse/IR/IR.csv",
+        "fde0ebac8ade8d1437747b5ad61df81e997dc74f"
+      ],
+      "XYL": [
+        "nyse/XYL/XYL.csv",
+        "8203fb14333725165bf6b72f9c3de4e554520017"
+      ],
+      "GNRC": [
+        "nyse/GNRC/GNRC.csv",
+        "127974c749f7738a42ac4078c8f277d1d2056907"
+      ],
+      "HUBB": [
+        "nyse/HUBB/HUBB.csv",
+        "c0bc179710cdc3d370e5dec4aba925f27bd1f74b"
+      ],
+      "GM": [
+        "nyse/GM/GM.csv",
+        "3e53e985422445982de66670f7437a4780b904e8"
+      ],
+      "TSLA": [
+        "nasdaq/TSLA/TSLA.csv",
+        "1781dfed4318e4df925601f7d0d42ac244d2da2a"
+      ],
+      "TDG": [
+        "nyse/TDG/TDG.csv",
+        "d6ddb20e4dee99f644dd1a1aed719d12a0ef35bf"
+      ],
+      "NVR": [
+        "nyse/NVR/NVR.csv",
+        "a1baff5c71b7b1aa8b819274158a4c03496f96be"
+      ],
+      "KBH": [
+        "nyse/KBH/KBH.csv",
+        "ee5aa41cbb90f98f16af6103ba0eb74f3bb9370d"
+      ],
+      "MLM": [
+        "nyse/MLM/MLM.csv",
+        "331b2c853df91b696010e635631a9ffb90e1569b"
+      ],
+      "PKG": [
+        "nyse/PKG/PKG.csv",
+        "00ff0de55719fa09513efe6362640ab88d7e42a4"
+      ],
+      "CALM": [
+        "nasdaq/CALM/CALM.csv",
+        "1507e6571527e333da63bb7addd17a6c7d2316f5"
+      ],
+      "CMG": [
+        "nyse/CMG/CMG.csv",
+        "a443be4a32719ee1a49e7ccc47659700922993e6"
+      ],
+      "SBUX": [
+        "nasdaq/SBUX/SBUX.csv",
+        "732fb049b7df5d256e61958803396e267fd8dde8"
+      ],
+      "MSFT": [
+        "nasdaq/MSFT/MSFT.csv",
+        "b5a70f357ba41a5d5de2df5ee00af42a754367fe"
+      ],
+      "EPAM": [
+        "nyse/EPAM/EPAM.csv",
+        "95b2138750007cbb7a7099400aca0e38acc4cf5e"
+      ],
+      "MET": [
+        "nyse/MET/MET.csv",
+        "55a1d4f620e86dca5406de929d43c1e40f50ea51"
+      ],
+      "GS": [
+        "nyse/GS/GS.csv",
+        "f23abe11c6f06f33fed921564a753678447f088a"
+      ],
+      "ALGN": [
+        "nasdaq/ALGN/ALGN.csv",
+        "c68a20d06ca9171a2e9f53c14606627a54aa1e64"
+      ],
+      "HCA": [
+        "nyse/HCA/HCA.csv",
+        "19a407df8ac0a772b945fa6a494d615f88daa95b"
+      ],
+      "ABBV": [
+        "nyse/ABBV/ABBV.csv",
+        "b8d1d43ab5dcea925157af7d0cd8ea28ad50008e"
+      ],
+      "ZTS": [
+        "nyse/ZTS/ZTS.csv",
+        "6020798008c4b94194f8f53fcf03df92f36e18a4"
+      ],
+      "RL": [
+        "nyse/RL/RL.csv",
+        "a8c6f772d84a7aabde33aa72bebf33be4bb84604"
+      ],
+      "DG": [
+        "nyse/DG/DG.csv",
+        "4d9f113815460cf4adfbe221d61108b0648c251b"
+      ],
+      "AMZN": [
+        "nasdaq/AMZN/AMZN.csv",
+        "7746bba0385e8f2ebc406376302c979a97fc6f08"
+      ],
+      "NFLX": [
+        "nasdaq/NFLX/NFLX.csv",
+        "4926a1cb632c62895c62ee85c33737adeeb1c36e"
+      ],
+      "DELL": [
+        "nyse/DELL/DELL.csv",
+        "3fb8bb8e299648a17ca338ac61c9c2ae876790d6"
+      ],
+      "QCOM": [
+        "nasdaq/QCOM/QCOM.csv",
+        "8ac29556f02426ce0c389a7ade9239ed65296a91"
+      ],
+      "UPS": [
+        "nyse/UPS/UPS.csv",
+        "7396af20a1a1d210984c20dd4bb01bfb79236034"
+      ],
+      "ORLY": [
+        "nasdaq/ORLY/ORLY.csv",
+        "6ea13bcaed85fcabf48c173aecfa561b82536789"
+      ],
+      "NVDA": [
+        "nasdaq/NVDA/NVDA.csv",
+        "5bd67e8fbd045d87b8b0c28d10c1a062d1d8c4b4"
+      ],
+      "AA": [
+        "nyse/AA/AA.csv",
+        "36936c877f51d30ca9c95913759cd86e03a59478"
+      ],
+      "ODFL": [
+        "nasdaq/ODFL/ODFL.csv",
+        "0599828801c7d67097d142d38a8b894b2b7721e7"
+      ],
+      "GOOGL": [
+        "nasdaq/GOOGL/GOOGL.csv",
+        "4002bc4a9562f2a721e0aa9bf7dfb3703061e825"
+      ],
+      "META": [
+        "nasdaq/META/META.csv",
+        "fbfe4554eda4d41ffcb355f78c8191df7c326477"
+      ]
+    }
+  },
+  "firm50_check": {
+    "repository": "wudn9922/my-stock-screener",
+    "ref": "168d7cf66af752639d311fd603d6f0820563b634",
+    "files": {
+      "DOW": [
+        "data/DOW.csv",
+        "4f2f77dec3166ae3eca4ab8bef65ee9a569665c6"
+      ],
+      "IR": [
+        "data/IR.csv",
+        "602bdbde295d21c54851ab5e1d33a1ed776696d2"
+      ],
+      "XYL": [
+        "data/XYL.csv",
+        "cd242a533cd384e1399850a93500e177519952a5"
+      ],
+      "GNRC": [
+        "data/GNRC.csv",
+        "1be890c352d3069cc1dab7ec6ab306573de8b0a8"
+      ],
+      "HUBB": [
+        "data/HUBB.csv",
+        "d7a28cd716ef866429e609209a2cbef1f7dba1ec"
+      ],
+      "GM": [
+        "data/GM.csv",
+        "27381b42579bc171d8da7d855de79843ac7133de"
+      ],
+      "TSLA": [
+        "data/TSLA.csv",
+        "acc17490bffb0ab64b53befed3aca8b3774d844e"
+      ],
+      "TDG": [
+        "data/TDG.csv",
+        "3a39eff643454736a7ae9ff0aedd420587a5c250"
+      ],
+      "NVR": [
+        "data/NVR.csv",
+        "b23835e33fa1475ca1f9027e708060d416d00d77"
+      ],
+      "MLM": [
+        "data/MLM.csv",
+        "c34c94ff647210c02da8aa4e596a7481f0bad22a"
+      ],
+      "PKG": [
+        "data/PKG.csv",
+        "2e4e9a63f5d2ec2c6c41cc7285efd8fa82c729f1"
+      ],
+      "CMG": [
+        "data/CMG.csv",
+        "bfa3e8d51630376ef3e5550000848206c9ecceac"
+      ],
+      "SBUX": [
+        "data/SBUX.csv",
+        "9fd5b2cf399e303a82c99e500255f9136c17dfbf"
+      ],
+      "MSFT": [
+        "data/MSFT.csv",
+        "73979ab1cb6130935c26840f725d5b91508d2371"
+      ],
+      "MET": [
+        "data/MET.csv",
+        "593fb83c13b70d6bb5ddc842b65c33a96c6b334c"
+      ],
+      "GS": [
+        "data/GS.csv",
+        "2d9fc3d28ff4c0a16509ce181adeb3dca077eb0f"
+      ],
+      "ALGN": [
+        "data/ALGN.csv",
+        "c594a33549575e83a6c64fd97e70382e077ea334"
+      ],
+      "HCA": [
+        "data/HCA.csv",
+        "6a534eae85aeccec75e308c063aaf4df69b13496"
+      ],
+      "ABBV": [
+        "data/ABBV.csv",
+        "ed08fc129a4bbedc7adfa43a2d2de5c12acf68f3"
+      ],
+      "ZTS": [
+        "data/ZTS.csv",
+        "25b79f23c783ca39c6afa45dd4097813c082c691"
+      ],
+      "RL": [
+        "data/RL.csv",
+        "d5c6a7200c3022ce60bc7b5917dc9f2e87b84fd7"
+      ],
+      "DG": [
+        "data/DG.csv",
+        "250c4f4de8d58e2590f936530b49f6ca6c508b20"
+      ],
+      "AMZN": [
+        "data/AMZN.csv",
+        "25604501a1b7703d1ceb037b8d5ca774f73792e4"
+      ],
+      "NFLX": [
+        "data/NFLX.csv",
+        "0ebb47769384f2a2a1bb6d82c82749d5fda543f0"
+      ],
+      "DELL": [
+        "data/DELL.csv",
+        "2c7b44ffa13ae3fd3db65efe8b21e3a6b4e06b48"
+      ],
+      "QCOM": [
+        "data/QCOM.csv",
+        "870b239e51e0341e40ce493f63cbd0f5faba7597"
+      ],
+      "UPS": [
+        "data/UPS.csv",
+        "1c20c272cafdeb039ddf2742b0b04ddbdd2b2e6b"
+      ],
+      "ORLY": [
+        "data/ORLY.csv",
+        "07f0796ab63bd86086074e1272b07e98833e36c5"
+      ],
+      "NVDA": [
+        "data/NVDA.csv",
+        "d343e506f5d1ade3ad996a802845aef9a315bc2a"
+      ],
+      "ODFL": [
+        "data/ODFL.csv",
+        "8472fec0d2da71114973d24c06d795210f381644"
+      ],
+      "GOOGL": [
+        "data/GOOGL.csv",
+        "b2242d0acef92fb2fbff5e8ca76abdb2860dd4ba"
+      ],
+      "META": [
+        "data/META.csv",
+        "bf5abb37f4d7551ee9390a2a05184a5a8f3891c6"
+      ],
+      "COP": [
+        "data/COP.csv",
+        "db389eb509f461dcb23e81b0ee87777ef639aa0a"
+      ],
+      "EOG": [
+        "data/EOG.csv",
+        "ec4525d0a05d185f041d8332a8e3a5b9a2881212"
+      ],
+      "VLO": [
+        "data/VLO.csv",
+        "91e54be6717ff43865132724cbb03fa4236a8976"
+      ],
+      "MPC": [
+        "data/MPC.csv",
+        "11e17222c9da82eec6ed0fd8d1964b7e36b8abaf"
+      ],
+      "NEE": [
+        "data/NEE.csv",
+        "bc4cd3117e433ec1461795fa1ec88b91ee65dfc5"
+      ],
+      "DUK": [
+        "data/DUK.csv",
+        "40d7e23b8f8fe0cbdd8bb44ead3d6ccb9b253e4a"
+      ],
+      "DAL": [
+        "data/DAL.csv",
+        "d6f6e1ccd64d18841bf70229ae3438f4770606fb"
+      ],
+      "UAL": [
+        "data/UAL.csv",
+        "4b1f44f42efa1dfbc2cdc116d634b18e990f00c9"
+      ],
+      "FCX": [
+        "data/FCX.csv",
+        "7856614c24dc085256564febfce74cfde8a9a6b2"
+      ],
+      "NEM": [
+        "data/NEM.csv",
+        "65df9a11d976be752d0139ac9b1f7893dd72d7ae"
+      ],
+      "NUE": [
+        "data/NUE.csv",
+        "6eeb5f2f05a0ba81df7b875c597c10a8a68972a6"
+      ],
+      "AMD": [
+        "data/AMD.csv",
+        "6faaac54beb0e4d718632ea84495ff8e9b3cd33f"
+      ],
+      "JPM": [
+        "data/JPM.csv",
+        "b6968221997f643b9a8e7650817f93e352b11576"
+      ]
+    }
+  }
+}

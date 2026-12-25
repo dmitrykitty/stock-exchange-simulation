@@ -2,6 +2,9 @@
 
 import numpy as np
 import pandas as pd
+import pytest
+
+pytest.importorskip("matplotlib")
 
 from marketsim.analysis import strategy_figures as figures
 

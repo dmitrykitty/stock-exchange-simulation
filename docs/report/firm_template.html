@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AGH · Sieć 50 spółek</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1450px;background:#f4f7f8;color:#112f45;font:16px/1.45 system-ui,sans-serif;padding:24px}
+header{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+small,b{font-size:13px;font-weight:700;color:#007b74;letter-spacing:.04em}
+h1,h2,p{margin:5px 0 10px}h1{font-size:clamp(23px,3vw,34px);line-height:1.1}h2{font-size:23px}
+main{display:grid;grid-template-columns: minmax(0,1.9fr) minmax(325px,1fr);gap:18px;margin-top:16px;align-items:start}
+section,aside{background:white;border:1px solid #d5e0e5;padding:18px;border-radius:12px}
+section{padding:10px}svg{display:block;width:100%;margin:auto;max-height:85vh}
+select,button{background:white;color:#163446;border:1px solid #b1c7ce;border-radius:6px;padding:7px 10px;cursor:pointer;font:inherit}
+button:hover,select:hover{border-color:#007b74}label{font-size:14px}table{width:100%;font-size:14px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:right;border-bottom:1px solid #dce5eb;padding:7px 3px}th:first-child,td:first-child{text-align:left}
+p,footer{font-size:14px;color:#425c6c}h3{margin:18px 0 4px;font-size:16px}
+#links button{margin:3px 4px 3px 0;font-size:13px}g{cursor:pointer}g:hover rect,g:focus rect{stroke:#112f45;stroke-width:3}
+g text{pointer-events:none;fill:white;font:600 13px system-ui}footer{margin-top:15px}
+@media(max-width:850px){main{grid-template-columns:1fr}body{padding:12px}section{overflow:auto}svg{min-width:630px;max-height:none}}
+</style>
+<header><div><small>AGH &nbsp; / &nbsp; SYMULACJA SYSTEMÓW DYSKRETNYCH</small>
+<h1>Jak rozchodzi się wiadomość o NVDA?</h1>
+<p>50 spółek · 150 powiązań · 144 przebiegi</p></div>
+<div><label>Aktywo <select id="choice"></select></label> <button id="reset">Wróć do NVDA</button></div></header>
+<main><section>
+<div style="padding:5px 10px;display:flex;gap:15px;flex-wrap:wrap">
+<b style="color:#255796">■ Akcja</b><b style="color:#bd4a25">■ Wybrany węzeł</b>
+<label><input type="checkbox" id="all"> Pozostałe krawędzie</label></div>
+<svg viewBox="0 0 1160 1140" aria-label="Graf skierowany. Wybierz instrument z listy albo kliknij jego nazwę."></svg>
+</section>
+<aside aria-live="polite"><small>WYBRANY INSTRUMENT</small>
+<h2 id="name"></h2><p id="description"></p>
+<h3>Reakcja po pięciu sesjach</h3>
+<p>Średnia różnica stóp zwrotu względem kontroli w p.p. Ujemna liczba oznacza słabszy wynik po wiadomości.</p>
+<table><thead><tr><th>Z limitem</th><th>Pięć grup</th><th>Po zamianach</th></tr></thead><tbody></tbody></table>
+<h3>Jak czytać strzałki?</h3>
+<p>Strzałka biegnie od źródła sygnału do odbiorcy. Kolor niebieski oznacza dodatnią wagę, pomarańczowy ujemną. Wybierz sąsiada, aby przejść do jego wyników.</p>
+<div id="links"></div>
+</aside></main>
+<footer>Wybór węzła zmienia widok. Źródłem wiadomości w każdym doświadczeniu pozostaje NVDA. Wagi opisują regułę wyceny w modelu. Pięć stałych czynników zewnętrznych pominięto.</footer>
+<script>
+const data=__STUDY_DATA__;
+const $=q=>document.querySelector(q), fmt=(v,n=2)=>v.toFixed(n).replace(".",","), clean=x=>x;
+const svg=$("svg"), menu=$("#choice"), names=Object.keys(data.nodes);
+const positions=Object.fromEntries(names.map((name,i)=>{
+ const angle=2*Math.PI*i/names.length-Math.PI/2;
+ return [name,[580+535*Math.cos(angle),570+535*Math.sin(angle)]];
+}));
+for(const name of [...names].sort((a,b)=>clean(a).localeCompare(clean(b)))){
+ const option=document.createElement("option");option.value=name;option.textContent=name;menu.append(option);
+}
+function draw(chosen){
+ menu.value=chosen;
+ const {d,values}=data.nodes[chosen], src=data.edges.filter(e=>e[0]===chosen), dst=data.edges.filter(e=>e[1]===chosen);
+ $("#name").textContent=chosen;
+ $("#description").textContent="Akcja. "+(d<0?"Brak skierowanej ścieżki od NVDA.":d===0?"Źródło wiadomości.":"Odległość od NVDA w krokach: "+d+".");
+ $("tbody").innerHTML=[0,50,100].map((share,k)=>"<tr><td>"+share+"%</td>"+values.slice(2*k,2*k+2).map(v=>'<td style="color:'+(v<0?"#ae3f1e":"#145b79")+'">'+fmt(v)+"</td>").join("")+"</tr>").join("");
+ const links=$("#links");links.replaceChildren();
+ for(const [caption,edges,index] of [["Sygnały przychodzące",dst,0],["Sygnały wychodzące",src,1]]){
+  const h=document.createElement("h3");h.textContent=caption+" ("+edges.length+")";links.append(h);
+  for(const e of edges){const b=document.createElement("button");b.textContent=clean(e[index])+"  "+(e[2]>0?"+":"")+fmt(e[2],4);b.onclick=()=>draw(e[index]);links.append(b)}
+ }
+ const colors=["#9aafba","#255796","#c64925"];
+ let html="<defs>"+colors.map((c,i)=>'<marker id="m'+i+'" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="'+c+'"/></marker>').join("")+"</defs>";
+ for(const active of [false,true]){
+  if(!active&&!$("#all").checked)continue;
+  for(const [from,to,w] of data.edges){
+   if((from===chosen||to===chosen)!==active)continue;
+   const [x,y]=positions[from],[u,v]=positions[to],k=active?(w>0?1:2):0;
+   const cx=580+((x+u)/2-580)*.45+(y-v)*.05,cy=570+((y+v)/2-570)*.45+(u-x)*.05;
+   const t=Math.min(32/Math.abs(cx-u),12/Math.abs(cy-v));
+   html+='<path d="M'+x+' '+y+' Q'+cx+' '+cy+' '+(u+t*(cx-u))+' '+(v+t*(cy-v))+'" fill="none" stroke="'+colors[k]+'" opacity="'+(active?1:.32)+'" stroke-width="'+(active?2.3:1)+'" marker-end="url(#m'+k+')"/>';
+  }
+ }
+ for(const name of names){
+  const [x,y]=positions[name],c=name===chosen?"#bd4a25":"#255796";
+  html+='<g data-id="'+name+'" role="button" tabindex="0" aria-label="'+name+'" transform="translate('+x+' '+y+')"><rect x="-30" y="-11" width="60" height="22" rx="5" fill="'+c+'"/><text y="4" text-anchor="middle">'+clean(name)+'</text></g>';
+ }
+ svg.innerHTML=html;
+}
+svg.onclick=e=>{const g=e.target.closest("g");if(g)draw(g.dataset.id)};
+svg.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();draw(e.target.dataset.id)}};
+menu.onchange=()=>draw(menu.value);
+$("#all").onchange=()=>draw(menu.value);
+$("#reset").onclick=()=>draw("NVDA");
+draw("NVDA");
+</script></html>

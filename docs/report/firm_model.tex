@@ -1,0 +1,141 @@
+\section{Model}\label{sec:model}
+
+\subsection{Architektura i~czas}
+Model jest symulacją zdarzeń dyskretnych, podobnie jak ABIDES~\cite{abides}: stan rynku zmienia się tylko
+w~chwilach zdarzeń, obsługiwanych w~kolejności czasu. Zdarzeniami są:
+\begin{itemize}[label=--]
+  \item przebudzenie agenta, który podejmuje decyzję;
+  \item wygaśnięcie zlecenia ważnego przez określony czas;
+  \item początek sesji, w~którym zmieniają się sygnały zewnętrzne;
+  \item zapis stanu arkuszy co 0,05 sesji na potrzeby pomiarów.
+\end{itemize}
+Jedna
+sesja symulacji odpowiada jednemu dniowi sesyjnemu danych. Agenci budzą się w~losowych chwilach: przebudzenia
+każdego agenta tworzą proces Poissona~\cite{ross2019}, czyli następują niezależnie od siebie, ze stałą średnią
+częstością i~wykładniczo rozłożonymi odstępami, tak jak napływ zleceń w~modelach arkusza~\cite{cont2010}.
+Inwestor budzi się średnio 2 razy na sesję, a~animator rynku 20 razy. Inwestor nie reaguje więc na zmianę sygnału
+od razu, lecz przy najbliższym przebudzeniu. Agent podejmuje decyzje dotyczące swoich spółek po kolei i~widzi rynek
+po transakcjach poprzednich decyzji. Schemat doświadczenia przedstawia rysunek~\ref{fig:model}.
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[font=\sffamily\small, >={Stealth[length=2mm]},
+  box/.style={draw=black!45, rounded corners=2pt, align=center, inner sep=5pt},
+  input/.style={box, text width=44mm, minimum height=20mm, anchor=north, fill=gray!5},
+  pair/.style={box, text width=68mm, minimum height=17mm, anchor=north, fill=blue!6},
+  arrow/.style={->, thick, draw=black!65}]
+  \node[input] (g) at (-5.2,0) {\textbf{Graf spółek}\\[2pt]50 spółek, 150 krawędzi,\\wagi z~lat 2021--2023};
+  \node[input] (p) at (0,0) {\textbf{Portfele}\\[2pt]1460 inwestorów, po cztery spółki, dwa układy własności};
+  \node[input] (x) at (5.2,0) {\textbf{Limit strat}\\[2pt]próg 5\% dla 0, 50 lub 100\% inwestorów};
+  \node[box, fill=gray!8,text width=146mm,anchor=north] (m) at (0,-2.7)
+   {\textbf{Wspólny stan początkowy i~to samo ziarno}\\[2pt]50 arkuszy zleceń, 100 animatorów, stałe sygnały zewnętrzne};
+  \foreach \n in {g,p,x} \draw[arrow] (\n.south) -- (\n.south |- m.north);
+  \node[pair] (c) at (-3.75,-4.75) {\textbf{Kontrola}\\[2pt]Bez zmiany wyceny NVDA};
+  \node[pair] (s) at (3.75,-4.75) {\textbf{Wiadomość w~sesji 10}\\[2pt]Obniżenie wyceny NVDA o~50\%};
+  \foreach \n in {c,s} \draw[arrow] (\n.north |- m.south) -- (\n.north);
+  \node[box,fill=orange!9,text width=146mm,anchor=north] (r) at (0,-7.15)
+   {\textbf{Porównanie po każdym z~dziesięciu zamknięć}\\[2pt]Różnice stóp zwrotu, przekroczenia limitu, strata portfela obserwatora};
+  \foreach \n in {c,s} \draw[arrow] (\n.south) -- (\n.south |- r.north);
+\end{tikzpicture}}
+\caption{Para przebiegów dla ustalonego układu własności i~udziału inwestorów z~limitem.
+Wymagamy zgodności kursów przed wiadomością.}\label{fig:model}
+\end{figure}
+
+\subsection{Giełda}
+Każda spółka ma własny arkusz zleceń, w~którym spotykają się zlecenia kupna i~sprzedaży. Pierwszeństwo ma zlecenie
+z~lepszą ceną, a~przy tej samej cenie --- zlecenie złożone wcześniej (reguła \emph{price-time priority}).
+Transakcja zawierana jest po cenie zlecenia, które już czekało w~arkuszu. Agenci składają zlecenia z~limitem ceny,
+różniące się czasem ważności:
+\begin{itemize}[label=--]
+  \item ważne do anulowania (GTC, \emph{good till cancelled});
+  \item ważne przez określony czas, u~nas 0,5 sesji (GTD, \emph{good till date});
+  \item wykonywane natychmiast w~możliwej części, z~anulowaniem reszty (IOC, \emph{immediate or cancel}).
+\end{itemize}
+Odpowiednikiem zlecenia rynkowego jest zlecenie IOC z~ceną najwyżej o~1\% gorszą od bieżącej; chroni to przed
+transakcją po przypadkowej cenie, gdy arkusz jest prawie pusty. Agent nie może zawrzeć transakcji sam ze sobą.
+
+Ceny są całkowitymi wielokrotnościami jednego centa, a~pieniądze liczymy w~całych centach, więc rozliczenia są
+dokładne. Przed przyjęciem zlecenia giełda blokuje potrzebne pieniądze (przy kupnie) lub akcje (przy sprzedaży):
+agent nie może kupować na kredyt ani sprzedawać akcji, których nie ma. Łączna ilość pieniędzy i~akcji na rynku nie
+zmienia się w~trakcie przebiegu.
+
+\subsection{Agenci}\label{sec:agenci}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Typy agentów.}\label{tab:agenci}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{0.6\textwidth}@{}}
+\toprule
+Typ & Reguła \\
+\midrule
+Wyceniający krótkowzroczny & wycena z~sygnałów zewnętrznych, wagi bezpośrednie \\ \addlinespace[3pt]
+Wyceniający sieciowy & wycena także z~cen spółek-rodziców \emph{na symulowanej giełdzie}, wagi pełne \\ \addlinespace[3pt]
+Trendowy & ekstrapoluje zmianę ceny z~ostatnich 5 sesji \\ \addlinespace[3pt]
+Szumowy & sygnał losowy \\ \addlinespace[3pt]
+Fundusz rebalansujący & utrzymuje początkowe udziały wartościowe spółek w~portfelu \\ \addlinespace[3pt]
+Animator rynku & kwotuje obie strony przy ograniczonych zasobach; przesuwa kwotowania przeciwnie do nadmiaru
+  zapasu \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Wyceniający odpowiadają fundamentalistom, a~trendowi chartystom z~modeli heterogenicznych
+agentów~\cite{brockhommes,lux}; agenci szumowi pełnią rolę przepływu zleceń bez informacji~\cite{farmer2005}.
+
+W~badaniu uczestniczy po 417 wyceniających każdego rodzaju, 278 inwestorów
+trendowych, 278 szumowych oraz 70 funduszy rebalansujących. Spośród pierwszych
+1390 inwestorów 139 ma status funduszu. Razem z~70 funduszami rebalansującymi
+otrzymują połowę z~27,8 mln USD początkowej gotówki inwestorów i~połowę
+podaży każdej akcji z~dokładnością do zaokrągleń. Każdy z~50 arkuszy
+obsługuje dodatkowo dwóch animatorów dysponujących własnymi zasobami.
+Wyłączamy naśladowanie, aby oddzielić kanał portfelowy od kopiowania decyzji.
+
+\paragraph{Sygnał własny.} Sygnał $b \in [-1, 1]$ mówi, czy i~jak mocno inwestor chce kupić ($b > 0$) lub
+sprzedać ($b < 0$). Inwestor trendowy porównuje bieżącą cenę z~ceną sprzed 5 sesji i~osiąga $b = \pm 1$ przy zmianie
+o~10\%; szumowy losuje $b$ z~rozkładu jednostajnego. Wyceniający wyznacza sygnał z~własnej wyceny spółki.
+
+Regułę wyceny wyprowadzamy z~równania~\eqref{eq:wagi}. Według niego dzienna zmiana ceny spółki jest ważoną sumą
+dziennych zmian cen jej rodziców; po zsumowaniu tych zmian od początku przebiegu do chwili $t$ (bez wyrazu wolnego
+i~reszty) wycena przesuwa się o~ważoną sumę skumulowanych zmian cen rodziców. Każdy wyceniający $a$ ma przy tym
+własne niedoskonałości: zaczyna od ceny startowej z~osobistym błędem (odchylenie standardowe 2\%), ceny rodziców
+$P_j$ (poziom sygnału zewnętrznego z~danych albo cena spółki na symulowanej giełdzie) widzi z~opóźnieniem $d_a$
+(średnio 0,05 sesji), czyli jako $P^{\mathrm{obs}}_{a,j}(t) = P_j(t - d_a)$, a~wagi zna z~błędem:
+$\hat w_{a,ij} = w_{ij}(1 + \eta_{a,ij})$, $\sigma_\eta = 0{,}1$. Jego wycena spółki $i$ wynosi
+\begin{equation}
+  \ln V_{a,i}(t) = \ln V_{a,i}(0) + \sum_{j} \hat w_{a,ij}\,\bigl[\ln P^{\mathrm{obs}}_{a,j}(t)
+    - \ln P^{\mathrm{obs}}_{a,j}(0)\bigr].
+\end{equation}
+Krótkowzroczny wyceniający sumuje po rodzicach z~wagami bezpośrednimi, a~sieciowy --- z~wagami pełnymi; wycena
+zmienia się więc dopiero wtedy, gdy agent zobaczy zmianę ceny któregoś z~rodziców. Z~różnicy wyceny i~bieżącej ceny
+spółki $P_i(t)$ wyceniający tworzy sygnał, podobnie jak składnik fundamentalny w~modelu Chiarelli
+i~Iori~\cite{chiarella-iori}:
+\begin{equation}
+  b = \operatorname{clip}\!\left(\frac{V_{a,i}(t) - P_i(t)}{\gamma\, P_i(t)},\, -1,\, 1\right).
+\end{equation}
+Parametr $\gamma = 0{,}05$ oznacza, że sygnał osiąga $\pm 1$, gdy wycena odbiega od ceny o~5\%; funkcja
+$\operatorname{clip}$ obcina wartości do przedziału $[-1, 1]$.
+
+
+\paragraph{Wiadomość i~zlecenie.} Od chwili $t=10$ obie grupy wyceniających
+w~wariancie z~wiadomością mnożą swoją wycenę NVDA przez $0{,}5$ przed
+obliczeniem $b$. Cena transakcyjna nadal wynika z~arkusza. Docelową liczbę
+akcji inwestor wyznacza jako liczbę początkową razy $(1+0{,}5\,b)$. Składa
+zlecenie na różnicę między celem a~stanem bieżącym. Limit wielkości
+pojedynczej decyzji wynosi 5\% majątku, z~uwzględnieniem minimalnej jednostki
+jednej akcji. Gotówka jest wspólna dla czterech pozycji.
+
+\paragraph{Fundusze rebalansujące.} Fundusz nie korzysta z~sygnałów. Na początku ma ustalone udziały wartościowe
+spółek w~portfelu, a~gdy zmiany cen oddalą któryś udział od docelowego o~ponad 5\%, przywraca go: sprzedaje spółki,
+które podrożały, i~dokupuje te, które potaniały.
+
+\paragraph{Animatorzy rynku.} Animator zapewnia płynność: stale wystawia zlecenie kupna nieco poniżej bieżącej ceny
+i~zlecenie sprzedaży nieco powyżej niej, o~ile ma wystarczające zasoby. Każda spółka ma
+dwóch animatorów. Środkiem ich zleceń jest średnia z~najlepszej oferty kupna i~sprzedaży w~arkuszu, liczona bez
+własnych zleceń animatora. Gdy animator ma więcej akcji niż na początku, obniża oba zlecenia, żeby łatwiej sprzedać
+nadwyżkę, a~gdy ma ich mniej --- podnosi je; tak samo zachowuje się animator w~modelu Avellanedy
+i~Stoikova~\cite{avellaneda2008}. Jeśli akcja na początku kosztuje dwa razy więcej, animator wystawia zlecenie
+na mniej więcej połowę liczby akcji, więc jego wartość jest podobna. Odstęp między ofertami kupna i~sprzedaży
+jest wtedy w~przybliżeniu dwa razy większy w~centach, a~przesunięcie obu ofert na każdą dodatkową akcję
+w~zapasie --- cztery razy większe.
+

@@ -323,7 +323,7 @@ def validation_more(root: Path, out: Path) -> list[Path]:
 
 def _save(fig, path: Path) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(path, bbox_inches="tight")
+    fig.savefig(path, bbox_inches="tight", dpi=200)
     import matplotlib.pyplot as plt
 
     plt.close(fig)

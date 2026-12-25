@@ -131,7 +131,7 @@ class LiveSession:
         followers = sim.herd_followers
         return {
             "t": round(self.now, 6), "session": session,
-            "price": [market_price(market, sim.start_ticks[i], i) for i in range(n_assets)],
+            "price": [market_price(market, sim.start_ticks[i], i, sim.settings.one_sided) for i in range(n_assets)],
             "bid": [None if top.bid == NO_PRICE else int(top.bid) for top in tops],
             "ask": [None if top.ask == NO_PRICE else int(top.ask) for top in tops],
             "depth_bid": [int(d["bid_qty"].sum()) for d in depth],

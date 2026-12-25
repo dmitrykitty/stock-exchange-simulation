@@ -19,13 +19,19 @@ class OrderIntent:
     tif: int
 
 
-def market_price(market: MarketDataView, fallback: int, asset: int = 0) -> int:
-    """Use an integer midpoint, then last trade, then the configured initial price."""
+def market_price(market: MarketDataView, fallback: int, asset: int = 0, one_sided: str = "last") -> int:
+    """Use an integer midpoint, then last trade, then the configured initial price.
+
+    With ``one_sided="quote"`` an ask below the last trade is the price while nobody bids, and so is a bid above the
+    last trade while nobody sells."""
     top = market.top(asset)
     if top.bid != NO_PRICE and top.ask != NO_PRICE:
         return max(1, (top.bid + top.ask) // 2)
     _, last = market.last_trade(asset)
-    return last if last != NO_PRICE else fallback
+    last = last if last != NO_PRICE else fallback
+    if one_sided == "quote":
+        return min(last, top.ask) if top.ask != NO_PRICE else max(last, top.bid) if top.bid != NO_PRICE else last
+    return last
 
 
 def clip_signal(x: float) -> float:
@@ -78,6 +84,11 @@ def _limit_and_tif(
             base = top.ask if top.ask != NO_PRICE else price + s.market_maker_spread_ticks // 2
             limit = base + s.passive_offset_ticks
         tif = int(TimeInForce[s.tif])
+        if s.one_sided == "quote":  # nobody on the other side: give way by ``protection_fraction``
+            if side == Side.SELL and top.bid == NO_PRICE:
+                limit = min(limit, _protected_limit(side, price, s.protection_fraction))
+            elif side == Side.BUY and top.ask == NO_PRICE:
+                limit = max(limit, _protected_limit(side, price, s.protection_fraction))
     return max(1, int(limit)), tif
 
 

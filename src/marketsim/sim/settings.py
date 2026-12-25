@@ -123,6 +123,8 @@ class AgentSettings:
     # the agent sells ``risk_sell_fraction`` of each followed position with protected IOC orders and does not buy
     # for ``risk_cooldown`` sessions; then the peak restarts from the current wealth. 0 disables the limit.
     # ``risk_limit_share`` of the investors (chosen at random once per run) have the limit, the rest have none.
+    ownership: str = "random"
+    risk_limit_span: float = 0.0
     risk_limit: float = 0.0
     risk_limit_share: float = 1.0
     risk_sell_fraction: float = 1.0
@@ -135,6 +137,10 @@ class AgentSettings:
     # smoothed midpoint (half-life ``maker_anchor_halflife`` sessions), so its quotes feed back only slowly.
     maker_anchor: str = "book"
     maker_anchor_halflife: float = 1.0
+    # ``one_sided``: what happens while a book has no bids (or no asks). "last": the price stays at the last trade and
+    # sellers wait at the best ask, so the price cannot fall however many want to sell. "quote": sellers offer
+    # ``protection_fraction`` below the price and an ask below the last trade is the price; buyers do the opposite.
+    one_sided: str = "last"
     herding: HerdingSettings = field(default_factory=HerdingSettings)
     company_shock: CompanyShock = CompanyShock()
 
@@ -217,16 +223,26 @@ class AgentSettings:
             raise ConfigError("holdings must be all or followed")
         if settings.maker_anchor not in ("book", "others", "smoothed"):
             raise ConfigError("maker_anchor must be book, others or smoothed")
+        if settings.one_sided not in ("last", "quote"):
+            raise ConfigError("one_sided must be last or quote")
         if settings.position_sizing not in ("flow", "target"):
             raise ConfigError("position_sizing must be flow or target")
         positive += ("risk_cooldown", "maker_anchor_halflife")
-        unit += ("rebalance_band", "risk_limit", "risk_limit_share", "risk_sell_fraction", "position_tilt")
+        unit += ("risk_limit_span", "rebalance_band", "risk_limit", "risk_limit_share", "risk_sell_fraction", "position_tilt")
         for name in positive + unit + ("valuation_std", "inventory_skew_ticks", "observation_delay", "weight_error_std"):
             value = getattr(settings, name)
             if type(value) not in (int, float) or not math.isfinite(value):
                 raise ConfigError(f"agents.{name} must be finite")
             if value < 0 or (name in positive and value == 0) or (name in unit and value > 1):
                 raise ConfigError(f"agents.{name} is outside its allowed range")
+        if settings.ownership not in ("random", "clustered", "shuffled"):
+            raise ConfigError("unknown ownership topology")
+        if settings.ownership != "random" and settings.holdings != "followed":
+            raise ConfigError("controlled ownership requires followed holdings")
+        if settings.risk_limit_span and not (
+            settings.risk_limit_span < settings.risk_limit <= 1 - settings.risk_limit_span
+        ):
+            raise ConfigError("individual risk limits must be in (0, 1]")
         if settings.valuation_std > 0.25 or settings.protection_fraction > 0.5:
             raise ConfigError("valuation_std must be <= 0.25 and protection_fraction <= 0.5")
         if settings.weight_error_std > 1 or settings.observation_delay > 10:
@@ -288,9 +304,9 @@ def identity_dict(settings: AgentSettings) -> dict:
 
 _F6_FIELDS = ("assets", "price_scaling", "holdings", "position_sizing", "position_tilt", "rebalancers", "rebalance_band", "risk_limit",
               "risk_limit_share", "risk_sell_fraction", "risk_cooldown", "company_shock", "maker_anchor",
-              "maker_anchor_halflife")
+              "maker_anchor_halflife", "one_sided")
 # Fields that exist only with a graph; at their defaults they are left out of run identities.
-_GRAPH_FIELDS = ("valuers_myopic", "valuers_network", "composition", "attention", "observation_delay",
+_GRAPH_FIELDS = ("ownership", "risk_limit_span", "valuers_myopic", "valuers_network", "composition", "attention", "observation_delay",
                  "weight_error_std", *_F6_FIELDS)
 # Graph fields that the single-asset market (F4) also accepts. At their defaults they stay out of run identities,
 # so F4 runs with the flow rule keep their run_ids.

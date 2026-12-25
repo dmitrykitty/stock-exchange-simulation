@@ -1,0 +1,17 @@
+# What else could an investor know instead of the graph? The control group (50 investors) knows, in place of a
+# relabelled graph: industries, one layer of the graph, or a history of prices. Protocol: docs/plans/strategies_protocol.md
+industry: {news: {control: industry}}
+both: {news: {control: both}}
+# Only what partners say on the days of their own results, as in the example of General Motors
+reports: {news: {control: reports}}
+disclosed: {news: {control: disclosed}}
+hidden: {news: {control: hidden}}
+# History of prices before the run (days), without and with the graph
+history_20: {news: {control: history, history: 20}}
+history_60: {news: {control: history, history: 60}}
+history_250: {news: {control: history, history: 250}}
+history_1250: {news: {control: history, history: 1250}}
+graph_history_20: {news: {control: graph_history, history: 20}}
+graph_history_60: {news: {control: graph_history, history: 60}}
+graph_history_250: {news: {control: graph_history, history: 250}}
+graph_history_1250: {news: {control: graph_history, history: 1250}}

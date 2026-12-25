@@ -1,0 +1,26 @@
+# Series added after the independent review (docs/plans/strategies_protocol.md). Run with
+# python -m marketsim.analysis.strategy_checks information. ``graphs``: the companies of the study and the 47 others;
+# ``seeds``: per window, no seed is used in two windows.
+
+# Is the graph better than as many companies chosen from prices? The second cell exchanges the two groups of investors
+peers: {graphs: [supply50, supply50b], seeds: 2, news: {control: peers}}
+peers_swap: {graphs: [supply50, supply50b], seeds: 2, news: {control: peers, swap: true}}
+
+# More investors know the graph: do prices take up faster exactly what it tells?
+few: {graphs: [supply50, supply50b], seeds: 2, agents: {valuers_myopic: 190, valuers_network: 60}}
+many: {graphs: [supply50, supply50b], seeds: 2, agents: {valuers_myopic: 10, valuers_network: 240}}
+# the same with a commission of 0.4% and investors who leave out trades that do not pay
+few_fee: {graphs: [supply50, supply50b], seeds: 1, agents: {valuers_myopic: 190, valuers_network: 60}, news: {commission: 0.004}}
+many_fee: {graphs: [supply50, supply50b], seeds: 1, agents: {valuers_myopic: 10, valuers_network: 240}, news: {commission: 0.004}}
+# Is it the graph, or only that fewer investors follow news alone? 190 with the relabelled graph, the graph stays at 10%
+base: {graphs: [supply50, supply50b], seeds: 1}
+many_wrong: {graphs: [supply50, supply50b], seeds: 1, agents: {valuers_myopic: 10, valuers_network: 240}, news: {swap: true}}
+# Is it special about the graph? 190 know it and 50 the companies chosen from prices, and the other way round
+many_graph: {graphs: [supply50, supply50b], seeds: 1, agents: {valuers_myopic: 10, valuers_network: 240}, news: {control: peers}}
+many_peers: {graphs: [supply50, supply50b], seeds: 1, agents: {valuers_myopic: 10, valuers_network: 240}, news: {control: peers, swap: true}}
+
+# What the partners' own results add to the rest of the graph
+no_reports: {graphs: [supply50], seeds: 1, news: {control: no_reports}}
+# Who pays when only one strategy gets faster: no control group whose analysis changes too
+alone: {graphs: [supply50], seeds: 1, agents: {valuers_myopic: 200, valuers_network: 50}, news: {wrong_graph: 0}}
+alone_slow: {graphs: [supply50], seeds: 1, agents: {valuers_myopic: 200, valuers_network: 50}, news: {wrong_graph: 0, processing: 3.0}}

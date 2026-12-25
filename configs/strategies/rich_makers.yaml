@@ -1,0 +1,14 @@
+# The stability question again with the other remedy: the price stays at the last trade while nobody bids, as in version 3,
+# but market makers have 200 times more cash and never run out of it (20 times gave the same prices in all 16 runs checked). Protocol: docs/plans/strategies_protocol.md
+rich_base: {agents: {market_maker_cash_cents: 4000000000, market_maker_spread_ticks: 70, one_sided: last}}
+rich_trend_100: {agents: {trend: 150, noise: 50, market_maker_cash_cents: 4000000000, market_maker_spread_ticks: 70, one_sided: last}}
+rich_trend_150: {agents: {trend: 200, noise: 0, market_maker_cash_cents: 4000000000, market_maker_spread_ticks: 70, one_sided: last}}
+rich_trend_5: {agents: {trend: 75, noise: 125, market_maker_cash_cents: 4000000000, market_maker_spread_ticks: 70, one_sided: last}}
+rich_trend_12: {agents: {trend: 110, noise: 90, market_maker_cash_cents: 4000000000, market_maker_spread_ticks: 70, one_sided: last}}
+rich_trend_14: {agents: {trend: 120, noise: 80, market_maker_cash_cents: 4000000000, market_maker_spread_ticks: 70, one_sided: last}}
+rich_trend_16: {agents: {trend: 130, noise: 70, market_maker_cash_cents: 4000000000, market_maker_spread_ticks: 70, one_sided: last}}
+rich_trend_18: {agents: {trend: 140, noise: 60, market_maker_cash_cents: 4000000000, market_maker_spread_ticks: 70, one_sided: last}}
+rich_trend_25: {agents: {trend: 175, noise: 25, market_maker_cash_cents: 4000000000, market_maker_spread_ticks: 70, one_sided: last}}
+rich_trend_20_news: {agents: {trend: 150, valuers_myopic: 100, market_maker_cash_cents: 4000000000, market_maker_spread_ticks: 70, one_sided: last}}
+rich_pulse_20: {agents: {market_maker_cash_cents: 4000000000, market_maker_spread_ticks: 70, one_sided: last}, news: {switchers: 50, switch_on: 30, switch_off: 60}}
+rich_pulse_30: {agents: {market_maker_cash_cents: 4000000000, market_maker_spread_ticks: 70, one_sided: last}, news: {switchers: 100, switch_on: 30, switch_off: 60}}

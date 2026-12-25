@@ -1,0 +1,5 @@
+# Spread of the market maker, chosen on 2018-2022 so that its mean profit is closest to zero (Glosten and Milgrom 1985).
+spread_30: {agents: {market_maker_spread_ticks: 30}}
+spread_40: {agents: {market_maker_spread_ticks: 40}}
+spread_50: {agents: {market_maker_spread_ticks: 50}}
+spread_60: {agents: {market_maker_spread_ticks: 60}}

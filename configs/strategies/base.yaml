@@ -1,0 +1,40 @@
+# Base market of the strategy study (docs/plans/strategies_protocol.md).
+n_sessions: 120
+agents:
+  valuers_myopic: 150        # learn company news as it diffuses
+  valuers_network: 100       # 50 know the graph, 50 believe a relabelled one
+  trend: 100                 # 50 trend followers, 50 contrarians
+  noise: 100
+  rebalancers: 50           # constant-mix funds
+  n_funds: 1
+  concentration: 0.102       # everybody starts with the same wealth (funds are 51 of 500 investors)
+  attention: 0
+  holdings: all
+  price_scaling: true
+  total_cash_cents: 10000000000
+  total_shares: 20000
+  position_sizing: target
+  position_tilt: 1.0         # target between nothing and twice the initial position
+  gamma: 0.02
+  rho: 0.05
+  threshold: 0.05
+  decision_rate: 2.0
+  valuation_std: 0.01
+  trend_lookback: 20.0
+  trend_scale: 0.10
+  market_makers_per_asset: 1
+  market_maker_cash_cents: 20000000
+  market_maker_shares: 2000
+  market_maker_qty: 100
+  market_maker_rate: 20.0
+  market_maker_spread_ticks: 40
+  inventory_skew_ticks: 0.04
+  maker_anchor: others
+  one_sided: quote           # nobody bids: sellers give way by 1% and their quote is the price; the same for buyers
+news:
+  wrong_graph: 50
+  contrarian: 50
+  diffusion: 5
+  processing: 0.5
+  max_weight: 0.10
+  noise_choices: 10

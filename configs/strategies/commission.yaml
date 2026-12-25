@@ -1,0 +1,7 @@
+# A commission on every trade (share of its value); investors leave out trades that promise less than it costs
+# fee_00 has the same rule and a commission of practically nothing: what the rule itself changes
+fee_00: {news: {commission: 0.000001}}
+fee_05: {news: {commission: 0.0005}}
+fee_10: {news: {commission: 0.001}}
+fee_20: {news: {commission: 0.002}}
+fee_40: {news: {commission: 0.004}}

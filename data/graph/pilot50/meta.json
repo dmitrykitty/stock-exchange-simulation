@@ -1,0 +1,49 @@
+{
+  "universe": "18 stocks and 32 FF49 industry proxies at USD 100",
+  "estimation": "2021-2023 daily log returns",
+  "stock_start_date": "2024-01-02",
+  "new_links": "BEA 2023, >=2%, top three distinct input industries, first representative",
+  "company_transmission": {
+    "1": {
+      "pairs": 90,
+      "median_abs_response": 0.09793837346542517,
+      "max_abs_response": 1.2873077695941348
+    },
+    "2": {
+      "pairs": 91,
+      "median_abs_response": 0.014861518399238216,
+      "max_abs_response": 0.25152529671415136
+    },
+    "3": {
+      "pairs": 74,
+      "median_abs_response": 0.0022256559072927483,
+      "max_abs_response": 0.04939563233615788
+    },
+    "4": {
+      "pairs": 39,
+      "median_abs_response": 0.00020950482630537992,
+      "max_abs_response": 0.016114759054918534
+    },
+    "5": {
+      "pairs": 18,
+      "median_abs_response": 5.775371046815287e-05,
+      "max_abs_response": 0.0007691021199971666
+    },
+    "6": {
+      "pairs": 9,
+      "median_abs_response": 4.9241948983895735e-06,
+      "max_abs_response": 2.383797239409251e-05
+    },
+    "7": {
+      "pairs": 4,
+      "median_abs_response": 8.223194081306853e-07,
+      "max_abs_response": 4.594300837264935e-06
+    },
+    "8": {
+      "pairs": 2,
+      "median_abs_response": 1.2173221765178398e-07,
+      "max_abs_response": 2.1927020452513256e-07
+    }
+  },
+  "spectral_radius_full": 0.0954490546775793
+}

@@ -1,0 +1,10 @@
+# The base market with 47 other companies: a graph built the same way that shares no company with supply50
+other_companies: {graph: supply50b}
+# What else could an investor know there instead of the graph? The same controls as in knowledge.yaml and links.yaml
+other_industry: {graph: supply50b, news: {control: industry}}
+other_history_20: {graph: supply50b, news: {control: history, history: 20}}
+other_history_60: {graph: supply50b, news: {control: history, history: 60}}
+other_history_250: {graph: supply50b, news: {control: history, history: 250}}
+other_history_1250: {graph: supply50b, news: {control: history, history: 1250}}
+other_graph_history_60: {graph: supply50b, news: {control: graph_history, history: 60}}
+other_empty_history_60: {graph: supply50b, news: {control: empty_history, history: 60}}

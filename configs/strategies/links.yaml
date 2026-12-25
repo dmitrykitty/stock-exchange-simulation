@@ -1,0 +1,4 @@
+# What do the links alone add to a short history of prices? The same estimate as graph_history_20 and graph_history_60
+# in knowledge.yaml, with the links left out. Protocol: docs/plans/strategies_protocol.md
+empty_history_20: {news: {control: empty_history, history: 20}}
+empty_history_60: {news: {control: empty_history, history: 60}}

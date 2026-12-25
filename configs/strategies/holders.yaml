@@ -1,0 +1,4 @@
+# Who owns the companies whose price is far from their value? Three markets of main.yaml and stability.yaml
+base: {}
+trend_100: {agents: {trend: 150, noise: 50}}
+pulse_30: {news: {switchers: 100, switch_on: 30, switch_off: 60}}

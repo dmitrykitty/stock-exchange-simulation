@@ -1,0 +1,7 @@
+# A commission of 0.4% taken from the wallets during the run. Run with python -m marketsim.analysis.strategy_checks fees
+# (docs/plans/strategies_protocol.md). Pairs with few, many, few_fee and many_fee of information.yaml (same seeds), in which
+# it is only subtracted afterwards. charged: nobody leaves out a trade because of it; both: those who expect something do.
+few_charged: {graphs: [supply50, supply50b], seeds: 1, agents: {valuers_myopic: 190, valuers_network: 60}, news: {commission: 0.004, charged: true, thrifty: false}}
+many_charged: {graphs: [supply50, supply50b], seeds: 1, agents: {valuers_myopic: 10, valuers_network: 240}, news: {commission: 0.004, charged: true, thrifty: false}}
+few_both: {graphs: [supply50, supply50b], seeds: 1, agents: {valuers_myopic: 190, valuers_network: 60}, news: {commission: 0.004, charged: true}}
+many_both: {graphs: [supply50, supply50b], seeds: 1, agents: {valuers_myopic: 10, valuers_network: 240}, news: {commission: 0.004, charged: true}}

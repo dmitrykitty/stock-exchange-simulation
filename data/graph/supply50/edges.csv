@@ -1,0 +1,261 @@
+parent,child,w_direct,w_full,t_stat_direct,t_stat_full,source,justification
+sp500,ALSN,0.8066792610519906,0.8066792610519906,,,index,"Market beta of daily returns, 2018-2022"
+PCAR,ALSN,,0.22259855758704436,,,manual,PCAR: customer; own moves correlate 0.50 (2018-2022)
+sp500,AMAT,1.6285907654623961,1.6285907654623961,,,index,"Market beta of daily returns, 2018-2022"
+ICHR,AMAT,,0.0040043398368617734,,,manual,ICHR: supplier; own moves correlate 0.55 (2018-2022)
+INTC,AMAT,,0.03717088791969699,,,manual,INTC: customer; own moves correlate 0.33 (2018-2022)
+LRCX,AMAT,,0.19557676569773116,,,manual,LRCX: shares a supplier; own moves correlate 0.82 (2018-2022)
+MKSI,AMAT,,0.04202984844469238,,,manual,MKSI: supplier; own moves correlate 0.65 (2018-2022)
+UCTT,AMAT,,0.019717067225287183,,,manual,UCTT: supplier; own moves correlate 0.56 (2018-2022)
+sp500,APTV,1.4798066781524992,1.4798066781524992,,,index,"Market beta of daily returns, 2018-2022"
+CPS,APTV,,0.016247689232638574,,,manual,CPS: shares a customer; own moves correlate 0.35 (2018-2022)
+GM,APTV,,0.06928074709921461,,,manual,GM: customer; own moves correlate 0.49 (2018-2022)
+GNTX,APTV,,0.0042503535530893505,,,manual,GNTX: shares a customer; own moves correlate 0.33 (2018-2022)
+LEA,APTV,,0.1528407019708663,,,manual,LEA: shares a customer; own moves correlate 0.61 (2018-2022)
+THRM,APTV,,0.043304485709651445,,,manual,THRM: shares a customer; own moves correlate 0.39 (2018-2022)
+sp500,ATRO,1.4535849359330522,1.4535849359330522,,,index,"Market beta of daily returns, 2018-2022"
+BA,ATRO,,0.04938198272654403,,,manual,BA: customer; own moves correlate 0.37 (2018-2022)
+DCO,ATRO,,0.060910698988145336,,,manual,DCO: shares a customer; own moves correlate 0.38 (2018-2022)
+HWM,ATRO,,0.06528845583531522,,,manual,HWM: shares a customer; own moves correlate 0.37 (2018-2022)
+HXL,ATRO,,0.053852146268939846,,,manual,HXL: shares a customer; own moves correlate 0.41 (2018-2022)
+MOG-A,ATRO,,0.14188225626946555,,,manual,MOG-A: shares a customer; own moves correlate 0.46 (2018-2022)
+sp500,BA,1.522781048214105,1.522781048214105,,,index,"Market beta of daily returns, 2018-2022"
+ATRO,BA,,0.021676776193288255,,,manual,ATRO: supplier; own moves correlate 0.37 (2018-2022)
+DCO,BA,,0.028131056873302772,,,manual,DCO: supplier; own moves correlate 0.35 (2018-2022)
+HWM,BA,,0.03095316862759901,,,manual,HWM: supplier; own moves correlate 0.41 (2018-2022)
+HXL,BA,,0.132849248466909,,,manual,HXL: supplier; own moves correlate 0.56 (2018-2022)
+MOG-A,BA,,0.010208916290773702,,,manual,MOG-A: supplier; own moves correlate 0.38 (2018-2022)
+RTX,BA,,0.06565718857328685,,,manual,RTX: shares a supplier; own moves correlate 0.43 (2018-2022)
+sp500,BWA,1.0887973230645986,1.0887973230645986,,,index,"Market beta of daily returns, 2018-2022"
+CPS,BWA,,0.005614610886384377,,,manual,CPS: shares a customer; own moves correlate 0.34 (2018-2022)
+DAN,BWA,,0.04884739151612571,,,manual,DAN: shares a customer; own moves correlate 0.58 (2018-2022)
+F,BWA,,0.037054321859008685,,,manual,F: customer; own moves correlate 0.44 (2018-2022)
+LEA,BWA,,0.1319010702106219,,,manual,LEA: shares a customer; own moves correlate 0.67 (2018-2022)
+THRM,BWA,,0.0213541617966557,,,manual,THRM: shares a customer; own moves correlate 0.39 (2018-2022)
+sp500,CAH,0.8089294907325025,0.8089294907325025,,,index,"Market beta of daily returns, 2018-2022"
+CVS,CAH,,0.07174353810755946,,,manual,CVS: customer; own moves correlate 0.44 (2018-2022)
+MCK,CAH,,0.20949523521939264,,,manual,MCK: shares a customer; own moves correlate 0.64 (2018-2022)
+sp500,CHD,0.43841652898100986,0.43841652898100986,,,index,"Market beta of daily returns, 2018-2022"
+CL,CHD,,0.06410017829339777,,,manual,CL: shares a customer; own moves correlate 0.55 (2018-2022)
+CLX,CHD,,0.0916580372260192,,,manual,CLX: shares a customer; own moves correlate 0.61 (2018-2022)
+HRL,CHD,,0.012229822422300803,,,manual,HRL: shares a customer; own moves correlate 0.43 (2018-2022)
+MKC,CHD,,0.0682232908165145,,,manual,MKC: shares a customer; own moves correlate 0.50 (2018-2022)
+PEP,CHD,,-0.01629141325624438,,,manual,PEP: shares a customer; own moves correlate 0.43 (2018-2022)
+PG,CHD,,0.09648884913522446,,,manual,PG: shares a customer; own moves correlate 0.58 (2018-2022)
+WMT,CHD,,0.010702232289935193,,,manual,WMT: customer; own moves correlate 0.30 (2018-2022)
+sp500,CL,0.5457270388373411,0.5457270388373411,,,index,"Market beta of daily returns, 2018-2022"
+CHD,CL,,0.042770995234304485,,,manual,CHD: shares a customer; own moves correlate 0.55 (2018-2022)
+CLX,CL,,0.02560007364010075,,,manual,CLX: shares a customer; own moves correlate 0.49 (2018-2022)
+HRL,CL,,0.014516703996775397,,,manual,HRL: shares a customer; own moves correlate 0.41 (2018-2022)
+MKC,CL,,-0.0003824671551380102,,,manual,MKC: shares a customer; own moves correlate 0.39 (2018-2022)
+PEP,CL,,0.0896060491555049,,,manual,PEP: shares a customer; own moves correlate 0.58 (2018-2022)
+PG,CL,,0.10632249582942266,,,manual,PG: shares a customer; own moves correlate 0.64 (2018-2022)
+WMT,CL,,0.002380915039452038,,,manual,WMT: customer; own moves correlate 0.29 (2018-2022)
+sp500,CLX,0.3127457787460113,0.3127457787460113,,,index,"Market beta of daily returns, 2018-2022"
+CHD,CLX,,0.15356120231335918,,,manual,CHD: shares a customer; own moves correlate 0.61 (2018-2022)
+CL,CLX,,0.06427795436400117,,,manual,CL: shares a customer; own moves correlate 0.49 (2018-2022)
+HRL,CLX,,0.05988319397740976,,,manual,HRL: shares a customer; own moves correlate 0.43 (2018-2022)
+MKC,CLX,,0.004390794699289212,,,manual,MKC: shares a customer; own moves correlate 0.38 (2018-2022)
+PEP,CLX,,0.012204299430131623,,,manual,PEP: shares a customer; own moves correlate 0.39 (2018-2022)
+PG,CLX,,0.030056849719173603,,,manual,PG: shares a customer; own moves correlate 0.48 (2018-2022)
+WMT,CLX,,0.022011006682171808,,,manual,WMT: customer; own moves correlate 0.28 (2018-2022)
+sp500,CPS,1.7553447784203493,1.7553447784203493,,,index,"Market beta of daily returns, 2018-2022"
+APTV,CPS,,0.08638251514332275,,,manual,APTV: shares a customer; own moves correlate 0.35 (2018-2022)
+BWA,CPS,,0.051701784708747894,,,manual,BWA: shares a customer; own moves correlate 0.34 (2018-2022)
+DAN,CPS,,0.08349235268794608,,,manual,DAN: shares a customer; own moves correlate 0.37 (2018-2022)
+F,CPS,,0.019847760328264588,,,manual,F: customer; own moves correlate 0.26 (2018-2022)
+GM,CPS,,0.07245415057626113,,,manual,GM: customer; own moves correlate 0.33 (2018-2022)
+GNTX,CPS,,0.03749478639649724,,,manual,GNTX: shares a customer; own moves correlate 0.23 (2018-2022)
+LEA,CPS,,0.06588572805332553,,,manual,LEA: shares a customer; own moves correlate 0.37 (2018-2022)
+THRM,CPS,,0.026449869545399865,,,manual,THRM: shares a customer; own moves correlate 0.24 (2018-2022)
+sp500,CVS,0.7550244585061775,0.7550244585061775,,,index,"Market beta of daily returns, 2018-2022"
+CAH,CVS,,0.06738264933172335,,,manual,CAH: supplier; own moves correlate 0.44 (2018-2022)
+MCK,CVS,,0.09191933366947702,,,manual,MCK: supplier; own moves correlate 0.45 (2018-2022)
+sp500,DAL,1.28872236499291,1.28872236499291,,,index,"Market beta of daily returns, 2018-2022"
+SKYW,DAL,,0.012809601891932722,,,manual,SKYW: supplier; own moves correlate 0.63 (2018-2022)
+UAL,DAL,,0.21324791816156383,,,manual,UAL: shares a supplier; own moves correlate 0.87 (2018-2022)
+sp500,DAN,1.732248183573799,1.732248183573799,,,index,"Market beta of daily returns, 2018-2022"
+BWA,DAN,,0.12594073449091814,,,manual,BWA: shares a customer; own moves correlate 0.58 (2018-2022)
+CPS,DAN,,0.023121150153667603,,,manual,CPS: shares a customer; own moves correlate 0.37 (2018-2022)
+F,DAN,,0.03997709020310751,,,manual,F: customer; own moves correlate 0.40 (2018-2022)
+LEA,DAN,,0.13640645386269312,,,manual,LEA: shares a customer; own moves correlate 0.60 (2018-2022)
+THRM,DAN,,0.06773801083386422,,,manual,THRM: shares a customer; own moves correlate 0.42 (2018-2022)
+sp500,DCO,1.174008584536398,1.174008584536398,,,index,"Market beta of daily returns, 2018-2022"
+ATRO,DCO,,0.037644279134897256,,,manual,ATRO: shares a customer; own moves correlate 0.38 (2018-2022)
+BA,DCO,,0.038646321328260395,,,manual,BA: customer; own moves correlate 0.35 (2018-2022)
+HWM,DCO,,0.0013274952863250936,,,manual,HWM: shares a customer; own moves correlate 0.29 (2018-2022)
+HXL,DCO,,0.023180173074921026,,,manual,HXL: shares a customer; own moves correlate 0.37 (2018-2022)
+MOG-A,DCO,,0.11519746558549683,,,manual,MOG-A: shares a customer; own moves correlate 0.46 (2018-2022)
+RTX,DCO,,0.054982029368377885,,,manual,RTX: customer; own moves correlate 0.37 (2018-2022)
+WWD,DCO,,0.014012378863026814,,,manual,WWD: shares a customer; own moves correlate 0.35 (2018-2022)
+sp500,F,1.176031800825524,1.176031800825524,,,index,"Market beta of daily returns, 2018-2022"
+BWA,F,,0.05206549147035778,,,manual,BWA: supplier; own moves correlate 0.44 (2018-2022)
+CPS,F,,0.0018192693529558357,,,manual,CPS: supplier; own moves correlate 0.26 (2018-2022)
+DAN,F,,0.008410525061179723,,,manual,DAN: supplier; own moves correlate 0.40 (2018-2022)
+GM,F,,0.17660251138106778,,,manual,GM: shares a supplier; own moves correlate 0.63 (2018-2022)
+LEA,F,,0.019351920567954334,,,manual,LEA: supplier; own moves correlate 0.45 (2018-2022)
+THRM,F,,-0.0003677076099899254,,,manual,THRM: supplier; own moves correlate 0.26 (2018-2022)
+sp500,FBIN,1.2580547919214407,1.2580547919214407,,,index,"Market beta of daily returns, 2018-2022"
+LOW,FBIN,,0.1175997533299798,,,manual,LOW: customer; own moves correlate 0.33 (2018-2022)
+sp500,FORM,1.462236119923156,1.462236119923156,,,index,"Market beta of daily returns, 2018-2022"
+MU,FORM,,0.11595011274373353,,,manual,MU: customer; own moves correlate 0.38 (2018-2022)
+RMBS,FORM,,0.11488438243898216,,,manual,RMBS: shares a customer; own moves correlate 0.34 (2018-2022)
+sp500,GE,1.1523317895419773,1.1523317895419773,,,index,"Market beta of daily returns, 2018-2022"
+RTX,GE,,0.09736314520607921,,,manual,RTX: shares a supplier; own moves correlate 0.31 (2018-2022)
+WWD,GE,,0.08520504226614373,,,manual,WWD: supplier; own moves correlate 0.32 (2018-2022)
+sp500,GM,1.2640797716155021,1.2640797716155021,,,index,"Market beta of daily returns, 2018-2022"
+APTV,GM,,0.0542084963820782,,,manual,APTV: supplier; own moves correlate 0.49 (2018-2022)
+CPS,GM,,0.008603789134762016,,,manual,CPS: supplier; own moves correlate 0.33 (2018-2022)
+F,GM,,0.1433997665966456,,,manual,F: shares a supplier; own moves correlate 0.63 (2018-2022)
+GNTX,GM,,0.029807275953297917,,,manual,GNTX: supplier; own moves correlate 0.34 (2018-2022)
+LEA,GM,,0.050541033220365114,,,manual,LEA: supplier; own moves correlate 0.53 (2018-2022)
+THRM,GM,,0.011529720215389797,,,manual,THRM: supplier; own moves correlate 0.33 (2018-2022)
+sp500,GNTX,0.9446386721266038,0.9446386721266038,,,index,"Market beta of daily returns, 2018-2022"
+APTV,GNTX,,0.0019958167707671923,,,manual,APTV: shares a customer; own moves correlate 0.33 (2018-2022)
+CPS,GNTX,,0.0033785801217179876,,,manual,CPS: shares a customer; own moves correlate 0.23 (2018-2022)
+GM,GNTX,,0.01982753890330345,,,manual,GM: customer; own moves correlate 0.34 (2018-2022)
+LEA,GNTX,,0.07815448336690574,,,manual,LEA: shares a customer; own moves correlate 0.48 (2018-2022)
+THRM,GNTX,,0.02989128048186476,,,manual,THRM: shares a customer; own moves correlate 0.33 (2018-2022)
+sp500,HRL,0.36034176321353306,0.36034176321353306,,,index,"Market beta of daily returns, 2018-2022"
+CHD,HRL,,0.015369701035824681,,,manual,CHD: shares a customer; own moves correlate 0.43 (2018-2022)
+CL,HRL,,0.02734155255480158,,,manual,CL: shares a customer; own moves correlate 0.41 (2018-2022)
+CLX,HRL,,0.04491995103137603,,,manual,CLX: shares a customer; own moves correlate 0.43 (2018-2022)
+MKC,HRL,,0.07910703504337972,,,manual,MKC: shares a customer; own moves correlate 0.47 (2018-2022)
+PEP,HRL,,0.04317789786932103,,,manual,PEP: shares a customer; own moves correlate 0.41 (2018-2022)
+PG,HRL,,0.025808226000357336,,,manual,PG: shares a customer; own moves correlate 0.42 (2018-2022)
+WMT,HRL,,0.026462076931042924,,,manual,WMT: customer; own moves correlate 0.28 (2018-2022)
+sp500,HWM,1.308965840270826,1.308965840270826,,,index,"Market beta of daily returns, 2018-2022"
+ATRO,HWM,,0.023970042157293432,,,manual,ATRO: shares a customer; own moves correlate 0.37 (2018-2022)
+BA,HWM,,0.0252440689326728,,,manual,BA: customer; own moves correlate 0.41 (2018-2022)
+DCO,HWM,,0.0008444101775414943,,,manual,DCO: shares a customer; own moves correlate 0.29 (2018-2022)
+HXL,HWM,,0.07978436471634248,,,manual,HXL: shares a customer; own moves correlate 0.51 (2018-2022)
+MOG-A,HWM,,0.026425800545946697,,,manual,MOG-A: shares a customer; own moves correlate 0.40 (2018-2022)
+RTX,HWM,,0.08520160138549918,,,manual,RTX: customer; own moves correlate 0.46 (2018-2022)
+WWD,HWM,,0.03782225157826684,,,manual,WWD: shares a customer; own moves correlate 0.45 (2018-2022)
+sp500,HXL,1.2402371430828596,1.2402371430828596,,,index,"Market beta of daily returns, 2018-2022"
+ATRO,HXL,,0.017846116983322703,,,manual,ATRO: shares a customer; own moves correlate 0.41 (2018-2022)
+BA,HXL,,0.1034211746992987,,,manual,BA: customer; own moves correlate 0.56 (2018-2022)
+DCO,HXL,,0.017940476350139557,,,manual,DCO: shares a customer; own moves correlate 0.37 (2018-2022)
+HWM,HXL,,0.08339877588982814,,,manual,HWM: shares a customer; own moves correlate 0.51 (2018-2022)
+MOG-A,HXL,,0.05806535535690174,,,manual,MOG-A: shares a customer; own moves correlate 0.46 (2018-2022)
+sp500,ICHR,1.787478245689471,1.787478245689471,,,index,"Market beta of daily returns, 2018-2022"
+AMAT,ICHR,,0.010014200807501606,,,manual,AMAT: customer; own moves correlate 0.55 (2018-2022)
+LRCX,ICHR,,0.11707393338938739,,,manual,LRCX: customer; own moves correlate 0.59 (2018-2022)
+MKSI,ICHR,,0.04604401842890799,,,manual,MKSI: shares a customer; own moves correlate 0.52 (2018-2022)
+UCTT,ICHR,,0.17601995920537553,,,manual,UCTT: shares a customer; own moves correlate 0.70 (2018-2022)
+sp500,INTC,1.2304561270148189,1.2304561270148189,,,index,"Market beta of daily returns, 2018-2022"
+AMAT,INTC,,0.09520733342958637,,,manual,AMAT: supplier; own moves correlate 0.33 (2018-2022)
+sp500,LCII,1.3019493869308214,1.3019493869308214,,,index,"Market beta of daily returns, 2018-2022"
+PATK,LCII,,0.07070854792981113,,,manual,PATK: shares a customer; own moves correlate 0.55 (2018-2022)
+THO,LCII,,0.11777708661137218,,,manual,THO: customer; own moves correlate 0.61 (2018-2022)
+sp500,LEA,1.2596861251140619,1.2596861251140619,,,index,"Market beta of daily returns, 2018-2022"
+APTV,LEA,,0.0641894298962195,,,manual,APTV: shares a customer; own moves correlate 0.61 (2018-2022)
+BWA,LEA,,0.10296376159927617,,,manual,BWA: shares a customer; own moves correlate 0.67 (2018-2022)
+CPS,LEA,,0.005039123814989518,,,manual,CPS: shares a customer; own moves correlate 0.37 (2018-2022)
+DAN,LEA,,0.033281876644285224,,,manual,DAN: shares a customer; own moves correlate 0.60 (2018-2022)
+F,LEA,,0.016345911028519077,,,manual,F: customer; own moves correlate 0.45 (2018-2022)
+GM,LEA,,0.03149887244214161,,,manual,GM: customer; own moves correlate 0.53 (2018-2022)
+GNTX,LEA,,0.0691444415638977,,,manual,GNTX: shares a customer; own moves correlate 0.48 (2018-2022)
+THRM,LEA,,0.017142138703642652,,,manual,THRM: shares a customer; own moves correlate 0.42 (2018-2022)
+sp500,LMT,0.6907983853880426,0.6907983853880426,,,index,"Market beta of daily returns, 2018-2022"
+MRCY,LMT,,0.05157922500486689,,,manual,MRCY: supplier; own moves correlate 0.26 (2018-2022)
+sp500,LOW,1.1237665051656232,1.1237665051656232,,,index,"Market beta of daily returns, 2018-2022"
+FBIN,LOW,,0.10045643196692212,,,manual,FBIN: supplier; own moves correlate 0.33 (2018-2022)
+sp500,LRCX,1.6565627460176773,1.6565627460176773,,,index,"Market beta of daily returns, 2018-2022"
+AMAT,LRCX,,0.20866749302447155,,,manual,AMAT: shares a supplier; own moves correlate 0.82 (2018-2022)
+ICHR,LRCX,,0.029253504476565374,,,manual,ICHR: supplier; own moves correlate 0.59 (2018-2022)
+MKSI,LRCX,,0.05747199471060338,,,manual,MKSI: supplier; own moves correlate 0.67 (2018-2022)
+UCTT,LRCX,,0.006586200896053579,,,manual,UCTT: supplier; own moves correlate 0.56 (2018-2022)
+sp500,MCK,0.7805926401042521,0.7805926401042521,,,index,"Market beta of daily returns, 2018-2022"
+CAH,MCK,,0.15727843450174636,,,manual,CAH: shares a customer; own moves correlate 0.64 (2018-2022)
+CVS,MCK,,0.07347449393066888,,,manual,CVS: customer; own moves correlate 0.45 (2018-2022)
+sp500,MKC,0.5887215731879134,0.5887215731879134,,,index,"Market beta of daily returns, 2018-2022"
+CHD,MKC,,0.09246070886344131,,,manual,CHD: shares a customer; own moves correlate 0.50 (2018-2022)
+CL,MKC,,-0.0007768346373434832,,,manual,CL: shares a customer; own moves correlate 0.39 (2018-2022)
+CLX,MKC,,0.0035518673249556707,,,manual,CLX: shares a customer; own moves correlate 0.38 (2018-2022)
+HRL,MKC,,0.08530891001384998,,,manual,HRL: shares a customer; own moves correlate 0.47 (2018-2022)
+PEP,MKC,,0.07197053533021183,,,manual,PEP: customer; own moves correlate 0.43 (2018-2022)
+PG,MKC,,0.018097445790766466,,,manual,PG: shares a customer; own moves correlate 0.42 (2018-2022)
+WMT,MKC,,0.009573987162905188,,,manual,WMT: customer; own moves correlate 0.25 (2018-2022)
+sp500,MKSI,1.6108993706765158,1.6108993706765158,,,index,"Market beta of daily returns, 2018-2022"
+AMAT,MKSI,,0.0948241527668295,,,manual,AMAT: customer; own moves correlate 0.65 (2018-2022)
+ICHR,MKSI,,0.021935755232927564,,,manual,ICHR: shares a customer; own moves correlate 0.52 (2018-2022)
+LRCX,MKSI,,0.10957663316574534,,,manual,LRCX: customer; own moves correlate 0.67 (2018-2022)
+UCTT,MKSI,,0.02877917152022574,,,manual,UCTT: shares a customer; own moves correlate 0.53 (2018-2022)
+sp500,MOG-A,1.2223718506324424,1.2223718506324424,,,index,"Market beta of daily returns, 2018-2022"
+ATRO,MOG-A,,0.04369526366421221,,,manual,ATRO: shares a customer; own moves correlate 0.46 (2018-2022)
+BA,MOG-A,,0.014522154995792525,,,manual,BA: customer; own moves correlate 0.38 (2018-2022)
+DCO,MOG-A,,0.061471896481695834,,,manual,DCO: shares a customer; own moves correlate 0.46 (2018-2022)
+HWM,MOG-A,,0.036572936647834856,,,manual,HWM: shares a customer; own moves correlate 0.40 (2018-2022)
+HXL,MOG-A,,0.053961330279913185,,,manual,HXL: shares a customer; own moves correlate 0.46 (2018-2022)
+sp500,MRCY,1.070370391329083,1.070370391329083,,,index,"Market beta of daily returns, 2018-2022"
+LMT,MRCY,,0.14325123288518052,,,manual,LMT: customer; own moves correlate 0.26 (2018-2022)
+sp500,MU,1.5087371603632462,1.5087371603632462,,,index,"Market beta of daily returns, 2018-2022"
+FORM,MU,,0.08243716744309702,,,manual,FORM: supplier; own moves correlate 0.38 (2018-2022)
+RMBS,MU,,0.10018621243857043,,,manual,RMBS: supplier; own moves correlate 0.34 (2018-2022)
+sp500,PATK,1.537133360225629,1.537133360225629,,,index,"Market beta of daily returns, 2018-2022"
+LCII,PATK,,0.13231213875480363,,,manual,LCII: shares a customer; own moves correlate 0.55 (2018-2022)
+THO,PATK,,0.14445496355538298,,,manual,THO: customer; own moves correlate 0.59 (2018-2022)
+sp500,PCAR,0.8717916669362294,0.8717916669362294,,,index,"Market beta of daily returns, 2018-2022"
+ALSN,PCAR,,0.11847666664422375,,,manual,ALSN: supplier; own moves correlate 0.50 (2018-2022)
+sp500,PEP,0.6898270492155325,0.6898270492155325,,,index,"Market beta of daily returns, 2018-2022"
+CHD,PEP,,-0.010304981112630979,,,manual,CHD: shares a customer; own moves correlate 0.43 (2018-2022)
+CL,PEP,,0.08494457552680047,,,manual,CL: shares a customer; own moves correlate 0.58 (2018-2022)
+CLX,PEP,,0.00460776523148825,,,manual,CLX: shares a customer; own moves correlate 0.39 (2018-2022)
+HRL,PEP,,0.02173224866705271,,,manual,HRL: shares a customer; own moves correlate 0.41 (2018-2022)
+MKC,PEP,,0.033590666284065186,,,manual,MKC: supplier; own moves correlate 0.43 (2018-2022)
+PG,PEP,,0.0914522434428164,,,manual,PG: shares a customer; own moves correlate 0.59 (2018-2022)
+WMT,PEP,,0.023878478632187772,,,manual,WMT: customer; own moves correlate 0.33 (2018-2022)
+sp500,PG,0.5858402833347822,0.5858402833347822,,,index,"Market beta of daily returns, 2018-2022"
+CHD,PG,,0.05875115827987853,,,manual,CHD: shares a customer; own moves correlate 0.58 (2018-2022)
+CL,PG,,0.0970229222444363,,,manual,CL: shares a customer; own moves correlate 0.64 (2018-2022)
+CLX,PG,,0.010923751596959368,,,manual,CLX: shares a customer; own moves correlate 0.48 (2018-2022)
+HRL,PG,,0.012504092884036946,,,manual,HRL: shares a customer; own moves correlate 0.42 (2018-2022)
+MKC,PG,,0.008130776750284759,,,manual,MKC: shares a customer; own moves correlate 0.42 (2018-2022)
+PEP,PG,,0.08803294499988797,,,manual,PEP: shares a customer; own moves correlate 0.59 (2018-2022)
+WMT,PG,,0.017294793852285363,,,manual,WMT: customer; own moves correlate 0.33 (2018-2022)
+sp500,RMBS,1.1893099952540214,1.1893099952540214,,,index,"Market beta of daily returns, 2018-2022"
+FORM,RMBS,,0.05314643943480501,,,manual,FORM: shares a customer; own moves correlate 0.34 (2018-2022)
+MU,RMBS,,0.06518823954063059,,,manual,MU: customer; own moves correlate 0.34 (2018-2022)
+sp500,RTX,1.0498192146853396,1.0498192146853396,,,index,"Market beta of daily returns, 2018-2022"
+BA,RTX,,0.02889541729575771,,,manual,BA: shares a supplier; own moves correlate 0.43 (2018-2022)
+DCO,RTX,,0.026454699515155087,,,manual,DCO: supplier; own moves correlate 0.37 (2018-2022)
+GE,RTX,,0.020116360120958666,,,manual,GE: shares a supplier; own moves correlate 0.31 (2018-2022)
+HWM,RTX,,0.04482898145400161,,,manual,HWM: supplier; own moves correlate 0.46 (2018-2022)
+WWD,RTX,,0.06922229532745458,,,manual,WWD: supplier; own moves correlate 0.51 (2018-2022)
+sp500,SKYW,1.5472159982212284,1.5472159982212284,,,index,"Market beta of daily returns, 2018-2022"
+DAL,SKYW,,0.05428909206032959,,,manual,DAL: customer; own moves correlate 0.63 (2018-2022)
+UAL,SKYW,,0.2073156261099012,,,manual,UAL: customer; own moves correlate 0.69 (2018-2022)
+sp500,THO,1.3954528630901077,1.3954528630901077,,,index,"Market beta of daily returns, 2018-2022"
+LCII,THO,,0.16616810052786507,,,manual,LCII: supplier; own moves correlate 0.61 (2018-2022)
+PATK,THO,,0.10891596566141978,,,manual,PATK: supplier; own moves correlate 0.59 (2018-2022)
+sp500,THRM,1.1247989139796521,1.1247989139796521,,,index,"Market beta of daily returns, 2018-2022"
+APTV,THRM,,0.03381797579530354,,,manual,APTV: shares a customer; own moves correlate 0.39 (2018-2022)
+BWA,THRM,,0.027889463196360886,,,manual,BWA: shares a customer; own moves correlate 0.39 (2018-2022)
+CPS,THRM,,0.004173732352062478,,,manual,CPS: shares a customer; own moves correlate 0.24 (2018-2022)
+DAN,THRM,,0.04165339438637943,,,manual,DAN: shares a customer; own moves correlate 0.42 (2018-2022)
+F,THRM,,0.002590722031188938,,,manual,F: customer; own moves correlate 0.26 (2018-2022)
+GM,THRM,,0.011839689099062925,,,manual,GM: customer; own moves correlate 0.33 (2018-2022)
+GNTX,THRM,,0.06320856752143433,,,manual,GNTX: shares a customer; own moves correlate 0.33 (2018-2022)
+LEA,THRM,,0.035367339074198915,,,manual,LEA: shares a customer; own moves correlate 0.42 (2018-2022)
+sp500,UAL,1.4664222060275236,1.4664222060275236,,,index,"Market beta of daily returns, 2018-2022"
+DAL,UAL,,0.3048603343331927,,,manual,DAL: shares a supplier; own moves correlate 0.87 (2018-2022)
+SKYW,UAL,,0.06993123744541545,,,manual,SKYW: supplier; own moves correlate 0.69 (2018-2022)
+sp500,UCTT,1.6678374231697768,1.6678374231697768,,,index,"Market beta of daily returns, 2018-2022"
+AMAT,UCTT,,0.082636970421627,,,manual,AMAT: customer; own moves correlate 0.56 (2018-2022)
+ICHR,UCTT,,0.16239317558970784,,,manual,ICHR: shares a customer; own moves correlate 0.70 (2018-2022)
+LRCX,UCTT,,0.024317736112635616,,,manual,LRCX: customer; own moves correlate 0.56 (2018-2022)
+MKSI,UCTT,,0.05573201863401742,,,manual,MKSI: shares a customer; own moves correlate 0.53 (2018-2022)
+sp500,WMT,0.516492430441125,0.516492430441125,,,index,"Market beta of daily returns, 2018-2022"
+CHD,WMT,,0.016390516460329508,,,manual,CHD: supplier; own moves correlate 0.30 (2018-2022)
+CL,WMT,,0.005464771975107999,,,manual,CL: supplier; own moves correlate 0.29 (2018-2022)
+CLX,WMT,,0.020120891542682186,,,manual,CLX: supplier; own moves correlate 0.28 (2018-2022)
+HRL,WMT,,0.0322475648028373,,,manual,HRL: supplier; own moves correlate 0.28 (2018-2022)
+MKC,WMT,,0.010818985820016867,,,manual,MKC: supplier; own moves correlate 0.25 (2018-2022)
+PEP,WMT,,0.05781446067365327,,,manual,PEP: supplier; own moves correlate 0.33 (2018-2022)
+PG,WMT,,0.043500509961286925,,,manual,PG: supplier; own moves correlate 0.33 (2018-2022)
+sp500,WWD,1.2458999196610072,1.2458999196610072,,,index,"Market beta of daily returns, 2018-2022"
+DCO,WWD,,0.0347608866404461,,,manual,DCO: shares a customer; own moves correlate 0.35 (2018-2022)
+GE,WWD,,0.03787557645188568,,,manual,GE: customer; own moves correlate 0.32 (2018-2022)
+HWM,WWD,,0.06170913637106586,,,manual,HWM: shares a customer; own moves correlate 0.45 (2018-2022)
+RTX,WWD,,0.13026222047235286,,,manual,RTX: customer; own moves correlate 0.51 (2018-2022)

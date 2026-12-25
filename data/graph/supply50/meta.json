@@ -1,0 +1,279 @@
+{
+  "universe": "50 US companies: suppliers and their disclosed main customers",
+  "cutoff": "2023-01-01",
+  "transfer": 0.3275638423304508,
+  "links": [
+    {
+      "customer": "UAL",
+      "supplier": "SKYW",
+      "share_pct": "",
+      "note": "74% together with DAL"
+    },
+    {
+      "customer": "AMAT",
+      "supplier": "MKSI",
+      "share_pct": "11",
+      "note": ""
+    },
+    {
+      "customer": "LRCX",
+      "supplier": "MKSI",
+      "share_pct": "16",
+      "note": ""
+    },
+    {
+      "customer": "THO",
+      "supplier": "LCII",
+      "share_pct": "23",
+      "note": ""
+    },
+    {
+      "customer": "DAL",
+      "supplier": "SKYW",
+      "share_pct": "",
+      "note": "74% together with UAL"
+    },
+    {
+      "customer": "THO",
+      "supplier": "PATK",
+      "share_pct": "",
+      "note": "42% together with Forest River"
+    },
+    {
+      "customer": "BA",
+      "supplier": "HXL",
+      "share_pct": "16",
+      "note": ""
+    },
+    {
+      "customer": "LRCX",
+      "supplier": "ICHR",
+      "share_pct": "53",
+      "note": ""
+    },
+    {
+      "customer": "GM",
+      "supplier": "LEA",
+      "share_pct": "18",
+      "note": ""
+    },
+    {
+      "customer": "RTX",
+      "supplier": "WWD",
+      "share_pct": "11",
+      "note": ""
+    },
+    {
+      "customer": "LRCX",
+      "supplier": "UCTT",
+      "share_pct": "40",
+      "note": ""
+    },
+    {
+      "customer": "AMAT",
+      "supplier": "UCTT",
+      "share_pct": "24",
+      "note": ""
+    },
+    {
+      "customer": "GM",
+      "supplier": "APTV",
+      "share_pct": "8",
+      "note": ""
+    },
+    {
+      "customer": "AMAT",
+      "supplier": "ICHR",
+      "share_pct": "32",
+      "note": ""
+    },
+    {
+      "customer": "PCAR",
+      "supplier": "ALSN",
+      "share_pct": "10",
+      "note": ""
+    },
+    {
+      "customer": "CVS",
+      "supplier": "CAH",
+      "share_pct": "25",
+      "note": ""
+    },
+    {
+      "customer": "CVS",
+      "supplier": "MCK",
+      "share_pct": "21",
+      "note": ""
+    },
+    {
+      "customer": "PEP",
+      "supplier": "MKC",
+      "share_pct": "11",
+      "note": ""
+    },
+    {
+      "customer": "BA",
+      "supplier": "ATRO",
+      "share_pct": "10",
+      "note": ""
+    },
+    {
+      "customer": "F",
+      "supplier": "LEA",
+      "share_pct": "14",
+      "note": ""
+    },
+    {
+      "customer": "MU",
+      "supplier": "FORM",
+      "share_pct": "",
+      "note": "below 10% in 2021; 10% in one quarter of 2020"
+    },
+    {
+      "customer": "RTX",
+      "supplier": "HWM",
+      "share_pct": "9",
+      "note": ""
+    },
+    {
+      "customer": "BA",
+      "supplier": "MOG-A",
+      "share_pct": "11",
+      "note": ""
+    },
+    {
+      "customer": "F",
+      "supplier": "BWA",
+      "share_pct": "10",
+      "note": ""
+    },
+    {
+      "customer": "BA",
+      "supplier": "DCO",
+      "share_pct": "8",
+      "note": ""
+    },
+    {
+      "customer": "RTX",
+      "supplier": "DCO",
+      "share_pct": "24",
+      "note": ""
+    },
+    {
+      "customer": "GM",
+      "supplier": "THRM",
+      "share_pct": "14",
+      "note": ""
+    },
+    {
+      "customer": "F",
+      "supplier": "DAN",
+      "share_pct": "19",
+      "note": ""
+    },
+    {
+      "customer": "INTC",
+      "supplier": "AMAT",
+      "share_pct": "10",
+      "note": ""
+    },
+    {
+      "customer": "BA",
+      "supplier": "HWM",
+      "share_pct": "5",
+      "note": ""
+    },
+    {
+      "customer": "WMT",
+      "supplier": "CHD",
+      "share_pct": "24",
+      "note": ""
+    },
+    {
+      "customer": "WMT",
+      "supplier": "PEP",
+      "share_pct": "13",
+      "note": ""
+    },
+    {
+      "customer": "GM",
+      "supplier": "GNTX",
+      "share_pct": "11",
+      "note": ""
+    },
+    {
+      "customer": "GM",
+      "supplier": "CPS",
+      "share_pct": "17",
+      "note": ""
+    },
+    {
+      "customer": "WMT",
+      "supplier": "PG",
+      "share_pct": "15",
+      "note": ""
+    },
+    {
+      "customer": "MU",
+      "supplier": "RMBS",
+      "share_pct": "",
+      "note": "10% or more"
+    },
+    {
+      "customer": "WMT",
+      "supplier": "HRL",
+      "share_pct": "16",
+      "note": ""
+    },
+    {
+      "customer": "LMT",
+      "supplier": "MRCY",
+      "share_pct": "10",
+      "note": ""
+    },
+    {
+      "customer": "F",
+      "supplier": "THRM",
+      "share_pct": "8",
+      "note": ""
+    },
+    {
+      "customer": "F",
+      "supplier": "CPS",
+      "share_pct": "24",
+      "note": ""
+    },
+    {
+      "customer": "GE",
+      "supplier": "WWD",
+      "share_pct": "11",
+      "note": ""
+    },
+    {
+      "customer": "WMT",
+      "supplier": "MKC",
+      "share_pct": "11",
+      "note": ""
+    },
+    {
+      "customer": "WMT",
+      "supplier": "CL",
+      "share_pct": "12",
+      "note": ""
+    },
+    {
+      "customer": "LOW",
+      "supplier": "FBIN",
+      "share_pct": "14",
+      "note": ""
+    },
+    {
+      "customer": "WMT",
+      "supplier": "CLX",
+      "share_pct": "25",
+      "note": ""
+    }
+  ],
+  "sources": "SEC EDGAR 10-K filed in 2022 (major customers) and 8-K item 2.02; Yahoo adjusted closes",
+  "spectral_radius_full": 0.29344393707780175
+}

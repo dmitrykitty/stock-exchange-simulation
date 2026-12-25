@@ -1,0 +1,142 @@
+base:
+  name: stability
+  exchange_backend: cpp
+  graph: real_v1
+  external: frozen_2024
+  use_market_index: true
+  n_sessions: 30
+  warmup_sessions: 10
+  sample_dt: 0.05
+  agents: &base_agents
+    assets: []
+    composition: custom
+    valuers_myopic: 150
+    valuers_network: 150
+    trend: 100
+    noise: 100
+    rebalancers: 25
+    rebalance_band: 0.05
+    n_funds: 50
+    concentration: 0.5
+    total_cash_cents: 1000000000
+    total_shares: 8000
+    price_scaling: true
+    holdings: followed
+    position_sizing: target
+    position_tilt: 0.5
+    attention: 4
+    rho: 0.05
+    decision_rate: 2.0
+    market_makers_per_asset: 2
+    market_maker_rate: 20.0
+    market_maker_qty: 100
+    market_maker_spread_ticks: 10
+    inventory_skew_ticks: 0.3
+    trend_lookback: 5.0
+    trend_scale: 0.1
+    tif: GTD
+    order_lifetime: 0.5
+    observation_delay: 0.05
+    weight_error_std: 0.1
+    risk_limit: 0.2
+    risk_limit_share: 0.25
+    risk_sell_fraction: 0.5
+    risk_cooldown: 5.0
+    ablation: none
+    maker_anchor: others
+    company_shock:
+      asset: NVDA
+      change: 0.0
+      time: 20.0
+    herding: &id003
+      h: 0.0
+      neighbors: 5
+      followers: 1.0
+      h_std: 0.0
+seeds:
+- 7101
+- 7102
+- 7103
+- 7104
+- 7105
+- 7106
+- 7107
+- 7108
+- 7109
+- 7110
+- 7111
+- 7112
+grid:
+  agents:
+    - <<: *base_agents
+      trend: 100
+      valuers_myopic: 150
+      valuers_network: 150
+      concentration: 0.5
+      herding: {h: 0.0, neighbors: 5, followers: 1.0, h_std: 0.0}
+    - <<: *base_agents
+      trend: 100
+      valuers_myopic: 150
+      valuers_network: 150
+      concentration: 0.8
+      herding: {h: 0.0, neighbors: 5, followers: 1.0, h_std: 0.0}
+    - <<: *base_agents
+      trend: 100
+      valuers_myopic: 150
+      valuers_network: 150
+      concentration: 0.5
+      herding: {h: 0.6, neighbors: 5, followers: 1.0, h_std: 0.0}
+    - <<: *base_agents
+      trend: 100
+      valuers_myopic: 150
+      valuers_network: 150
+      concentration: 0.8
+      herding: {h: 0.6, neighbors: 5, followers: 1.0, h_std: 0.0}
+    - <<: *base_agents
+      trend: 150
+      valuers_myopic: 125
+      valuers_network: 125
+      concentration: 0.5
+      herding: {h: 0.0, neighbors: 5, followers: 1.0, h_std: 0.0}
+    - <<: *base_agents
+      trend: 150
+      valuers_myopic: 125
+      valuers_network: 125
+      concentration: 0.8
+      herding: {h: 0.0, neighbors: 5, followers: 1.0, h_std: 0.0}
+    - <<: *base_agents
+      trend: 150
+      valuers_myopic: 125
+      valuers_network: 125
+      concentration: 0.5
+      herding: {h: 0.6, neighbors: 5, followers: 1.0, h_std: 0.0}
+    - <<: *base_agents
+      trend: 150
+      valuers_myopic: 125
+      valuers_network: 125
+      concentration: 0.8
+      herding: {h: 0.6, neighbors: 5, followers: 1.0, h_std: 0.0}
+    - <<: *base_agents
+      trend: 200
+      valuers_myopic: 100
+      valuers_network: 100
+      concentration: 0.5
+      herding: {h: 0.0, neighbors: 5, followers: 1.0, h_std: 0.0}
+    - <<: *base_agents
+      trend: 200
+      valuers_myopic: 100
+      valuers_network: 100
+      concentration: 0.8
+      herding: {h: 0.0, neighbors: 5, followers: 1.0, h_std: 0.0}
+    - <<: *base_agents
+      trend: 200
+      valuers_myopic: 100
+      valuers_network: 100
+      concentration: 0.5
+      herding: {h: 0.6, neighbors: 5, followers: 1.0, h_std: 0.0}
+    - <<: *base_agents
+      trend: 200
+      valuers_myopic: 100
+      valuers_network: 100
+      concentration: 0.8
+      herding: {h: 0.6, neighbors: 5, followers: 1.0, h_std: 0.0}

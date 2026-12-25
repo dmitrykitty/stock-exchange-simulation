@@ -1,0 +1,118 @@
+base:
+  name: ownership
+  exchange_backend: cpp
+  graph: real_v1
+  external: frozen_2024
+  use_market_index: true
+  n_sessions: 20
+  warmup_sessions: 5
+  sample_dt: 0.05
+  agents: &base_agents
+    assets: []
+    composition: custom
+    valuers_myopic: 150
+    valuers_network: 150
+    trend: 100
+    noise: 100
+    rebalancers: 25
+    rebalance_band: 0.05
+    n_funds: 50
+    concentration: 0.5
+    total_cash_cents: 1000000000
+    total_shares: 8000
+    price_scaling: true
+    holdings: followed
+    position_sizing: target
+    position_tilt: 0.5
+    attention: 4
+    rho: 0.05
+    decision_rate: 2.0
+    market_makers_per_asset: 2
+    market_maker_rate: 20.0
+    market_maker_qty: 100
+    market_maker_spread_ticks: 10
+    inventory_skew_ticks: 0.3
+    trend_lookback: 5.0
+    trend_scale: 0.1
+    tif: GTD
+    order_lifetime: 0.5
+    observation_delay: 0.05
+    weight_error_std: 0.1
+    risk_limit: 0.2
+    risk_limit_share: 1.0
+    risk_sell_fraction: 0.5
+    risk_cooldown: 5.0
+    ablation: none
+    maker_anchor: others
+    company_shock: &news
+      asset: NVDA
+      change: 0.0
+      time: 10.0
+    herding:
+      h: 0.0
+      neighbors: 5
+      followers: 1.0
+      h_std: 0.0
+seeds: [7201, 7202, 7203, 7204, 7205, 7206, 7207, 7208, 7209, 7210, 7211, 7212, 7213, 7214, 7215, 7216]
+grid:
+  agents:
+    - <<: *base_agents
+      ownership: clustered
+      risk_limit: 0.0
+      risk_limit_span: 0.0
+      company_shock: {<<: *news, change: 0.0}
+    - <<: *base_agents
+      ownership: clustered
+      risk_limit: 0.0
+      risk_limit_span: 0.0
+      company_shock: {<<: *news, change: -0.5}
+    - <<: *base_agents
+      ownership: clustered
+      risk_limit: 0.05
+      risk_limit_span: 0.0
+      company_shock: {<<: *news, change: 0.0}
+    - <<: *base_agents
+      ownership: clustered
+      risk_limit: 0.05
+      risk_limit_span: 0.0
+      company_shock: {<<: *news, change: -0.5}
+    - <<: *base_agents
+      ownership: clustered
+      risk_limit: 0.05
+      risk_limit_span: 0.02
+      company_shock: {<<: *news, change: 0.0}
+    - <<: *base_agents
+      ownership: clustered
+      risk_limit: 0.05
+      risk_limit_span: 0.02
+      company_shock: {<<: *news, change: -0.5}
+    - <<: *base_agents
+      ownership: shuffled
+      risk_limit: 0.0
+      risk_limit_span: 0.0
+      company_shock: {<<: *news, change: 0.0}
+    - <<: *base_agents
+      ownership: shuffled
+      risk_limit: 0.0
+      risk_limit_span: 0.0
+      company_shock: {<<: *news, change: -0.5}
+    - <<: *base_agents
+      ownership: shuffled
+      risk_limit: 0.05
+      risk_limit_span: 0.0
+      company_shock: {<<: *news, change: 0.0}
+    - <<: *base_agents
+      ownership: shuffled
+      risk_limit: 0.05
+      risk_limit_span: 0.0
+      company_shock: {<<: *news, change: -0.5}
+    - <<: *base_agents
+      ownership: shuffled
+      risk_limit: 0.05
+      risk_limit_span: 0.02
+      company_shock: {<<: *news, change: 0.0}
+    - <<: *base_agents
+      ownership: shuffled
+      risk_limit: 0.05
+      risk_limit_span: 0.02
+      company_shock: {<<: *news, change: -0.5}

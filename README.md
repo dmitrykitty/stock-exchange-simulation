@@ -1,152 +1,118 @@
-# marketsim: agent-based stock market with an asset dependency graph
+# How much is it worth to know who supplies whom?
 
-Course project for "Symulacja systemów dyskretnych" (Discrete Systems Simulation), AGH.
+On 21 October 2025 General Motors reported good results, and its shares rose 13.9% on top of the move of the whole market. Aptiv, which sells wiring and electronics to GM, said nothing, yet its shares rose too, by 2.6%. An investor who knows that Aptiv depends on GM can expect this before Aptiv publishes anything.
 
-How much is it worth to know who supplies whom? 500 investors and 50 market makers trade the shares of 50 real US companies on simulated limit order books. **Nobody sets the stock prices**: they emerge from trades. The *values* of the companies follow their real returns of 2023–2026, and the news about them reaches different investors at different times. One of seven strategies knows a **graph of customers and suppliers** built from annual reports filed in 2022, and we measure what this knowledge earns, how prices change when more investors have it, and when trend followers push prices away from values.
+This project measures what such knowledge earns. We build a **graph of customers and suppliers** from annual reports, put it into an **artificial stock exchange** with 500 investors, and give it to only some of them. Then we change one thing at a time: how many investors know the graph, how fast news spreads, how long the analysis takes, and how many people simply follow the trend.
 
-An earlier study in the same repository (18 companies, commodity prices, herding) asked how an oil shock travels along a dependency graph. Its code still runs and its documents are kept, but the current report does not use its model.
+![General Motors reports, its suppliers are silent; who knows about the move and when](docs/figures/strategy_example.png)
 
-| Current study: strategies and the value of the graph | |
-|---|---|
-| Report (Polish) | [docs/report/interim_report.pdf](docs/report/interim_report.pdf) |
-| How to rebuild tables, figures and the report | [docs/report/README.md](docs/report/README.md) |
-| Protocol: rules, expectations, results (Russian) | [docs/plans/strategies_protocol.md](docs/plans/strategies_protocol.md) |
-| The model in code | [news.py](src/marketsim/sim/news.py), [base.yaml](configs/strategies/base.yaml) |
-| The graph | [data/graph/supply50](data/graph/supply50) |
-| All simulations of the study | [scripts/run_strategy_study.sh](scripts/run_strategy_study.sh) |
+*(a) What the graph says about five silent suppliers of GM, next to their real moves. (b) How much of Aptiv's move an average investor knows in the model: with the graph after half a session, without it only when the news arrives.*
 
-| Earlier study: shocks on the graph of 18 companies | |
-|---|---|
-| Plain-language explainer (Russian) | [docs/model/explainer.md](docs/model/explainer.md) |
-| Model description (Russian) | [docs/model/model_description.md](docs/model/model_description.md) |
-| Research proposal (Polish) | [docs/research_proposal.md](docs/research_proposal.md) |
-| Main study protocol (Russian) | [docs/plans/main_study_protocol.md](docs/plans/main_study_protocol.md) |
+**The short answer.** When news needs five days to reach everybody, investors who know the graph earn 6.6 percentage points (pp) more in half a year than those who only follow the news. If everybody hears the news at once, the graph is worth nothing. The more people know it, the less each of them earns, because their own trades carry the knowledge into prices.
 
-| Working on the project | |
-|---|---|
-| Progress overview with results of both studies (Polish) | [docs/progress_overview.md](docs/progress_overview.md) |
-| Team checklist (Russian) | [docs/team_checklist.md](docs/team_checklist.md) |
-| Plan, phases F0–F10, roles (Russian) | [docs/plans/overall_plan.md](docs/plans/overall_plan.md) |
-| Interfaces between parts | [docs/model/contracts.md](docs/model/contracts.md) |
-| **Repository rules** (team and AI agents) | [AGENTS.md](AGENTS.md) |
+This is a course project for *Symulacja systemów dyskretnych* (Discrete Systems Simulation) at AGH. The full story is in the [report](docs/report/interim_report.pdf) (in Polish).
 
-## Team roles
+## The graph
 
-| Role | Phases | Plan |
-|---|---|---|
-| **O**: exchange engine (C++) and gateway | F3 → F6 → F9 | [docs/plans/roles/engine_owner.md](docs/plans/roles/engine_owner.md) |
-| **D1**: price series, model validation | F1 → F8 → F9 | [docs/plans/roles/data_team.md](docs/plans/roles/data_team.md) |
-| **D2**: company mapping, dependency graph | F1 → F2 → F5–F6 | [docs/plans/roles/data_team.md](docs/plans/roles/data_team.md) |
-| **S**: simulation and agents | F4 → F5 → F6 → F7 | [docs/plans/roles/simulation_owner.md](docs/plans/roles/simulation_owner.md) |
+US companies must disclose when one customer brings them at least 10% of revenue, and many of them name it. We read the annual reports filed in 2022, found 140 such pairs and kept the strongest ones, until they covered 50 companies. This gives **45 links from a customer to a supplier** (blue). Two suppliers of the same customer, or two customers of the same supplier, are also connected, although no report says so. This adds **60 hidden pairs** (orange).
 
-## Quick start
+<p align="center"><img src="docs/figures/strategy_graph.png" width="760" alt="Graph of 50 companies: customers, suppliers and hidden links"></p>
 
-Python 3.11+.
+Does the graph tell the truth? We checked it on real prices of 2023–2026, which were not used to build it. When a customer moved by more than 3% on its results, the silent supplier went the same way in **65%** of 444 cases. In graphs with companies swapped at random it was 53% on average.
 
-```bash
-python -m venv .venv
-```
+![Correct directions on report days, by year, and the estimated against the real move](docs/figures/strategy_report_days.png)
 
-```bash
-source .venv/bin/activate
-```
+## The market
 
-```bash
-pip install -e ".[dev,data]"
-```
+The market is a discrete-event simulation. Investors wake up at random times, about twice a day, and send orders to 50 order books. The program always takes the earliest event from a queue, moves the clock to it and updates the market. One run covers 120 trading days and more than a million events.
 
-```bash
-pytest
-```
+**Nobody sets the prices: they come only from trades.** What we do set is the *value* of each company, which follows its real price from 2023–2026, and the moment when each investor hears about a change. Results of a company are known to everybody at once. Other news spreads: each day it reaches another fifth of the investors, so after five days everybody knows it.
 
-All parts are implemented, so the tests should pass; a test is skipped only when the raw data it needs has not been downloaded (`data/raw/`, not in git).
+| Strategy | Investors | What they do |
+|---|---:|---|
+| Follow news only | 150 | buy what is cheap according to the news they have heard |
+| **Know the graph** | 50 | the same, and also estimate the moves of linked companies |
+| Relabelled graph | 50 | the same with companies swapped in the graph (control group) |
+| Trend | 50 | buy what has risen in the last 20 days |
+| Contrarian | 50 | buy what has fallen in the last 5 days |
+| Constant mix | 50 | keep the starting share of every company |
+| Random | 100 | trade for no reason |
 
-Check which data files exist and whether they follow their contract:
+Another 50 market makers quote prices on both sides of every order book.
 
-```bash
-python -m marketsim.data.check
-```
+![One company in one run, the distance of prices from values, and how news enters the price](docs/figures/strategy_run.png)
 
-Build the C++ engine (needs a C++20 compiler and CMake; not needed for data work):
+*The simulated price of Aptiv follows its value (a), and prices stay about 2% from values on average (b).*
 
-```bash
-pip install -e cpp/
-```
+## What we found
 
-## Layout
+Every variant of the main study was run in eight separate half-year periods from January 2023 to October 2026. The study has 1792 runs, and 906 more check the explanations. Ranges in brackets are 95% intervals over the eight periods.
 
-```text
-docs/                 documentation (Russian; the proposal, progress overview and reports are in Polish)
-  model/              model, plain-language explainer, contracts between parts
-  plans/              overall plan, per-role plans, detailed phases F0-F10
-src/marketsim/        Python package
-  market/             K1: exchange and gateway (api.py = contract; py_exchange.py = reference; cpp_exchange.py = C++ adapter)
-  data/               data schemas and loaders (contract); fetch.py, clean.py (D1/D2); check.py
-  graph/              K2: dependency graph (api.py = format; structure.py, weights.py, reference.py = D2)
-  sim/                simulation (S); log_schema.py = K3 run-log format
-  experiments/        config.py = K4 experiment configuration format
-  agents/ metrics/ viz/
-  analysis/           main-study tables and report figures
-  validation/         F8 checks against the real data 2024-2025
-cpp/                  C++ engine lob_core: include/ src/ bindings/ tests/
-tests/contracts/      contract tests: the executable specification
-configs/              experiment configurations (YAML, K4)
-data/
-  raw/ processed/     downloaded and cleaned data (not in git, reproducible by scripts)
-  mapping/            companies.csv: the 18 companies and their BEA industries (in git)
-  graph/              dependency graphs (in git)
-  fixtures/           small test data (in git)
-notebooks/            analysis
-```
+### 1. Who earns and who loses?
 
-## Contracts
+Investors who know the graph earn the most, 9.3% in half a year. Trend followers earn 6.9%, but very unevenly: from −2.5% to 20.4% depending on the period. Contrarians lose 18.7%, about half of it because they buy falling companies while the bad news is still spreading. Others live off them: without them, following the news alone earns almost nothing (0.1%), while the advantage of the graph stays (7.3 pp).
 
-A contract is the interface through which one part of the project uses another. **Change a contract only following [docs/model/contracts.md](docs/model/contracts.md)**: a PR approved by the owner and by every consumer. Inside an implementation, anything goes.
+![Average profit of every strategy and the spread between single investors](docs/figures/strategy_profits.png)
 
-| Contract | Files | Owner | Consumers |
-|---|---|---|---|
-| **K1** exchange and gateway | `src/marketsim/market/api.py`, `cpp/include/lob_core/*.hpp` | O | S |
-| **Data** schemas and loaders | `src/marketsim/data/schemas.py`, `src/marketsim/data/api.py` | D1, D2 | everyone |
-| **K2** graph and external signals | `src/marketsim/graph/api.py`, `EXTERNAL` in `data/schemas.py` | D2 | S, D1 |
-| **K3** run log | `src/marketsim/sim/log_schema.py` | S | D1, O |
-| **K4** experiment config | `src/marketsim/experiments/config.py`, `configs/*.yaml` | S | everyone |
+### 2. How much does the graph add, and can something cheaper replace it?
 
-## Companies of the earlier study
+The graph adds **6.6 pp** (3.3 to 9.8) and helps in all eight periods. A graph with swapped companies adds only 0.2 pp, so the content matters and not the way of trading. On 47 other companies with weaker links the gain is 2.4 pp.
 
-18 companies, fixed on 2026-10-28 (`data/mapping/companies.csv`). Every one has complete daily prices for 2021–2025 (1255 NYSE trading days, no gaps) and a verified SIC code from SEC EDGAR.
+It can be replaced, though. The same number of partners chosen from five years of prices works slightly better (by 0.2 pp, and by 0.6 pp on the other companies). The graph is most useful when a company has a short price history.
 
-| BEA industry | Companies | Main external parent (daily beta 2021–2023) |
-|---|---|---|
-| 211 Oil and gas extraction | COP, EOG | WTI +0.52 / +0.55 |
-| 324 Petroleum refining | VLO, MPC | WTI +0.43 / +0.35 |
-| 22 Utilities | NEE, DUK | natural gas ≈ 0 (weak) |
-| 481 Air transportation | DAL, UAL | WTI −0.04 / −0.07 (via VLO: +0.22) |
-| 484 Truck transportation | ODFL | WTI ≈ 0 (weak) |
-| 212 Mining, except oil and gas | FCX, NEM | copper +1.02 / gold +1.29 |
-| 331 Primary metals | NUE, AA | copper +0.37 / +0.96 |
-| 334 Computer and electronic products | NVDA, AMD | market only |
-| 514 Data processing, internet | GOOGL, META | NVDA +0.09 (manual AI edge) |
-| 521CI Banks | JPM | market only (control company) |
+![Gain by the kind of links, on other companies, and with halved and doubled parameters](docs/figures/strategy_sources.png)
 
-## Status of the earlier study
+### 3. What happens when more investors know it?
 
-Phases F1–F9 are implemented: data, the dependency graph `real_v1`, the exchange (Python and C++), the
-single-asset market (F4), graph valuers on a chain (F5), the full 18-company network on the real signals
-2024–2025 (F6), experiments E5–E7 (F7), validation against the real data (F8) and the replay page and live
-mode (F9). The main study (690 runs on fresh seeds under a frozen protocol) is computed; the report is phase F10.
+The gain of one investor falls from 7.6 to 3.9 pp when the share of those who know the graph grows from 2% to 38%. Prices then react faster, but only to what can be read from the graph: after two days 63% of such a move is in the price instead of 37%. The rest of the news is not faster at all.
 
-Run one experiment (a new output directory for each; an interrupted run continues where it stopped):
+Speed alone does not prove knowledge. Hints computed from old, long-known moves push prices almost as strongly for a few days. Only current hints bring prices closer to values.
+
+![Gain of one investor and of the group, speed of prices, and faster or slower news](docs/figures/strategy_crowd.png)
+
+### 4. How fast does the knowledge get old, and who pays for it?
+
+Very fast. An instant analysis earns 8.0 pp, half a day 6.6 pp, two days 1.7 pp and three days 0.4 pp. The profit is taken mostly from other *informed* investors, who want to buy the same shares but come later. Random traders lose almost nothing on it.
+
+![Gain against the time of analysis, what the graph still uncovers, and whose profit falls](docs/figures/strategy_time.png)
+
+### 5. When do trend followers break the market?
+
+Up to 10% of trend followers, prices stay close to values for the whole half-year. At 16% the market loses its balance in more than half of the runs, and from 20% almost always: buying raises the price, and the higher price brings more buyers. Their wealth matters more than their number: 10% of investors who hold 16% of the money break the market about as often as 16% of investors do.
+
+![Runs that lose balance, distance from values, paper and real profit, and one company in a bubble](docs/figures/strategy_bubble.png)
+
+*"Loses its balance" means that prices are on average more than 10% away from values for five days in a row. The second scenario is a market with a different price rule, a wider spread and richer market makers.*
+
+The calm does not last forever. If the market runs on without a restart every half-year, it loses its balance even with 5% or 10% of trend followers, after 600 to 863 days. We did not expect this for 5%, and we have not isolated the cause.
+
+![One uninterrupted run of 960 sessions and who holds the money](docs/figures/strategy_horizon.png)
+
+## What this does not show
+
+- **It is not a forecast of profit on a real exchange.** The slow spread of news is an assumption taken from the literature. On the real prices of these 50 companies, more than three quarters of a supplier's reaction is already in the opening price.
+- There are only eight periods, so the size of the gain is uncertain, although its sign is the same in all of them.
+- The market is simplified: no short selling, no credit, and investors do not guess from prices that somebody knows more. The threshold for trend followers belongs to these rules.
+
+## Run it yourself
+
+Python 3.11+ is enough for the tests:
 
 ```bash
-python -m marketsim.experiments.run configs/main/e5.yaml --out runs/main/e5
+python -m venv .venv && source .venv/bin/activate && pip install -e ".[dev,data]" && pytest
 ```
 
-The whole main study with its tables, validation checks and figures (about 6 h on 10 processes):
+The study also needs the exchange written in C++ (a C++20 compiler and CMake) and matplotlib for the figures:
 
 ```bash
-scripts/run_main_study.sh
+pip install -e cpp/ matplotlib
 ```
 
-Guides: [F4 single asset](docs/guides/f4_simulation.md), [F5 graph valuers](docs/guides/f5_graph_valuers.md),
-[F6 full network](docs/guides/f6_full_network.md), [F7 experiments](docs/guides/f7_experiments.md),
-[F9 visualization](docs/guides/f9_visualization.md).
+[Reproduction guide](docs/report/README.md) gives every step from downloading prices to the finished report. All simulations take about ten hours on 12 cores. Downloaded prices are not in the repository, so the tests that need them are skipped.
+
+## More
+
+- [Report](docs/report/interim_report.pdf), [slides](docs/report/presentation/slides.pdf) (Polish) and [tables with all results](docs/report/strategy_tables.zip)
+- [Study protocol](docs/plans/strategies_protocol.md) (Russian): what we expected before the runs and what came out
+- [Earlier study](docs/model/explainer.md) (Russian): how an oil shock travels through a graph of 18 companies. Its code is still here and runs.
+- [Rules for contributors](AGENTS.md) and [interfaces between the parts](docs/model/contracts.md)

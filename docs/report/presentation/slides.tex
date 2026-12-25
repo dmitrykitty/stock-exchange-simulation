@@ -1,0 +1,1079 @@
+% Prezentacja projektu: ile warta jest wiedza o powiązaniach spółek (symulacja giełdy z 50 arkuszami zleceń).
+% Motyw AGH (beamerthemeAGH v2.0, pliki obok). Tekst wystąpienia: skrypt.md.
+% Liczby, tabele wykresów i rysunek grafu w data/ zapisuje make_data.py na podstawie wyników symulacji.
+% Kompilacja lokalna (Tectonic, XeTeX):  tectonic --untrusted slides.tex
+% lub na Overleafie: pdflatex slides.tex (2x).
+\documentclass[
+  polish,
+  aspectratio=169,
+]{beamer}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage{babel}
+\makeatletter
+\ifPDFTeX\@ifclasswith{beamer}{polish}{\usepackage{polski}}{}\fi
+\makeatother
+
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{pgfplotstable}
+\usepackage{xcolor}
+\usepackage{array}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
+\pgfplotsset{compat=1.18}
+
+% Kolory uzupełniające identyfikację AGH
+\definecolor{aghred}{HTML}{A71930}
+\definecolor{aghgreen}{HTML}{00693E}
+\definecolor{aghdark}{HTML}{1E1E1E}
+\definecolor{aghmuted}{HTML}{555555}
+\definecolor{aghfaint}{HTML}{B0B0B0}
+\definecolor{aghwash}{HTML}{F7ECEE}
+\definecolor{aghwashg}{HTML}{EAF3EE}
+\definecolor{textsec}{HTML}{666666}
+\definecolor{gridline}{HTML}{E6E6E6}
+% Grupy inwestorów (te same kolory na wszystkich slajdach)
+\definecolor{cgraph}{HTML}{1B64BE}  % znający graf
+\definecolor{cwrong}{HTML}{D9952B}  % błędny graf (kontrola)
+\definecolor{cnews}{HTML}{00693E}   % tylko wiadomości
+\definecolor{cother}{HTML}{9A9A9A}  % pozostali
+\definecolor{cbluew}{HTML}{E8F0FA}
+\definecolor{corangew}{HTML}{FCF4E6}
+
+\mode<beamer>{
+  \IfFileExists{beamerthemeAGH.sty}{\usetheme[margins=2em]{AGH}}{\usetheme{Madrid}}
+  \setbeamersize{text margin left=5.6em, text margin right=2.2em}
+  \setbeamertemplate{navigation symbols}{}  % bez symboli nawigacji Beamera
+}
+
+\tikzset{
+  box/.style={rectangle, rounded corners=3pt, draw=aghmuted, fill=white, align=center, font=\scriptsize, inner sep=4pt},
+  arrow/.style={-{Stealth[length=2mm]}, thick, color=aghmuted},
+  firm/.style={circle, draw=aghgreen, fill=aghwashg, minimum size=8.5mm, inner sep=0pt, font=\fontsize{5.2}{5.2}\selectfont\bfseries},
+  gnode/.style={circle, draw=white, line width=0.3pt, minimum size=5.2mm, inner sep=0pt, font=\fontsize{4.2}{4.2}\selectfont\bfseries},
+  glink/.style={-{Stealth[length=1.2mm, width=1mm]}, color=cgraph},
+  gshared/.style={color=cwrong, line width=0.35pt},
+  gshare/.style={fill=white, fill opacity=0.9, text opacity=1, inner sep=0.3pt, font=\fontsize{3.8}{3.8}\selectfont, text=cgraph!70!black},
+  stp/.style={rectangle, rounded corners=3pt, draw=#1, thick, fill=#1!7, text width=33mm, minimum height=24mm, align=left, font=\scriptsize, inner sep=4pt},
+  ev/.style={circle, fill=#1, inner sep=0pt, minimum size=1.7mm},
+  gtitle/.style={anchor=west, inner sep=0pt, font=\fontsize{5.5}{5.5}\selectfont, text=textsec},
+}
+
+\pgfplotsset{
+  clean/.style={
+    axis lines*=left, axis line style={draw=gridline},
+    tick style={draw=none}, tick label style={font=\scriptsize, color=textsec},
+    label style={font=\scriptsize, color=textsec},
+    major grid style={draw=gridline, line width=0.4pt}, ymajorgrids,
+    legend style={draw=none, fill=none, font=\tiny, text=textsec, legend cell align=left},
+    every axis plot/.append style={line width=1.4pt},
+    /pgf/number format/.cd, use comma, assume math mode=true, /pgfplots/.cd,
+  },
+  mk/.style={mark=*, mark size=1.4pt},
+  barlegend/.style={legend image code/.code={\fill[##1] (0,-0.8mm) rectangle (2mm,1.2mm);}},
+  whisk/.style={error bars/.cd, y dir=both, y explicit, error bar style={line width=0.6pt}, error mark options={rotate=90, mark size=1.6pt, line width=0.6pt}},
+  whiskx/.style={error bars/.cd, x dir=both, x explicit, error bar style={line width=0.6pt, color=aghdark}, error mark options={mark size=1.6pt, line width=0.6pt, color=aghdark}},
+  % poziome słupki: kolor zależy od kolumny kind, podpisy od kolumny text
+  hbars/.style={clean, xbar, bar shift=0pt, bar width=7.5pt, xmajorgrids, ymajorgrids=false, enlarge y limits=0.09,
+    y tick label style={font=\scriptsize, color=aghdark}, unbounded coords=discard},
+  kind/.style={restrict expr to domain={\thisrow{kind}}{#1:#1}},
+  tips/.style={only marks, mark=none, draw=none, point meta=explicit symbolic, nodes near coords,
+    every node near coord/.append style={font=\scriptsize, color=aghdark, anchor=west, xshift=1pt}},
+}
+
+\pgfplotstableset{col sep=semicolon}
+\pgfplotstableread{data/test.csv}\testtab
+\pgfplotstableread{data/known.csv}\knowntab
+\pgfplotstableread{data/profits.csv}\profittab
+\pgfplotstableread{data/windows.csv}\windowtab
+\pgfplotstableread{data/processing.csv}\processingtab
+\pgfplotstableread{data/history.csv}\historytab
+\pgfplotstableread{data/ages.csv}\agetab
+\pgfplotstableread{data/pulse.csv}\pulsetab
+\pgfplotstableread{data/share.csv}\sharetab
+\pgfplotstableread{data/diffusion.csv}\diffusiontab
+\pgfplotstableread{data/payers.csv}\payertab
+\pgfplotstableread{data/trend.csv}\trendtab
+\pgfplotstableread{data/sources.csv}\sourcetab
+\pgfplotstableread{data/price.csv}\pricetab
+\pgfplotstableread{data/response.csv}\responsetab
+\pgfplotstableread{data/uncovered_speed.csv}\uncoveredspeedtab
+\pgfplotstableread{data/scatter.csv}\scattertab
+\pgfplotstableread{data/competitors.csv}\competitortab
+\pgfplotstableread{data/faster.csv}\fastertab
+\pgfplotstableread{data/alone.csv}\alonetab
+\pgfplotstableread{data/tempo.csv}\tempotab
+\input{data/numbers.tex}
+\input{data/slope.tex}  % \slopevalue: the line of the slide with 26 kinds of knowledge
+\input{data/graphgain.tex}  % \graphgain: the dashed line of the slide with price histories
+\newcommand{\N}[1]{\ifcsname N@#1\endcsname\csname N@#1\endcsname\else\textcolor{aghred}{??}\fi}
+
+% Linie przewagi nad dwiema grupami porównawczymi: #1 = tabela
+\newcommand{\gains}[1]{%
+  \addplot[cgraph, mk, whisk] table[x=x, y=news, y error=newserr] {#1};
+  \addplot[cwrong, mk, whisk] table[x=x, y=wrong, y error=wrongerr] {#1};
+  \draw[aghdark, line width=0.5pt] ({rel axis cs:0,0}|-{axis cs:1,0}) -- ({rel axis cs:1,0}|-{axis cs:1,0});}
+\newcommand{\gainskey}{{\tiny\color{textsec}
+  \tikz[baseline=-0.6ex]{\draw[cgraph, line width=1.4pt] (0,0)--(4mm,0); \fill[cgraph] (2mm,0) circle (1.4pt);} przewaga nad „tylko wiadomości”\quad
+  \tikz[baseline=-0.6ex]{\draw[cwrong, line width=1.4pt] (0,0)--(4mm,0); \fill[cwrong] (2mm,0) circle (1.4pt);} przewaga nad błędnym grafem\quad
+  kreski: przedział 95\%\par}}
+
+\title[Ile warta jest wiedza o powiązaniach spółek?]{Ile warta jest wiedza\\o powiązaniach spółek?}
+\subtitle{Zyski strategii inwestycyjnych\\w symulacji giełdy z 50 spółkami}
+\author[Symulacja systemów dyskretnych]{Symulacja systemów dyskretnych}
+\institute[AGH]{}
+\date{grudzień 2026}
+
+\begin{document}
+
+% ============================================================================ 1
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% ============================================================================ 2
+\section{Problem}
+\begin{frame}{Wiadomość o jednej spółce mówi coś o jej partnerach}
+  \begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+      \footnotesize\textbf{21 października 2025: wyniki General Motors}\par\smallskip
+      \begin{tikzpicture}
+        \node[firm, fill=aghgreen!45, minimum size=12mm, font=\scriptsize\bfseries] (gm) at (0,-1.5) {GM};
+        \node[font=\scriptsize, align=center] at (0,-0.45) {ogłasza wyniki\\\textbf{\N{GM/real}\%}};
+        \node[font=\tiny, text=textsec] at (3.5,0.55) {ruch z całego dnia};
+        \foreach \s [count=\i from 0] in {APTV,CPS,GNTX,LEA,THRM} {
+          \node[firm, minimum size=6.6mm] (s\i) at (2.2,-0.75*\i) {\s};
+          \draw[-{Stealth[length=1.8mm]}, aghmuted, thick] (gm) -- (s\i);
+          \node[font=\scriptsize\bfseries] at (3.5,-0.75*\i) {\N{\s/real}\%};
+        }
+      \end{tikzpicture}\par\smallskip
+      {\footnotesize Pięciu dostawców GM tego dnia milczy, a ich kursy też rosną. \textbf{Ile warta jest wiedza o takim powiązaniu i kto za nią płaci?}\par}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \footnotesize
+      \textbf{Co już wiadomo}\par\smallskip
+      \begin{itemize}\setlength{\itemsep}{2pt}
+        \item Cohen, Frazzini (2008): dostawcy reagowali z opóźnieniem, strategia dawała ponad \textbf{1,5\% miesięcznie}
+        \item Pinchuk (2023): po opisaniu strategii zysk zmalał
+        \item Skrzyński (2025): model agentowy jednej spółki, nasz punkt wyjścia
+      \end{itemize}\medskip
+      \begin{block}{Dlaczego symulacja?}
+        \footnotesize Historia rynku jest jedna. Nie da się w niej zmienić, \textbf{ilu} inwestorów zna graf, \textbf{jak długo}
+        go analizują i \textbf{jak szybko} rozchodzą się wiadomości. W symulacji można.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================================ 3
+\section{Dane i graf}
+\begin{frame}{Dane: raporty roczne, kursy i daty wyników 50 spółek z USA}
+  \centering\footnotesize
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.42\textwidth}>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.34\textwidth}@{}}
+    \toprule
+    Dane & Źródło & Do czego służą \\
+    \midrule
+    \textbf{Raporty roczne 10-K} złożone w 2022~r. & SEC EDGAR & kto jest głównym klientem spółki \\
+    \textbf{Dzienne kursy} 50 spółek i funduszu na indeks S\&P~500, 2018--2026 & Yahoo Finance & siła powiązań i wartość spółek w symulacji \\
+    \textbf{Daty i godziny wyników} kwartalnych & SEC EDGAR & kiedy spółka sama informuje rynek \\
+    \bottomrule
+  \end{tabular}\par\bigskip
+  \begin{columns}[T]
+    \begin{column}{0.47\textwidth}
+      \footnotesize\textbf{Przygotowanie kursów}\par\smallskip
+      Od ruchu spółki odejmujemy część, którą tłumaczy indeks. Zostaje jej \textbf{własny ruch}. Bez tego prawie wszystkie spółki wyglądałyby na powiązane, bo wszystkie reagują na ten sam rynek.\par
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \footnotesize\textbf{Podział na dwa okresy}\par\smallskip
+      \textcolor{aghgreen}{\textbf{2018--2022:}} wybór powiązań, ich siła i parametry modelu\par\smallskip
+      \textcolor{aghred}{\textbf{2023--2026:}} sprawdzian grafu i wszystkie wyniki symulacji\par
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================================ 4
+\begin{frame}{Graf: kto komu sprzedaje}
+  \begin{columns}[c]
+    \begin{column}{0.52\textwidth}
+      \footnotesize\textbf{Jedna z dziewięciu grup grafu: samochody}\par\smallskip
+      \begin{tikzpicture}[scale=1.36, transform shape]
+        \input{data/cars.tex}
+      \end{tikzpicture}\par\smallskip
+      {\scriptsize
+      \tikz[baseline=-0.6ex]{\draw[glink, line width=1pt] (0,0)--(5mm,0);} \textbf{klient $\to$ dostawca}, \% sprzedaży dostawcy\par
+      \tikz[baseline=-0.2ex]{\draw[gshared, line width=0.7pt] (0,0) to[bend right=35] (5mm,0);} \textbf{powiązanie ukryte}: wspólny klient lub dostawca\par}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \footnotesize\textbf{Jak powstał}\par\smallskip
+      \begin{enumerate}\setlength{\itemsep}{3pt}
+        \item \textbf{140 par z raportów:} dostawca podaje nazwę klienta, zwykle dającego co najmniej 10\% przychodów.
+        \item \textbf{45 najsilniejszych:} ich kursy najtrwalej szły razem w latach 2018--2022.
+        \item \textbf{60 par ukrytych:} mają wspólnego klienta lub dostawcę, ale o sobie nie piszą.
+      \end{enumerate}\medskip
+      \begin{block}{Wynik: 50 spółek i 105 par}
+        \footnotesize 47 par łączy różne branże (kody SIC). Drugi graf, z \textbf{47 innych spółek}, służy do powtórzenia.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================================ 5
+\begin{frame}{Czy graf mówi prawdę? Sprawdzian na latach 2023--2026}
+  \begin{columns}[c]
+    \begin{column}{0.58\textwidth}
+      \begin{tikzpicture}
+        \begin{axis}[hbars, width=0.68\linewidth, height=4.7cm, xmin=50, xmax=69, ytick={0,...,4},
+            yticklabels from table={\testtab}{name}, xlabel={trafny kierunek (\%)}]
+          \addplot[draw=none, fill=cgraph, kind=1] table[x=value, y=y] {\testtab};
+          \addplot[draw=none, fill=cwrong, kind=2] table[x=value, y=y] {\testtab};
+          \addplot[draw=none, fill=cother, kind=0] table[x=value, y=y] {\testtab};
+          \addplot[tips] table[x=value, y=y, meta=text] {\testtab};
+        \end{axis}
+      \end{tikzpicture}\par
+      {\scriptsize\color{textsec}Dni, w których partner po wynikach ruszył się o co najmniej 3\%. 50\% to rzut monetą. Najlepszy ze 100 grafów z~pozamienianymi spółkami: 58\%. Po zamianie spółek tylko wewnątrz branż: średnio 56\%.\par}
+    \end{column}
+    \begin{column}{0.4\textwidth}
+      \begin{block}{Tak, także na nowych danych}
+        \footnotesize Gdy klient ogłasza wyniki, milczący dostawca idzie w tę samą stronę w \textbf{65\%} z 444 przypadków, w których klient ruszył się o ponad 3\%.
+      \end{block}\medskip
+      \footnotesize
+      \textbf{Pary ukryte} też działają: 64\% z 1191 przypadków, choć żaden raport ich nie opisuje.\par\medskip
+      \textcolor{aghred}{\textbf{Ale reakcja jest szybka:}} na tych 50 spółkach dostawca przesuwa się o \textbf{\N{open/night}\%} do otwarcia giełdy, a potem już tylko o \N{open/session}\% (\N{open/session-ci}). Dlatego pytamy, ile graf byłby wart na wolniejszym rynku.\par
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================================ 6
+\section{Pytania}
+\begin{frame}{Pięć pytań i czego oczekiwaliśmy}
+  \centering\footnotesize
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.4\textwidth}>{\raggedright\arraybackslash}p{0.3\textwidth}>{\raggedright\arraybackslash\leavevmode\scriptsize\color{textsec}}p{0.17\textwidth}@{}}
+    \toprule
+    & Pytanie & Czego oczekiwaliśmy & \textcolor{black}{Na podstawie} \\
+    \midrule
+    \textbf{P1} & Które strategie zarabiają, a które tracą? & wiadomości dają zysk, a~handel losowy stratę & Hong i Stein, Barber i Odean \\
+    \textbf{P2} & Ile daje znajomość grafu i czy można ją czymś zastąpić? & zysk; zastąpią go branże albo długa historia cen & Cohen i Frazzini \\
+    \textbf{P3} & Co się dzieje z tym zyskiem, gdy graf zna coraz więcej inwestorów? & zysk na osobę maleje & Grossman i Stiglitz \\
+    \textbf{P4} & Jak zysk zależy od czasu analizy i szybkości wiadomości? & rośnie przy krótkiej analizie i~wolnych wiadomościach & Dugast i Foucault, DellaVigna i Pollet \\
+    \textbf{P5} & Kiedy grający na trend odrywają ceny od wartości i czy ceny wracają? & nagłe przejście, a~potem powrót cen & Hong i Stein, Scholl i in. \\
+    \bottomrule
+  \end{tabular}\par\smallskip
+  {\scriptsize\color{textsec}Oczekiwania zapisywaliśmy przed każdą serią, ale późniejsze powstały po wcześniejszych wynikach.\par}
+\end{frame}
+
+% ============================================================================ 7
+\section{Eksperyment}
+\begin{frame}{Giełda jako system zdarzeń dyskretnych}
+  \centering
+  \begin{tikzpicture}
+    % oś czasu jednej sesji
+    \draw[-{Stealth[length=2mm]}, aghmuted, thick] (0,0) -- (12.1,0) node[below, font=\tiny, text=textsec, xshift=-2mm] {czas};
+    \foreach \x in {0.2,11.2} \draw[aghmuted, thick] (\x,-0.13) -- (\x,0.13);
+    \node[font=\tiny, text=textsec] at (5.7,-0.28) {jedna sesja = jeden dzień giełdowy};
+    \node[ev=aghred, minimum size=2.4mm] at (0.2,0) {};
+    \foreach \x in {0.7,1.15,2.0,2.5,3.35,3.7,4.6,5.3,5.75,6.5,7.3,7.65,8.5,9.1,9.9,10.5} \node[ev=cother] at (\x,0) {};
+    \foreach \x in {1.6,4.15,7.0,9.5} \node[ev=cgraph] at (\x,0) {};
+    \foreach \x in {3.0,6.1,8.1} \node[ev=cwrong] at (\x,0) {};
+    \node[font=\tiny, text=textsec] at (5.9,0.38) {%
+      \tikz[baseline=-0.5ex]\node[ev=aghred]{};\ początek sesji: nowe wiadomości\quad
+      \tikz[baseline=-0.5ex]\node[ev=cgraph]{};\ budzi się inwestor\quad
+      \tikz[baseline=-0.5ex]\node[ev=cother]{};\ budzi się animator rynku\quad
+      \tikz[baseline=-0.5ex]\node[ev=cwrong]{};\ wygasa zlecenie};
+    % obieg zdarzenia
+    \node[box, minimum height=12mm, text width=21mm] (q) at (1.15,-1.6) {\textbf{kolejka zdarzeń}\\zawsze najbliższe w czasie};
+    \node[box, draw=cgraph, thick, fill=cbluew, minimum height=12mm, text width=25mm] (a) at (4.45,-1.6) {\textbf{inwestor}\\ocenia 50 spółek i ustala cel portfela};
+    \node[box, draw=cwrong, thick, fill=corangew, minimum height=12mm, text width=25mm] (b) at (8.0,-1.6) {\textbf{50 arkuszy zleceń}\\najpierw lepsza cena, potem wcześniejszy czas};
+    \node[box, draw=aghgreen, thick, fill=aghwashg, minimum height=12mm, text width=17mm] (t) at (11.1,-1.6) {\textbf{transakcja}\\nowa cena i portfele};
+    \draw[arrow] (q) -- (a); \draw[arrow] (a) -- node[above, font=\tiny] {zlecenia} (b); \draw[arrow] (b) -- (t);
+    \draw[arrow] (a.south) -- ++(0,-0.35) -| node[pos=0.25, below, font=\tiny] {losuje czas następnego przebudzenia} (q.south);
+  \end{tikzpicture}\par\medskip
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \footnotesize
+      \begin{itemize}\setlength{\itemsep}{2pt}
+        \item odstępy między przebudzeniami: rozkład wykładniczy
+        \item inwestor średnio \textbf{2 razy} na sesję, animator \textbf{20 razy}
+        \item zlecenie ważne pół sesji
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \footnotesize
+      \begin{itemize}\setlength{\itemsep}{2pt}
+        \item bez kredytu i bez krótkiej sprzedaży
+        \item pieniędzy i akcji nie przybywa, więc \textbf{suma zysków wszystkich} (przed prowizją) \textbf{wynosi zero}
+        \item silnik arkuszy w C++, agenci w Pythonie
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================================ 8
+\begin{frame}{Kto i kiedy dowiaduje się, że spółka jest warta więcej?}
+  \begin{columns}[c]
+    \begin{column}{0.53\textwidth}
+      \begin{tikzpicture}
+        \begin{axis}[clean, width=\linewidth, height=5.0cm, xmin=-1, xmax=6.5, ymin=0, ymax=3, xtick={0,...,6},
+            xlabel={sesje od ogłoszenia wyników GM}, ylabel={znany ruch Aptiv (\%, średnio)},
+            legend style={at={(0.5,1.03)}, anchor=south, legend columns=-1, /tikz/every even column/.append style={column sep=3mm}}]
+          \addplot[cgraph, const plot] table[x=t, y=graph] {\knowntab};
+          \addlegendentry{znający graf}
+          \addplot[cnews, const plot] table[x=t, y=news] {\knowntab};
+          \addlegendentry{tylko wiadomości}
+          \draw[densely dashed, aghfaint, line width=0.6pt] (axis cs:-1,2.6) -- (axis cs:6.5,2.6);
+          \node[font=\tiny, text=textsec, anchor=south east] at (axis cs:6.5,2.62) {prawdziwy ruch: \N{APTV/real}\%};
+        \end{axis}
+      \end{tikzpicture}\par
+      {\footnotesize Wartość spółek podąża za \textbf{prawdziwymi kursami}. To one rozstrzygają, czy graf miał rację.\par}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \footnotesize
+      \begin{enumerate}\setlength{\itemsep}{3pt}
+        \item \textbf{Ruch rynku i własne wyniki spółki:} wszyscy od razu.
+        \item \textbf{Inna wiadomość o spółce:} jedna z 5 grup na sesję, w zmiennej kolejności (Hong, Stein 1999).
+        \item \textcolor{cgraph}{\textbf{Znający graf}} dostają te same wiadomości w tym samym czasie. Z ruchów partnerów, o których już wiedzą, szacują ruch reszty.
+      \end{enumerate}\smallskip
+      \begin{block}{Koszt wiedzy}
+        \footnotesize Analiza trwa \textbf{pół sesji}. W tym czasie cena może uciec.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================================ 9
+\begin{frame}{Kto handluje: 500 inwestorów, siedem strategii}
+  \centering\footnotesize
+  \renewcommand{\arraystretch}{1.18}
+  \begin{tabular}{@{}l@{\hspace{2mm}}r@{\hspace{3mm}}l@{\hspace{3mm}}l@{}}
+    \toprule
+    Strategia & Liczba & Co robi & Skąd reguła \\
+    \midrule
+    \textcolor{cnews}{\textbf{Tylko wiadomości}} & 150 & kupuje tańsze, niż wynika z wiadomości & Hong, Stein 1999 \\
+    \textcolor{cgraph}{\textbf{Znający graf}} & 50 & to samo + wnioski z ruchów partnerów & Cohen, Frazzini 2008 \\
+    \textcolor{cwrong}{\textbf{Błędny graf}} & 50 & to samo z pozamienianymi spółkami & grupa kontrolna \\
+    Trend & 50 & kupuje to, co rosło przez 20 sesji & Jegadeesh, Titman 1993 \\
+    Kontrarianie & 50 & kupują to, co spadało przez 5 sesji & Lehmann 1990 \\
+    Stałe udziały & 50 & przywracają początkowe udziały spółek & Perold, Sharpe 1988 \\
+    Losowa & 100 & przesuwa pieniądze bez powodu & Gode, Sunder 1993 \\
+    Animatorzy rynku & 50 & kwotują obie strony, jeden na spółkę & Avellaneda, Stoikov 2008 \\
+    \bottomrule
+  \end{tabular}\par\medskip
+  \begin{block}{Równy start}
+    \centering\footnotesize Prawie taki sam majątek: pół w gotówce, pół w akcjach 50 spółek. \textbf{Różni ich tylko reguła.}
+  \end{block}
+\end{frame}
+
+% ============================================================================ 10
+\begin{frame}{Plan eksperymentu: co zmieniamy w każdym pytaniu}
+  \centering
+  \begin{tikzpicture}[x=13.4mm]
+    \fill[aghwashg] (0,0) rectangle (5,0.62); \draw[aghgreen, thick] (0,0) rectangle (5,0.62);
+    \node[font=\scriptsize, align=center] at (2.5,0.31) {\textbf{strojenie:} krawędzie, ich siła, parametry, spread};
+    \foreach \i in {0,...,7} {
+      \draw[aghred, thick, fill=aghwash] (5+\i*0.476,0) rectangle (5.476+\i*0.476,0.62);
+      \pgfmathtruncatemacro\k{\i+1}
+      \node[font=\scriptsize, text=aghred] at (5.238+\i*0.476,0.31) {\k};
+    }
+    \foreach \y [count=\i from 0] in {2018,...,2026} \node[font=\tiny, text=textsec, anchor=north] at (\i+0.5,-0.02) {\y};
+    \node[font=\scriptsize, text=aghred] at (6.9,0.85) {\textbf{sprawdzian:} 8 osobnych okien po 120 sesji};
+  \end{tikzpicture}\par\medskip
+  \begin{columns}[T]
+    \begin{column}{0.6\textwidth}
+      \footnotesize\renewcommand{\arraystretch}{1.12}
+      \begin{tabular}{@{}l@{\hspace{2mm}}l@{\hspace{3mm}}l@{\hspace{3mm}}l@{}}
+        \toprule
+        & Co zmieniamy & Podstawa & Zakres \\
+        \midrule
+        \textbf{P1} & prowizja & brak & $\approx$0--0,4\% \\
+        \textbf{P2} & wiedza inwestora & cały graf & części grafu, branże, \\
+        & & & dawne kursy, inne spółki \\
+        \textbf{P3} & znający graf & 10\% & 2--38\% inwestorów \\
+        \textbf{P4} & czas analizy & pół sesji & 0--3 sesje \\
+        & obieg wiadomości & 5 sesji & 1--20 sesji \\
+        \textbf{P5} & grający na trend & 10\% & 5--30\% inwestorów \\
+        \bottomrule
+      \end{tabular}\par
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \footnotesize
+      \textbf{Symulacje:} \N{runs} w głównej serii i \N{added} dodatkowych, które sprawdzają wnioski. W jednej jest \N{count/orders}~mln zleceń.\par\medskip
+      \textbf{Zysk:} majątek na końcu okna minus wartość początkowego portfela, gdyby inwestor \textbf{nic nie robił}.\par\medskip
+      \textbf{Niepewność:} niezależną obserwacją jest okno, więc przedziały 95\% liczymy z 8 średnich.\par
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================================ 11
+\section{Wyniki}
+\begin{frame}{P1. Graf i trend zarabiają najwięcej, kontrarianie tracą}
+  \begin{columns}[c]
+    \begin{column}{0.6\textwidth}
+      \begin{tikzpicture}
+        \begin{axis}[hbars, width=0.84\linewidth, height=5.6cm, xmin=-28, xmax=24, ytick={0,...,7},
+            yticklabels from table={\profittab}{name}, xlabel={zysk w 120 sesji (\% majątku); kreski: przedział 95\%}]
+          \addplot[draw=none, fill=cgraph, kind=1, whiskx] table[x=mean, y=y, x error=err] {\profittab};
+          \addplot[draw=none, fill=cwrong, kind=2, whiskx] table[x=mean, y=y, x error=err] {\profittab};
+          \addplot[draw=none, fill=cother, kind=0, whiskx] table[x=mean, y=y, x error=err] {\profittab};
+          \addplot[tips] table[x=at, y=y, meta=text] {\profittab};
+          \draw[aghdark, line width=0.5pt] ({axis cs:0,0}|-{rel axis cs:0,0}) -- ({axis cs:0,0}|-{rel axis cs:0,1});
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \begin{block}{Informacja się opłaca}
+        \footnotesize Same wiadomości: \textbf{\N{base/news+}\%}, z grafem: \textbf{\N{base/graph+}\%}. Błędny graf prawie nic nie dodaje: \textbf{\N{base/wrong_graph+}\%}.
+      \end{block}\medskip
+      \footnotesize
+      \textbf{Trend:} zysk od \N{trend-min} do \N{trend-max}\%, zależnie od okna. Ruch trwa, bo wiadomość rozchodzi się 5 sesji.\par\smallskip
+      \textbf{Bez kontrarian} same wiadomości dają \N{no_contrarian/news}\%, a~przewaga grafu zostaje: \textbf{\N{no_contrarian/gain}~p.p.}\par\smallskip
+      \textbf{Prowizja 0,4\%:} z grafem zostaje \textbf{\N{fee/0.4/graph}\%}, bez niego \N{fee/0.4/news}\%, gdy pomijamy nieopłacalne transakcje.\par
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================================ 12
+\begin{frame}{P2. Graf daje \N{base/gain}~p.p., ale tańsza wiedza daje podobnie}
+  \begin{columns}[c]
+    \begin{column}{0.55\textwidth}
+      \footnotesize\textbf{Obie grupy na tym samym rynku} {\scriptsize\color{textsec}(p.p. nad „tylko wiadomości”)}\par
+      \begin{tikzpicture}
+        \begin{axis}[clean, ybar=2pt, width=1.04\linewidth, height=5.2cm, bar width=17pt, ymin=0, ymax=10.5, xmin=-0.5, xmax=2.5, xtick={0,1,2},
+            xticklabels from table={\competitortab}{name}, x tick label style={font=\scriptsize, color=aghdark, text width=19mm, align=center}]
+          \addplot[draw=none, fill=cgraph, whisk] table[x=x, y=graph, y error=grapherr] {\competitortab};
+          \addplot[draw=none, fill=cother, whisk] table[x=x, y=other, y error=othererr] {\competitortab};
+        \end{axis}
+      \end{tikzpicture}\par
+      {\scriptsize\color{textsec}\textcolor{cgraph}{\rule{2mm}{2mm}} znający graf\quad \textcolor{cother}{\rule{2mm}{2mm}} zastępnik: branże albo tyle samo partnerów wybranych z dawnych kursów\quad kreski: przedział 95\%\par}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \begin{block}{Główny wynik}
+        \footnotesize Przewaga grafu: \textbf{\N{base/gain}~p.p.} (\N{base/gain-ci}), dodatnia w \N{base/gain-n} z 8 okien. Błędny graf daje tylko \N{wrong}~p.p.
+      \end{block}\medskip
+      \footnotesize
+      \textbf{Branże:} \N{same/industry} wobec \N{same/graph}~p.p. grafu. Kto zna jedno i drugie, zarabia o \N{both/direct}~p.p. więcej niż ze znajomością samych branż (\N{both/direct-ci}).\par\smallskip
+      \textbf{Partnerzy z kursów:} graf minus zastępnik to \N{peers/difference}~p.p. (\N{peers/difference-ci}), a na 47 innych spółkach \N{peers-other/difference}~p.p.\par\smallskip
+      Kursy wskazują partnerów \textbf{co najmniej tak dobrze}. Raporty dodają przyczynę.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================================ 13
+\begin{frame}{P2. Graf pomaga tam, gdzie historia notowań jest krótka}
+  \begin{columns}[c]
+    \begin{column}{0.56\textwidth}
+      \footnotesize\textbf{Przewaga nad „tylko wiadomości”} {\scriptsize\color{textsec}(p.p.)}\par
+      \begin{tikzpicture}
+        \begin{axis}[clean, width=1.04\linewidth, height=5.4cm, xtick={0,...,3}, xticklabels={20,60,250,1250}, xmin=-0.3, xmax=3.3, ymin=0, ymax=13.5,
+            xlabel={ile dni notowań zna inwestor}, legend style={at={(0.02,1.0)}, anchor=north west}]
+          \addplot[cgraph, mk, whisk] table[x expr=\thisrow{x}+0.05, y=joint, y error=jointerr] {\historytab};
+          \addlegendentry{historia i graf}
+          \addplot[cother, mk, whisk] table[x expr=\thisrow{x}-0.05, y=history, y error=historyerr] {\historytab};
+          \addlegendentry{sama historia cen}
+          \addplot[cgraph, densely dashed, line width=1pt, domain=-0.3:3.3, samples=2] {\graphgain};
+          \addlegendentry{sam graf}
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \footnotesize
+      \begin{block}{Graf a długość historii}
+        \footnotesize 60 dni: różnica bliska zeru (\N{history-60-ci}~p.p.). Rok: o \textbf{\N{history-lead/250}~p.p.} więcej niż graf (\N{history-lead/250-ci}). Na 47 innych spółkach już 60 dni daje o \N{history-60-other}~p.p. więcej.
+      \end{block}\medskip
+      \textbf{Nowe spółki:} los wybiera 25 spółek, którym ukrywamy notowania starsze niż 20 dni. Graf dodaje na nich o \textbf{\N{difference/added}~p.p.} więcej niż na pozostałych (\N{difference/added-ci}).\par\medskip
+      \textcolor{aghred}{\textbf{To nie jest równy budżet danych:}} graf wybraliśmy i zważyliśmy na pięciu latach kursów.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================================ 14
+\begin{frame}{P3. Znający graf sami przenoszą jego treść do cen}
+  \begin{columns}[T]
+    \begin{column}{0.44\textwidth}
+      \footnotesize\textbf{Średnia przewaga na osobę, bez prowizji} {\scriptsize\color{textsec}(p.p.)}\par
+      \begin{tikzpicture}
+        \begin{axis}[clean, width=1.08\linewidth, height=4.6cm, xtick={2,10,20,30,38}, ymin=0, ymax=12.5, xlabel={znający graf (\% inwestorów)}]
+          \addplot[cgraph, mk, whisk] table[x=x, y=news, y error=newserr] {\sharetab};
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \footnotesize\textbf{O ile rośnie reakcja cen, gdy graf zna 38 zamiast 2\% inwestorów} {\scriptsize\color{textsec}(p.p.)}\par
+      \begin{tikzpicture}
+        \begin{axis}[clean, width=1.06\linewidth, height=4.4cm, xmin=0.5, xmax=8.5, ymin=-6, ymax=40, xtick={1,...,8}, xlabel={sesje od wiadomości},
+            legend style={at={(1.0,1.02)}, anchor=north east}]
+          \addplot[cgraph, mk, whisk] table[x=session, y=inferred, y error=inferrederr] {\fastertab};
+          \addlegendentry{ruch widoczny z grafu}
+          \addplot[cgraph!50, mk, whisk] table[x=session, y=inferred2, y error=inferred2err] {\fastertab};
+          \addlegendentry{to samo, 47 innych spółek}
+          \addplot[cwrong, mk, whisk] table[x=session, y=rest, y error=resterr] {\fastertab};
+          \addlegendentry{reszta wiadomości}
+          \draw[aghdark, line width=0.5pt] ({rel axis cs:0,0}|-{axis cs:1,0}) -- ({rel axis cs:1,0}|-{axis cs:1,0});
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}\smallskip
+  \begin{columns}[T]
+    \begin{column}{0.44\textwidth}
+      \footnotesize Od \N{share_2/gain} do \N{share_38/gain}~p.p.: konkurenci kupują te same akcje (Grossman, Stiglitz 1980). Nawet przy 190 znających przewaga nie znika.
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \footnotesize Po 2 sesjach reakcja na ruch widoczny z grafu rośnie o \textbf{\N{faster/graph}~p.p.} bardziej niż na resztę (\N{faster/graph-ci}), na innych spółkach o \N{faster/graph2}. \textbf{Treść, a nie tłum:} gdy 190 osób ma prawdziwy graf, a nie błędny, wychodzi o \N{faster/true-or-wrong} i \N{faster/true-or-wrong2}~p.p. więcej.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================================ 15
+\begin{frame}{P4. Liczy się przewaga w czasie, a płacą inni poinformowani}
+  \begin{columns}[T]
+    \begin{column}{0.47\textwidth}
+      \footnotesize\textbf{Przewaga grafu przy dwóch czasach} {\scriptsize\color{textsec}(p.p.)}\par\smallskip
+      \begin{tikzpicture}[x=9.6mm, y=7.4mm]
+        \node[font=\scriptsize, text=textsec, rotate=90] at (-0.75,2) {obieg wiadomości (sesje)};
+        \input{data/map.tex}
+        \node[font=\scriptsize, text=textsec] at (2.5,-0.95) {czas analizy (sesje)};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \footnotesize\textbf{Kto traci, gdy przyspiesza sama analiza grafu}\par
+      \begin{tikzpicture}
+        \begin{axis}[hbars, width=0.84\linewidth, height=4.5cm, xmin=-120, xmax=140, ytick={0,...,6}, bar width=6.5pt,
+            yticklabels from table={\alonetab}{name}, xlabel={zmiana zysku; znający graf = 100}]
+          \addplot[draw=none, fill=cgraph, kind=1] table[x=value, y=y] {\alonetab};
+          \addplot[draw=none, fill=cother, kind=0] table[x=value, y=y] {\alonetab};
+          \addplot[tips] table[x=at, y=y, meta=text] {\alonetab};
+          \draw[aghdark, line width=0.5pt] ({axis cs:0,0}|-{rel axis cs:0,0}) -- ({axis cs:0,0}|-{rel axis cs:0,1});
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}\smallskip
+  \begin{columns}[T]
+    \begin{column}{0.47\textwidth}
+      \footnotesize Trzy sesje analizy zabierają zysk przy obiegu 5 sesji (\N{map/5/3}), ale nie przy 20 (\N{map/20/3}). Kreska: graf nie ma czego odsłonić.
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \footnotesize Gdy wszyscy wiedzą od razu, graf nie daje nic (\N{diffusion_1/gain}~p.p.). \textcolor{aghred}{Dane dzienne nie rozstrzygają}, jak szybko informacja dociera do inwestorów w ciągu sesji.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================================ 16
+\begin{frame}{P5. Ceny odrywa przede wszystkim majątek grających na trend}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \footnotesize\textbf{Ile z 24 symulacji traci równowagę}\par
+      \begin{tikzpicture}
+        \begin{axis}[clean, ybar=0.5pt, width=1.06\linewidth, height=4.6cm, bar width=6pt, ymin=0, ymax=34, ytick={0,6,...,24}, xtick={0,...,8},
+            xticklabels={5,10,12,14,16,18,20,25,30}, xmin=-0.6, xmax=8.6,
+            xlabel={grający na trend (\% inwestorów)}, nodes near coords, every node near coord/.append style={font=\tiny, color=aghdark, /pgf/number format/fixed, /pgf/number format/precision=0},
+            legend style={at={(0.02,1.02)}, anchor=north west}, barlegend]
+          \addplot[draw=none, fill=aghred!75] table[x expr=\coordindex, y=unstable] {\trendtab};
+          \addlegendentry{rynek podstawowy}
+          \addplot[draw=none, fill=cother] table[x expr=\coordindex, y=unstable2] {\trendtab};
+          \addlegendentry{drugi scenariusz rynku}
+        \end{axis}
+      \end{tikzpicture}\par\smallskip
+      {\scriptsize Równowaga stracona: ceny średnio ponad 10\% od wartości przez 5 sesji z rzędu. Drugi scenariusz: inna reguła ceny, szerszy spread, animatorzy z 200 razy większą gotówką.\par}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \footnotesize\textbf{Liczba osób czy ich majątek?} {\scriptsize\color{textsec}(symulacje bez równowagi, z 24)}\par\smallskip
+      \renewcommand{\arraystretch}{1.15}
+      \begin{tabular}{@{}lcc@{}}
+        \toprule
+        grający na trend & 10\% majątku & 16\% majątku \\
+        \midrule
+        10\% osób & \N{capital/10/10} \,/\, \N{capital/rich_10/10} & \textbf{\N{capital/10/16} \,/\, \N{capital/rich_10/16}} \\
+        16\% osób & \N{capital/16/10} \,/\, \N{capital/rich_16/10} & \N{capital/16/16} \,/\, \N{capital/rich_16/16} \\
+        \bottomrule
+      \end{tabular}\par
+      {\scriptsize\color{textsec}rynek podstawowy / drugi scenariusz\par}\medskip
+      \textbf{Gdy tłum odejdzie,} ceny wracają w \N{wave/lost} z \N{wave/lost} symulacji po 120 sesji, ale tylko w \N{wave/stayed} na stałe. W \N{wave/again} rynek traci równowagę drugi raz, zawsze w tym samym półroczu.\par\smallskip
+      \textbf{Dlaczego?} Fala wzbogaca stale grających na trend. Po odebraniu im nadwyżki druga utrata zdarza się w \N{second/trend} z \N{second/trend/of} symulacji, bez niczego w \N{second/none} z \N{second/none/of}.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================================ 17
+\section{Wnioski}
+\begin{frame}{Co ten wynik mówi o prawdziwym rynku, a czego nie}
+  \centering\footnotesize
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.3\textwidth}>{\raggedright\arraybackslash}p{0.65\textwidth}@{}}
+    \toprule
+    Ograniczenie & Co z niego wynika \\
+    \midrule
+    Wolny obieg wiadomości to założenie z literatury & Na kursach tych 50 spółek większość reakcji jest już w cenie otwarcia. \N{base/gain}~p.p. \textbf{nie jest prognozą zysku}, lecz ceną wiedzy na wolniejszym rynku. \\
+    Okna 2023--2026 widzieliśmy wiele razy & Krawędzie i parametry pochodzą z lat 2018--2022, ale po poprawkach powtarzaliśmy symulacje na tych samych oknach. Na 47 innych spółkach: \N{other/gain}~p.p. \\
+    Okien jest tylko 8 & Przewaga była dodatnia w każdym z nich, ale jej wielkość jest niepewna: \N{base/gain-ci}~p.p. \\
+    Inwestorzy nie wnioskują z cen & Prawdziwi konkurenci zauważyliby ruch dostawcy, więc przewaga trwałaby krócej. \\
+    Rynek jest uproszczony & Nie ma krótkiej sprzedaży ani kredytu, więc próg 12--20\% z P5 dotyczy tych zasad, a nie prawdziwej giełdy. \\
+    Każda symulacja trwa pół roku & Bez ponownego startu rynek traci równowagę po \N{horizon/first}--\N{horizon/last} sesjach, nawet przy 5--10\% grających na trend. \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+% ============================================================================ 18
+\begin{frame}{Wnioski: odpowiedzi na pięć pytań}
+  \centering\footnotesize
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.62\textwidth}>{\raggedright\arraybackslash}p{0.29\textwidth}@{}}
+    \toprule
+    & Odpowiedź & Czy tak oczekiwaliśmy? \\
+    \midrule
+    \textbf{P1} & Zarabiają \textbf{znający graf}, a nierówno także trend. Same wiadomości zarabiają głównie na kontrarianach. & tak \\
+    \textbf{P2} & Graf daje \textbf{\N{base/gain}~p.p.} w pół roku. Pięć lat kursów daje więcej, więc graf pomaga przy krótkiej historii. & tak \\
+    \textbf{P3} & Średnia przewaga nad samymi wiadomościami maleje, a ceny szybciej przejmują \textbf{właśnie treść grafu}. & tak, ale nie zawsze po prowizji \\
+    \textbf{P4} & Trzy sesje analizy albo natychmiastowy obieg odbierają prawie cały zysk. Płacą \textbf{inni poinformowani}. & częściowo: przy obiegu ponad 5 sesji zysk już nie rośnie \\
+    \textbf{P5} & W ciągu pół roku: między 12 a 20\% grających na trend. Ważniejszy jest ich \textbf{majątek} niż liczba. & częściowo: ceny wracają, ale nie zawsze na stałe \\
+    \bottomrule
+  \end{tabular}\par\medskip
+  \begin{block}{Ile warta jest wiedza o powiązaniach?}
+    \centering\footnotesize Tyle, ile ruchów cen pozwala poznać przed innymi. Gdy pozna ją wielu, sama trafia do cen.
+  \end{block}
+\end{frame}
+
+% ============================================================================ 19
+\begin{frame}{Źródła}
+  \scriptsize
+  \begin{itemize}\setlength{\itemsep}{2.5pt}
+    \item L. Cohen, A. Frazzini, \emph{Economic Links and Predictable Returns}, Journal of Finance 63(4), 2008.
+    \item M. Pinchuk, \emph{Customer Momentum}, arXiv:2301.11394, 2023.
+    \item J. Skrzyński, \emph{Multi-Agent Simulation of Financial Markets: Micro and Macro Approach}, PP-RAI 6, 2025.
+    \item H. Hong, J. C. Stein, \emph{A Unified Theory of Underreaction, Momentum Trading, and Overreaction}, Journal of Finance 54(6), 1999.
+    \item J. Dugast, T. Foucault, \emph{Data Abundance and Asset Price Informativeness}, Journal of Financial Economics 130(2), 2018.
+    \item S. J. Grossman, J. E. Stiglitz, \emph{On the Impossibility of Informationally Efficient Markets}, AER 70(3), 1980.
+    \item D. Byrd, M. Hybinette, T. Balch, \emph{ABIDES: Towards High-Fidelity Multi-Agent Market Simulation}, SIGSIM-PADS 2020.
+    \item Dane: SEC EDGAR (10-K, 8-K), Yahoo Finance, pobrane 22--23 grudnia 2026. Pełna bibliografia jest w raporcie.
+  \end{itemize}
+  \vfill
+  \centering{\Large Dziękujemy! Pytania?}
+\end{frame}
+
+% ============================================================================ slajdy zapasowe
+\appendix
+\section{Slajdy zapasowe}
+
+% ============================================================================ 20
+\begin{frame}{Graf 50 spółek: z raportów rocznych, sprawdzony na kursach}
+  \begin{columns}[c]
+    \begin{column}{0.77\textwidth}
+      \begin{tikzpicture}
+        \input{data/graph.tex}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.23\textwidth}
+      \scriptsize
+      \textbf{1.} 140 par z raportów 10-K z 2022~r.: dostawca podaje nazwę klienta\par\smallskip
+      \textbf{2.} 45 najsilniejszych według kursów 2018--2022\par\smallskip
+      \textbf{3.} 60 par o~wspólnym kliencie (55) lub dostawcy (5)\par\medskip
+      \tikz[baseline=-0.6ex]{\draw[glink, line width=1pt] (0,0)--(5mm,0);} \textbf{klient $\to$ dostawca}, \% jego sprzedaży\par\smallskip
+      \tikz[baseline=-0.2ex]{\draw[gshared, line width=0.7pt] (0,0) to[bend right=35] (5mm,0);} \textbf{wspólny partner}\par\smallskip
+      \tikz[baseline=-0.6ex]{\node[gnode, fill=aghgreen!20, minimum size=3mm] {}; \node[gnode, fill=aghgreen!54, minimum size=3mm] at (3.4mm,0) {};} \textbf{reakcja na indeks}\par\medskip
+      \textcolor{aghred}{\textbf{47 ze 105 par}} łączy różne branże
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================================ 21
+\begin{frame}{Czy rynek działa? Ceny idą za wartością z opóźnieniem}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \footnotesize\textbf{Aptiv w jednej symulacji} {\scriptsize\color{textsec}(USD, V--XI 2025)}\par
+      \begin{tikzpicture}
+        \begin{axis}[clean, width=1.08\linewidth, height=4.5cm, xmin=0, xmax=121, xlabel={sesja},
+            legend style={at={(0.02,1.0)}, anchor=north west}]
+          \addplot[aghdark, line width=1pt] table[x=session, y=value] {\pricetab};
+          \addlegendentry{wartość (prawdziwy kurs)}
+          \addplot[cgraph] table[x=session, y=price] {\pricetab};
+          \addlegendentry{cena w symulacji}
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \footnotesize\textbf{Jaka część wiadomości jest już w cenie} {\scriptsize\color{textsec}(\%)}\par
+      \begin{tikzpicture}
+        \begin{axis}[clean, width=1.08\linewidth, height=4.5cm, xmin=0, xmax=10, ymin=0, ymax=108, xlabel={sesje od wiadomości},
+            legend style={at={(1.0,0.03)}, anchor=south east}]
+          \addplot[cother, const plot, densely dashed] coordinates {(0,20) (1,40) (2,60) (3,80) (4,100) (10,100)};
+          \addlegendentry{inwestorzy, którzy ją znają}
+          \addplot[cgraph] table[x=sessions, y=inferred] {\responsetab};
+          \addlegendentry{w cenie: część widoczna z grafu}
+          \addplot[cwrong] table[x=sessions, y=rest] {\responsetab};
+          \addlegendentry{w cenie: reszta}
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}\smallskip
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \footnotesize Cenę wyznaczają oferty w arkuszu, a mimo to trzyma się ona wartości: średnia odległość to \textbf{\N{base/gap_pct}\%}.
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \footnotesize Po 5 sesjach w cenie jest \textbf{\N{in-price/5}\%} wiadomości. W tym czasie można zarobić, wiedząc wcześniej.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================================ 22
+\begin{frame}{P2. Znajomość grafu daje \N{base/gain}~p.p. dodatkowego zysku}
+  \begin{columns}[c]
+    \begin{column}{0.56\textwidth}
+      \footnotesize\textbf{Przewaga w kolejnych oknach} {\scriptsize\color{textsec}(p.p.)}\par
+      \begin{tikzpicture}
+        \begin{axis}[clean, ybar=0.5pt, width=1.04\linewidth, height=5.0cm, bar width=7pt, ymin=0, xtick=data, enlarge x limits=0.08,
+            xticklabels from table={\windowtab}{name}, x tick label style={font=\tiny}, xlabel={początek okna}]
+          \addplot[draw=none, fill=cgraph] table[x=x, y=news] {\windowtab};
+          \addplot[draw=none, fill=cwrong] table[x=x, y=wrong] {\windowtab};
+        \end{axis}
+      \end{tikzpicture}\par
+      {\scriptsize\color{textsec}\textcolor{cgraph}{\rule{2mm}{2mm}} nad „tylko wiadomości”\quad \textcolor{cwrong}{\rule{2mm}{2mm}} nad błędnym grafem\par}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{block}{Dodatnia w \N{base/gain-n} z 8 okien}
+        \footnotesize Przedział 95\%: \textbf{\N{base/gain-ci}~p.p.} Nad błędnym grafem \N{base/gain-wrong}~p.p. (\N{base/gain-wrong-ci}). Działa treść grafu, a nie sposób handlu.
+      \end{block}\medskip
+      \footnotesize
+      \textbf{Kiedy najwięcej?} Gdy spółki dużo się ruszają. Między VI 2023 a VI 2024 było spokojnie i mało do odgadnięcia.\par\smallskip
+      \textbf{Na czym?} Na \N{companies/positive} z 50 spółek, ale pięć firm od układów scalonych daje \textcolor{aghred}{\textbf{\N{companies/top5}\%}} przewagi.\par\smallskip
+      \textbf{Czy to zasługa założeń?} Przy innych parametrach przewaga wynosi od \N{robust/min} do \N{robust/max}~p.p., a przy oszczędniejszym handlu \N{fee-gain/0}~p.p.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================================ 23
+\begin{frame}{P2. Która wiedza zarabia i czy nie wystarczy znać branżę?}
+  \begin{columns}[c]
+    \begin{column}{0.57\textwidth}
+      \footnotesize\textbf{Przewaga nad „tylko wiadomości”} {\scriptsize\color{textsec}(p.p. w 120 sesji)}\par
+      \begin{tikzpicture}
+        \begin{axis}[hbars, width=0.78\linewidth, height=5.2cm, xmin=-2, xmax=13, ytick={0,...,5}, bar width=8.5pt,
+            yticklabels from table={\sourcetab}{name}, xlabel={skąd inwestor zna powiązania}]
+          \addplot[draw=none, fill=cgraph, kind=1, whiskx] table[x=value, y=y, x error=err] {\sourcetab};
+          \addplot[draw=none, fill=cwrong, kind=2, whiskx] table[x=value, y=y, x error=err] {\sourcetab};
+          \addplot[draw=none, fill=cother, kind=0, whiskx] table[x=value, y=y, x error=err] {\sourcetab};
+          \addplot[tips] table[x=at, y=y, meta=text] {\sourcetab};
+          \draw[aghdark, line width=0.5pt] ({axis cs:0,0}|-{rel axis cs:0,0}) -- ({axis cs:0,0}|-{rel axis cs:0,1});
+        \end{axis}
+      \end{tikzpicture}\par
+      {\scriptsize\color{textsec}Branże: pary spółek o tym samym dwucyfrowym kodzie SIC. Kreski: przedział 95\% z 8 okien.\par}
+    \end{column}
+    \begin{column}{0.41\textwidth}
+      \begin{block}{Graf wnosi coś własnego}
+        \footnotesize Dołożony do branż zwiększa przewagę o \textbf{\N{both/added}~p.p.} (\N{both/added-ci}), a sam zysk o \N{both/direct}~p.p.
+      \end{block}\medskip
+      \footnotesize
+      \textbf{Branże:} słupki pochodzą z różnych rynków. Na wspólnym rynku graf daje \N{same/graph}, a branże \N{same/industry}~p.p.\par\smallskip
+      \textbf{Ukryte zależności} są warte co najmniej tyle, co ujawnione.\par\smallskip
+      \textbf{Same dni wyników} nie dają mierzalnej przewagi (\N{reports/over-news-ci}~p.p.). Graf zarabia na zwykłych wiadomościach, bo jest ich o wiele więcej.\par\smallskip
+      \textbf{Inne 47 spółek:} \N{other/gain}~p.p.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================================ 24
+\begin{frame}{P2. Graf dodaje coś do samych cen, zwłaszcza na nowych spółkach}
+  \begin{columns}[c]
+    \begin{column}{0.54\textwidth}
+      \footnotesize\textbf{Przewaga na tych spółkach nad „tylko wiadomości”} {\scriptsize\color{textsec}(p.p.)}\par
+      \begin{tikzpicture}
+        \begin{axis}[clean, ybar=3pt, width=1.04\linewidth, height=5.2cm, bar width=24pt, ymin=0, xmin=-0.6, xmax=1.6, xtick={0,1},
+            xticklabels from table={\agetab}{name}, x tick label style={font=\scriptsize, color=aghdark}]
+          \addplot[draw=none, fill=cother, whisk] table[x=x, y=best, y error=besterr] {\agetab};
+          \addplot[draw=none, fill=cgraph, whisk] table[x=x, y=graph, y error=grapherr] {\agetab};
+        \end{axis}
+      \end{tikzpicture}\par
+      {\scriptsize\color{textsec}\textcolor{cother}{\rule{2mm}{2mm}} najlepsze oszacowanie z samych cen\quad \textcolor{cgraph}{\rule{2mm}{2mm}} ceny i graf\quad kreski: przedział 95\%\par}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \footnotesize
+      \textbf{Eksperyment:} w każdej symulacji los wybiera 25 spółek, których notowania znamy tylko z ostatnich 20 dni, jak po wejściu na giełdę. Pozostałe 25 ma 250 dni. Graf znamy dla wszystkich.\par\medskip
+      \begin{block}{Co do cen dodaje graf?}
+        \footnotesize Na nowych spółkach \textbf{\N{young/added+}~p.p.} (\N{young/added-ci}), na starych \N{old/added+}~p.p. (\N{old/added-ci}).
+      \end{block}\medskip
+      Różnica \N{difference/added}~p.p. (dodatnio w \N{difference/added-n} z 8 okien) przypisujemy długości historii, bo o tym, która spółka jest nowa, decyduje los. Jest jednak \textbf{słabo potwierdzona}: przedział zaczyna się tuż nad zerem.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================================ 25
+\begin{frame}{P3. Im więcej osób zna graf, tym mniejszy jest średni zysk}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \footnotesize\textbf{Średnia przewaga na osobę} {\scriptsize\color{textsec}(p.p.)}\par
+      \begin{tikzpicture}
+        \begin{axis}[clean, width=1.08\linewidth, height=4.3cm, xtick={2,10,20,30,38}, ymin=0, ymax=12.5, xlabel={znający graf (\% inwestorów)}]
+          \gains{\sharetab}
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \footnotesize\textbf{Ile ruchu widocznego z grafu jest w cenie} {\scriptsize\color{textsec}(\%)}\par
+      \begin{tikzpicture}
+        \begin{axis}[clean, width=1.08\linewidth, height=4.3cm, xmin=0, xmax=8, ymin=0, ymax=112, xlabel={sesje od wiadomości},
+            legend style={at={(1.0,0.03)}, anchor=south east}]
+          \addplot[cgraph] table[x=sessions, y=share38] {\responsetab};
+          \addlegendentry{graf zna 38\%}
+          \addplot[cgraph, densely dashed] table[x=sessions, y=inferred] {\responsetab};
+          \addlegendentry{graf zna 10\%}
+          \addplot[cgraph, densely dotted] table[x=sessions, y=share2] {\responsetab};
+          \addlegendentry{graf zna 2\%}
+          \addplot[cwrong, line width=1pt] table[x=sessions, y=rest] {\responsetab};
+          \addlegendentry{reszta wiadomości}
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+  \gainskey\smallskip
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \footnotesize
+      Od \N{share_2/gain} do \N{share_38/gain}~p.p.: konkurenci kupują te same akcje. Zgodnie z oczekiwaniem (Grossman, Stiglitz 1980), ale nawet przy 190 osobach przewaga nie znika.
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \footnotesize
+      \textbf{Dlaczego?} Po 2 sesjach w cenie jest już \N{in-price/share_38}\% zamiast \N{in-price/share_2}\% tego ruchu. Reszta wiadomości wchodzi do ceny prawie tak samo jak wcześniej, więc działa tu graf.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================================ 26
+\begin{frame}{P3. Szczyt przesuwa się z tempem wiadomości, a liczy się treść sieci}
+  \begin{columns}[T]
+    \begin{column}{0.47\textwidth}
+      \footnotesize\textbf{O ile bardziej rośnie reakcja na ruch widoczny z grafu niż na resztę} {\scriptsize\color{textsec}(p.p.)}\par
+      \begin{tikzpicture}
+        \begin{axis}[clean, width=1.08\linewidth, height=4.6cm, xmin=0.2, xmax=10.3, ymin=-4, ymax=48, xtick={1,...,10}, xlabel={sesje od wiadomości},
+            legend style={at={(1.0,1.03)}, anchor=north east, fill=white}]
+          \addplot[cgraph!45, mk] table[x=session, y=z2] {\tempotab};
+          \addlegendentry{wszyscy wiedzą w ciągu 2 sesji}
+          \addplot[cgraph, mk] table[x=session, y=z5] {\tempotab};
+          \addlegendentry{w ciągu 5 sesji}
+          \addplot[aghdark, mk] table[x=session, y=z10] {\tempotab};
+          \addlegendentry{w ciągu 10 sesji}
+        \end{axis}
+      \end{tikzpicture}\par
+      Najwięcej po \N{peak/2}, \N{peak/5} i \N{peak/10} sesjach, na 47 innych spółkach po \N{peak/22}, \N{peak/52} i \N{peak/102}. To 192 nowe przebiegi. Od 2. do 4. sesji przy obiegu 10 sesji przybywa o \N{shift/10}~p.p. więcej niż przy 5 (\N{shift/10-ci}), a na 47 spółkach o \N{shift/102}.
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \footnotesize\textbf{Co zmieniamy} {\scriptsize\color{textsec}(ta sama miara po 2 sesjach, p.p.)}\par\smallskip
+      \renewcommand{\arraystretch}{1.15}
+      \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.55\linewidth}rr@{}}
+        \toprule
+        ilu inwestorów & 50 spółek & 47 innych \\
+        \midrule
+        graf: 10 $\to$ 190 & \N{faster/graph} & \N{faster/graph2} \\
+        \textbf{prawdziwy, a nie błędny} & \textbf{\N{faster/true-or-wrong}} & \textbf{\N{faster/true-or-wrong2}} \\
+        graf: 50 $\to$ 190 & \N{faster/more-graph} & \N{faster/more-graph2} \\
+        z kursów: 50 $\to$ 190 & \N{faster/more-peers} & \N{faster/more-peers2} \\
+        błędny graf: 50 $\to$ 190 & \N{faster/more-wrong} & \N{faster/more-wrong2} \\
+        „stare”: 50 $\to$ 190 & \N{old/pressure} & \N{old/pressure2} \\
+        \bottomrule
+      \end{tabular}\par\medskip
+      Wyróżniony wiersz: 190 osób zna graf prawdziwy, a 50 błędny, zamiast odwrotnie. „Stare” podpowiedzi pochodzą z ruchów sprzed 20--250 sesji. \textbf{Samo przyspieszenie to nacisk zleceń}, ale z aktualnymi ceny są bliżej wartości niż ze starymi: o \N{old/distance} i \N{old/distance2}~p.p.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================================ 27
+\begin{frame}{P4. Wiedza szybko się starzeje, a jej zysk odbiera zysk innym}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \footnotesize\textbf{Przewaga a czas analizy} {\scriptsize\color{textsec}(p.p.)}\par
+      \begin{tikzpicture}
+        \begin{axis}[clean, width=1.08\linewidth, height=4.6cm, xtick={0,0.5,1,2,3}, xlabel={sesje potrzebne na analizę}]
+          \gains{\processingtab}
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \footnotesize\textbf{Zmiana zysku grup, gdy graf zaczyna działać}\par
+      \begin{tikzpicture}
+        \begin{axis}[hbars, width=0.86\linewidth, height=4.6cm, xmin=-105, xmax=140, ytick={0,...,6}, bar width=6.5pt,
+            yticklabels from table={\payertab}{name}, xlabel={zysk znających graf = 100}]
+          \addplot[draw=none, fill=cgraph, kind=1] table[x=value, y=y] {\payertab};
+          \addplot[draw=none, fill=cwrong, kind=2] table[x=value, y=y] {\payertab};
+          \addplot[draw=none, fill=cother, kind=0] table[x=value, y=y] {\payertab};
+          \addplot[tips] table[x=at, y=y, meta=text] {\payertab};
+          \draw[aghdark, line width=0.5pt] ({axis cs:0,0}|-{rel axis cs:0,0}) -- ({axis cs:0,0}|-{rel axis cs:0,1});
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+  \gainskey\smallskip
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \footnotesize
+      Od \N{processing_0/gain}~p.p. przy natychmiastowej analizie do \N{processing_3/gain}~p.p. po trzech sesjach. Im dłużej liczymy, tym więcej osób zna już prawdziwą wiadomość.
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \footnotesize
+      Analiza trwa pół sesji zamiast trzech. Tracą \textbf{inni poinformowani}: chcą kupić te same akcje, ale później. Resztę bilansu stanowią animatorzy. Szybciej analizuje też grupa z błędnym grafem.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================================ 28
+\begin{frame}{P4. Na szybkim rynku graf nic nie daje, na wolnym zysk przestaje rosnąć}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \footnotesize\textbf{Przewaga a szybkość wiadomości} {\scriptsize\color{textsec}(p.p.)}\par
+      \begin{tikzpicture}
+        \begin{axis}[clean, width=1.08\linewidth, height=4.3cm, xmode=log, xtick={1,2,5,10,20}, xticklabels={1,2,5,10,20}, ymin=-1, ymax=12,
+            xlabel={sesje, aż dowiedzą się wszyscy (skala log.)}]
+          \gains{\diffusiontab}
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \footnotesize\textbf{Ile nieznanych jeszcze ruchów odsłania graf}\par
+      \begin{tikzpicture}
+        \begin{axis}[clean, ybar, width=1.08\linewidth, height=4.3cm, bar width=13pt, ymin=0, ymax=15.5, xtick={0,...,4}, enlarge x limits=0.14,
+            xticklabels from table={\uncoveredspeedtab}{name}, xlabel={sesje, aż dowiedzą się wszyscy}, nodes near coords, point meta=explicit symbolic,
+            every node near coord/.append style={font=\scriptsize, color=aghdark}]
+          \addplot[draw=none, fill=cgraph] table[x=x, y=value, meta=text] {\uncoveredspeedtab};
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+  \gainskey\smallskip
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \footnotesize
+      Gdy wszyscy wiedzą od razu, graf nic nie daje (\N{diffusion_1/gain}~p.p.). Tak musi być z konstrukcji. \textcolor{aghred}{\textbf{Wbrew oczekiwaniu}} powyżej 5 sesji nie widać dalszego wzrostu.
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \footnotesize
+      \textbf{Dlaczego?} Wolniejsze są też wiadomości o partnerach. Graf odsłania więc stale około \textbf{\N{uncovered/5/0.5}\%} tego, czego inni nie wiedzą.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================================ 29
+\begin{frame}{P2 i P4 razem: o zysku decyduje, ile graf odsłania na czas}
+  \begin{columns}[T]
+    \begin{column}{0.44\textwidth}
+      \footnotesize\textbf{Przewaga przy obu czasach naraz} {\scriptsize\color{textsec}(p.p.)}\par\smallskip
+      \begin{tikzpicture}[x=9.2mm, y=7.2mm]
+        \node[font=\scriptsize, text=textsec, rotate=90] at (-0.75,2) {obieg wiadomości (sesje)};
+        \input{data/map.tex}
+        \node[font=\scriptsize, text=textsec] at (2.5,-0.95) {czas analizy (sesje)};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.54\textwidth}
+      \footnotesize\textbf{Przewaga a to, ile odsłania graf} {\scriptsize\color{textsec}(p.p.)}\par
+      \begin{tikzpicture}
+        \begin{axis}[clean, width=1.06\linewidth, height=4.7cm, xmin=-0.4, xmax=14, ymin=-1, ymax=12.5, xlabel={odsłonięte ruchy, których inni nie znają (\%)},
+            legend style={at={(0.02,1.0)}, anchor=north west}]
+          \addplot[cother, densely dashed, line width=1pt, domain=0:14, samples=2] {\slopevalue*x};
+          \addlegendentry{prosta przez szare punkty}
+          \addplot[only marks, mark=*, mark size=1.7pt, cother, restrict expr to domain={\thisrow{kind}}{0:0}] table[x=x, y=value] {\scattertab};
+          \addlegendentry{zmieniamy jeden czas}
+          \addplot[only marks, mark=*, mark size=2pt, cgraph, restrict expr to domain={\thisrow{kind}}{1:1}] table[x=x, y=value] {\scattertab};
+          \addlegendentry{zmieniamy oba czasy}
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}\smallskip
+  \smallskip
+  \begin{columns}[T]
+    \begin{column}{0.44\textwidth}
+      \footnotesize Ważny jest \textbf{stosunek} obu czasów, ale nie tylko on: 0,5 sesji przy 5 daje \N{map/5/0.5}, a 2 przy 20 tylko \N{map/20/2}~p.p. Kreska: graf nie ma czego odsłonić.
+    \end{column}
+    \begin{column}{0.54\textwidth}
+      \footnotesize Dla \N{known/count} rodzajów wiedzy z P2 zapisaliśmy prognozę przed uruchomieniem ich poprawionej wersji. \textbf{Średni błąd: \N{known/error}~p.p.} W pojedynczym oknie błąd jest większy: \N{window/error}~p.p.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================================ 30
+\begin{frame}{P5. Między 12 a 20\% grających na trend rynek traci równowagę}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \footnotesize\textbf{Ile z 24 symulacji traci równowagę}\par
+      \begin{tikzpicture}
+        \begin{axis}[clean, ybar=0.5pt, width=1.08\linewidth, height=4.5cm, bar width=6pt, ymin=0, ymax=34, ytick={0,6,...,24}, xtick={0,...,8},
+            xticklabels={5,10,12,14,16,18,20,25,30}, xmin=-0.6, xmax=8.6,
+            xlabel={grający na trend (\% inwestorów)}, nodes near coords, every node near coord/.append style={font=\tiny, color=aghdark, /pgf/number format/fixed, /pgf/number format/precision=0},
+            legend style={at={(0.02,1.02)}, anchor=north west}, barlegend]
+          \addplot[draw=none, fill=aghred!75] table[x expr=\coordindex, y=unstable] {\trendtab};
+          \addlegendentry{rynek podstawowy}
+          \addplot[draw=none, fill=cother] table[x expr=\coordindex, y=unstable2] {\trendtab};
+          \addlegendentry{drugi scenariusz rynku}
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \footnotesize\textbf{Zysk, rynek podstawowy} {\scriptsize\color{textsec}(\% majątku)}\par
+      \begin{tikzpicture}
+        \begin{axis}[clean, width=1.08\linewidth, height=4.5cm, xtick={5,10,14,18,25,30}, xlabel={grający na trend (\% inwestorów)}, ymin=-65, ymax=235,
+            legend style={at={(0.02,1.02)}, anchor=north west}]
+          \addplot[aghred, mk] table[x=x, y=trend] {\trendtab};
+          \addlegendentry{trend, według cen rynkowych}
+          \addplot[aghred, mk, densely dotted] table[x=x, y=real] {\trendtab};
+          \addlegendentry{trend, według prawdziwej wartości}
+          \addplot[cnews, mk] table[x=x, y=news] {\trendtab};
+          \addlegendentry{tylko wiadomości, według cen}
+          \draw[aghdark, line width=0.5pt] ({rel axis cs:0,0}|-{axis cs:10,0}) -- ({rel axis cs:1,0}|-{axis cs:10,0});
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}\smallskip
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \footnotesize \textbf{Utrata równowagi:} ceny średnio o ponad 10\% od wartości przez 5 sesji z rzędu. Oba scenariusze rynku dają ten sam obraz.
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \footnotesize Zakupy podnoszą cenę, a wzrost wywołuje kolejne zakupy. Zysk z trendu jest w dużej części \textbf{papierowy}: przy 20\% grających \N{trend/20+}\% według cen, a \N{real-trend/20+}\% według wartości. Drugi scenariusz daje \N{real-trend2/20+}\%, więc nie wiemy, czy trend się opłaca.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================================ 31
+\begin{frame}{P5. Gdy tłum odejdzie, ceny wracają, ale nie zawsze na stałe}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \footnotesize\textbf{Rynek podstawowy} {\scriptsize\color{textsec}(odległość od wartości, \%)}\par
+      \begin{tikzpicture}
+        \begin{axis}[clean, width=1.08\linewidth, height=4.5cm, xmin=0, xmax=120, xtick={0,30,60,90,120}, xlabel={sesja}, ymin=0, ymax=78, ytick={0,10,20,30,40},
+            legend style={at={(0.02,1.02)}, anchor=north west}]
+          \fill[aghdark!10] (axis cs:30.5,0) rectangle (axis cs:60.5,78);
+          \addplot[aghred, line width=1.2pt] table[x=session, y=big] {\pulsetab};
+          \addlegendentry{10\%, w sesjach 31--60 aż 30\%}
+          \addplot[aghred!55, line width=1.2pt] table[x=session, y=small] {\pulsetab};
+          \addlegendentry{10\%, w sesjach 31--60 aż 20\%}
+          \addplot[cnews, line width=1.2pt] table[x=session, y=calm] {\pulsetab};
+          \addlegendentry{cały czas 10\%}
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \footnotesize\textbf{Drugi scenariusz} {\scriptsize\color{textsec}(odległość od wartości, \%)}\par
+      \begin{tikzpicture}
+        \begin{axis}[clean, width=1.08\linewidth, height=4.5cm, xmin=0, xmax=120, xtick={0,30,60,90,120}, xlabel={sesja}, ymin=0, ymax=78, ytick={0,10,20,30,40},
+            legend style={at={(0.02,1.02)}, anchor=north west}]
+          \fill[aghdark!10] (axis cs:30.5,0) rectangle (axis cs:60.5,78);
+          \addplot[aghred, line width=1.2pt] table[x=session, y=big2] {\pulsetab};
+          \addplot[aghred!55, line width=1.2pt] table[x=session, y=small2] {\pulsetab};
+          \addplot[cnews, line width=1.2pt] table[x=session, y=calm2] {\pulsetab};
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}\smallskip
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \footnotesize Gdy brakuje kupujących, sprzedający obniża cenę. Fala do 30\% odebrała równowagę w \N{wave/30/lost} z 24 symulacji. \textbf{Ceny wróciły w \N{wave/30/back} z \N{wave/30/lost}}. Spokój zaczął się najpóźniej \N{wave/30/last} sesji po fali.
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \footnotesize Animatorzy mają o wiele więcej gotówki. \textbf{Ceny wróciły w \N{wave2/30/back} z \N{wave2/30/lost}}. Z \N{wave/lost} symulacji bez równowagi po obu falach \N{wave/stayed} jest potem stale spokojnych, \N{wave/end} na końcu okna (bez fali \N{wave/calm-end}), a \N{wave/again} traci równowagę drugi raz.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\end{document}

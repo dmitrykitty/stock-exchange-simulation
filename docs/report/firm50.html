@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AGH · Sieć 50 spółek</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1450px;background:#f4f7f8;color:#112f45;font:16px/1.45 system-ui,sans-serif;padding:24px}
+header{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+small,b{font-size:13px;font-weight:700;color:#007b74;letter-spacing:.04em}
+h1,h2,p{margin:5px 0 10px}h1{font-size:clamp(23px,3vw,34px);line-height:1.1}h2{font-size:23px}
+main{display:grid;grid-template-columns: minmax(0,1.9fr) minmax(325px,1fr);gap:18px;margin-top:16px;align-items:start}
+section,aside{background:white;border:1px solid #d5e0e5;padding:18px;border-radius:12px}
+section{padding:10px}svg{display:block;width:100%;margin:auto;max-height:85vh}
+select,button{background:white;color:#163446;border:1px solid #b1c7ce;border-radius:6px;padding:7px 10px;cursor:pointer;font:inherit}
+button:hover,select:hover{border-color:#007b74}label{font-size:14px}table{width:100%;font-size:14px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:right;border-bottom:1px solid #dce5eb;padding:7px 3px}th:first-child,td:first-child{text-align:left}
+p,footer{font-size:14px;color:#425c6c}h3{margin:18px 0 4px;font-size:16px}
+#links button{margin:3px 4px 3px 0;font-size:13px}g{cursor:pointer}g:hover rect,g:focus rect{stroke:#112f45;stroke-width:3}
+g text{pointer-events:none;fill:white;font:600 13px system-ui}footer{margin-top:15px}
+@media(max-width:850px){main{grid-template-columns:1fr}body{padding:12px}section{overflow:auto}svg{min-width:630px;max-height:none}}
+</style>
+<header><div><small>AGH &nbsp; / &nbsp; SYMULACJA SYSTEMÓW DYSKRETNYCH</small>
+<h1>Jak rozchodzi się wiadomość o NVDA?</h1>
+<p>50 spółek · 150 powiązań · 144 przebiegi</p></div>
+<div><label>Aktywo <select id="choice"></select></label> <button id="reset">Wróć do NVDA</button></div></header>
+<main><section>
+<div style="padding:5px 10px;display:flex;gap:15px;flex-wrap:wrap">
+<b style="color:#255796">■ Akcja</b><b style="color:#bd4a25">■ Wybrany węzeł</b>
+<label><input type="checkbox" id="all"> Pozostałe krawędzie</label></div>
+<svg viewBox="0 0 1160 1140" aria-label="Graf skierowany. Wybierz instrument z listy albo kliknij jego nazwę."></svg>
+</section>
+<aside aria-live="polite"><small>WYBRANY INSTRUMENT</small>
+<h2 id="name"></h2><p id="description"></p>
+<h3>Reakcja po pięciu sesjach</h3>
+<p>Średnia różnica stóp zwrotu względem kontroli w p.p. Ujemna liczba oznacza słabszy wynik po wiadomości.</p>
+<table><thead><tr><th>Z limitem</th><th>Pięć grup</th><th>Po zamianach</th></tr></thead><tbody></tbody></table>
+<h3>Jak czytać strzałki?</h3>
+<p>Strzałka biegnie od źródła sygnału do odbiorcy. Kolor niebieski oznacza dodatnią wagę, pomarańczowy ujemną. Wybierz sąsiada, aby przejść do jego wyników.</p>
+<div id="links"></div>
+</aside></main>
+<footer>Wybór węzła zmienia widok. Źródłem wiadomości w każdym doświadczeniu pozostaje NVDA. Wagi opisują regułę wyceny w modelu. Pięć stałych czynników zewnętrznych pominięto.</footer>
+<script>
+const data={"nodes": {"NVDA": {"d": 0, "values": [-51.914382, -51.708776, -77.506659, -76.028746, -99.893204, -99.770615]}, "AMD": {"d": 1, "values": [-25.349387, -28.43794, -59.121799, -72.827819, -97.876782, -99.933491]}, "GNRC": {"d": 1, "values": [-8.461563, -8.94575, -41.380554, -33.712547, -95.162683, -100.053469]}, "TSLA": {"d": 1, "values": [-14.880789, -15.670186, -46.361427, -56.632975, -87.003054, -98.456624]}, "MSFT": {"d": 1, "values": [-3.648465, -3.654887, -23.372556, -18.25766, -92.235772, -99.960341]}, "ALGN": {"d": 1, "values": [-3.694169, -3.981822, -33.709906, -22.758019, -90.005408, -99.961109]}, "QCOM": {"d": 1, "values": [-10.571234, -11.612737, -42.123682, -43.293868, -95.140178, -100.068918]}, "GOOGL": {"d": 2, "values": [-0.705797, -0.726945, -10.099107, -8.789653, -63.760214, -91.432142]}, "META": {"d": 2, "values": [-0.303035, -0.550454, -18.386825, -8.651221, -80.874588, -93.849258]}, "CMG": {"d": 2, "values": [-0.844194, -0.814271, -21.720104, -10.178973, -64.994335, -95.578967]}, "EPAM": {"d": 2, "values": [-1.853193, -2.28485, -15.98668, -16.535465, -73.240046, -98.214994]}, "ZTS": {"d": 2, "values": [-0.141182, -0.391244, -12.441131, -3.064076, -84.701593, -95.599468]}, "AMZN": {"d": 2, "values": [-0.854721, -0.700516, -12.161571, -8.886968, -76.555463, -98.53522]}, "NFLX": {"d": 2, "values": [-1.452412, -1.508298, -12.508643, -12.767524, -66.188991, -98.448042]}, "SBUX": {"d": 3, "values": [-0.096644, -0.06132, -6.370412, -3.978372, -65.292115, -93.516682]}, "NEM": {"d": 4, "values": [-0.158147, 0.086171, -19.889956, -2.951178, -83.699832, -95.472435]}, "COP": {"d": -1, "values": [-0.113779, 0.064883, -25.731012, -3.581975, -87.001219, -97.9731]}, "EOG": {"d": -1, "values": [0.07157, 0.146275, -26.491047, -3.650736, -80.317902, -93.42227]}, "VLO": {"d": -1, "values": [-0.047381, 0.070829, -22.00136, -4.514231, -80.71823, -98.713598]}, "MPC": {"d": -1, "values": [-0.048482, -0.125947, -23.194481, -4.229278, -75.03607, -96.196213]}, "NEE": {"d": -1, "values": [-0.186028, 0.010418, -12.884723, -3.828423, -78.979926, -94.383958]}, "DUK": {"d": -1, "values": [-0.0657, 0.023713, -5.873684, -3.318097, -71.449776, -91.60887]}, "DAL": {"d": -1, "values": [-0.050218, -0.105557, -24.055728, -3.964019, -76.921345, -90.080165]}, "UAL": {"d": -1, "values": [-0.082287, 0.018326, -20.337872, -4.209386, -73.103297, -96.376716]}, "ODFL": {"d": -1, "values": [-0.195972, -0.055412, -2.183791, -3.711974, -68.515037, -91.993506]}, "FCX": {"d": -1, "values": [-0.019029, 0.175272, -8.537059, -2.953803, -86.073195, -91.414116]}, "NUE": {"d": -1, "values": [-0.153527, 0.167646, -19.966093, -3.886965, -97.723611, -94.608043]}, "AA": {"d": -1, "values": [-0.048739, 0.066143, -9.526237, -4.720766, -80.407066, -95.446292]}, "JPM": {"d": -1, "values": [0.074962, 0.003884, -14.443407, -3.310357, -63.065626, -91.53225]}, "DOW": {"d": -1, "values": [-0.197942, -0.078209, -7.132865, -3.836475, -63.17182, -95.716522]}, "CE": {"d": -1, "values": [-0.124581, 0.125965, -8.295193, -4.014025, -73.898098, -92.551828]}, "IR": {"d": -1, "values": [-0.089508, 0.094417, -15.715144, -3.437416, -76.245525, -96.338885]}, "XYL": {"d": -1, "values": [0.045224, 0.067495, -12.890935, -3.249518, -75.093953, -96.317772]}, "HUBB": {"d": -1, "values": [-0.301964, 0.085443, -15.077628, -3.745563, -65.863788, -92.176671]}, "GM": {"d": -1, "values": [-0.01179, -0.01986, -12.868444, -3.287001, -71.899274, -96.941968]}, "TDG": {"d": -1, "values": [-0.065332, -0.049295, -19.02294, -3.239577, -73.493007, -92.566787]}, "NVR": {"d": -1, "values": [-0.120646, -0.02334, -9.446066, -2.550567, -69.440537, -96.8128]}, "KBH": {"d": -1, "values": [0.113373, 0.202799, -14.979879, -2.961238, -85.119342, -94.800003]}, "MLM": {"d": -1, "values": [0.030598, -0.149554, -7.651667, -3.436327, -78.382926, -95.31089]}, "PKG": {"d": -1, "values": [0.093817, -0.112715, -8.940782, -3.644214, -79.472127, -93.988132]}, "CALM": {"d": -1, "values": [0.042019, -0.018123, -8.278336, -3.067013, -85.138756, -92.964235]}, "MET": {"d": -1, "values": [-0.029189, -0.025256, -11.808543, -2.950872, -70.075709, -97.608553]}, "GS": {"d": -1, "values": [0.004192, 0.172315, -11.95483, -2.802138, -81.190282, -89.888349]}, "HCA": {"d": -1, "values": [0.181568, 0.002894, -2.400304, -2.899743, -66.681341, -94.732149]}, "ABBV": {"d": -1, "values": [0.010227, -0.02685, -9.811434, -2.43173, -74.861925, -94.45195]}, "RL": {"d": -1, "values": [0.017805, 0.031264, -7.004599, -4.44807, -73.11701, -95.36105]}, "DG": {"d": -1, "values": [-0.098815, 0.0041, -7.363784, -3.24839, -67.522897, -95.667494]}, "DELL": {"d": -1, "values": [0.036688, -0.086947, -17.528777, -2.859022, -82.87489, -96.336749]}, "UPS": {"d": -1, "values": [-0.017127, -0.153364, -1.820005, -2.265656, -60.506596, -90.81262]}, "ORLY": {"d": -1, "values": [0.033107, -0.124422, -7.81871, -2.238178, -79.563616, -96.98923]}}, "edges": [["EOG", "COP", 0.5553109417734523], ["MPC", "COP", 0.19975090940040283], ["VLO", "COP", 0.06900628163972125], ["COP", "EOG", 0.8301929522441512], ["MPC", "EOG", 0.06875855109168721], ["VLO", "EOG", 0.054101593724323355], ["MPC", "VLO", 0.9249270700653615], ["COP", "VLO", 0.09299876181322611], ["EOG", "VLO", 0.04877034046591111], ["VLO", "MPC", 0.5757543086197627], ["COP", "MPC", 0.16757414478900037], ["EOG", "MPC", 0.03858354714086512], ["DUK", "NEE", 0.6700672401282507], ["PKG", "NEE", -0.0012526407680988616], ["DG", "NEE", 0.06790936977872636], ["NEE", "DUK", 0.34266885242250944], ["ABBV", "DUK", 0.1635171447480313], ["DG", "DUK", 0.035242368585340154], ["UAL", "DAL", 0.652645930648561], ["MET", "DAL", 0.11941834895868869], ["GM", "DAL", 0.06451448395608256], ["DAL", "UAL", 1.0469465513022262], ["GM", "UAL", 0.028637362949242465], ["DOW", "UAL", 0.05177588832206023], ["UPS", "ODFL", 0.30726338896438954], ["IR", "ODFL", 0.1429675730053528], ["RL", "ODFL", 0.048357802949436264], ["AA", "FCX", 0.2353235231841625], ["NUE", "FCX", 0.19469061899779644], ["COP", "FCX", 0.18139323149332565], ["FCX", "NEM", 0.2040529456846559], ["DUK", "NEM", 0.3337034853793526], ["SBUX", "NEM", 0.1347671661671758], ["FCX", "NUE", 0.2599174565223651], ["AA", "NUE", 0.13438849538285913], ["PKG", "NUE", 0.455094068817444], ["FCX", "AA", 0.6067912312595214], ["NUE", "AA", 0.2732298314133816], ["VLO", "AA", 0.1297403616045909], ["AMD", "NVDA", 0.5134526968852836], ["MSFT", "NVDA", 0.34731924273169373], ["TSLA", "NVDA", 0.09786298699295896], ["NVDA", "AMD", 0.5310248840088405], ["QCOM", "AMD", 0.23547038170471302], ["NFLX", "AMD", 0.02254911313516072], ["META", "GOOGL", 0.13013265700050233], ["MSFT", "GOOGL", 0.3159788006086021], ["AMZN", "GOOGL", 0.12464367312924708], ["GOOGL", "META", 0.4545324851569003], ["AMZN", "META", 0.25652683512708696], ["MSFT", "META", 0.10546097092293852], ["MET", "JPM", 0.30600672507575777], ["GS", "JPM", 0.379261919454503], ["IR", "JPM", 0.018711259200627328], ["CE", "DOW", 0.32174976487481804], ["PKG", "DOW", 0.1878159404569091], ["MET", "DOW", 0.22630966617554246], ["DOW", "CE", 0.5060976205252457], ["PKG", "CE", 0.2197310365586465], ["IR", "CE", 0.24234125462618938], ["XYL", "IR", 0.2774101789505894], ["CE", "IR", 0.20271999820759523], ["HUBB", "IR", 0.19604141945066828], ["IR", "XYL", 0.260200866045161], ["MLM", "XYL", 0.1405379657246382], ["HUBB", "XYL", 0.14499310611787655], ["KBH", "GNRC", 0.2492753041796563], ["NVDA", "GNRC", 0.1377038015927726], ["TSLA", "GNRC", 0.11198377459014393], ["MLM", "HUBB", 0.20207506755416205], ["IR", "HUBB", 0.23635164213381693], ["XYL", "HUBB", 0.18622033018556847], ["GS", "GM", 0.4120582102429615], ["UAL", "GM", 0.07179892294619328], ["DAL", "GM", 0.22006757088912252], ["NVDA", "TSLA", 0.2361681091005415], ["GNRC", "TSLA", 0.09682333017078386], ["AMD", "TSLA", 0.11156677127483385], ["MET", "TDG", 0.016353377304661063], ["DAL", "TDG", 0.2364866729218641], ["IR", "TDG", 0.1987486825069682], ["KBH", "NVR", 0.44781212983983926], ["HCA", "NVR", 0.028971622258076174], ["HUBB", "NVR", 0.046815658677105396], ["NVR", "KBH", 0.9862803186443675], ["RL", "KBH", 0.12490824427930626], ["HCA", "KBH", 0.07685923461457728], ["HUBB", "MLM", 0.18587255749285295], ["XYL", "MLM", 0.16602593837332807], ["IR", "MLM", 0.19368615022526814], ["DOW", "PKG", 0.21287524338595232], ["CE", "PKG", 0.19302024208196994], ["NUE", "PKG", 0.13532246977238324], ["MET", "CALM", 0.12517328057097216], ["COP", "CALM", 0.07861191321823882], ["DUK", "CALM", 0.14724330732370147], ["MSFT", "CMG", 0.3562330688995777], ["AMZN", "CMG", 0.10125336636073809], ["NFLX", "CMG", 0.06722528858053457], ["TDG", "SBUX", 0.11859980288176865], ["NEM", "SBUX", 0.10236781777715087], ["CMG", "SBUX", 0.11660388928435149], ["CMG", "MSFT", 0.1496074372138591], ["GOOGL", "MSFT", 0.22675034996590665], ["NVDA", "MSFT", 0.08353145239960208], ["AMD", "EPAM", 0.1092018278998651], ["ALGN", "EPAM", 0.1119560029713643], ["META", "EPAM", 0.05694155954524246], ["JPM", "MET", 0.388194032700229], ["GS", "MET", 0.24186589532728636], ["MPC", "MET", 0.18410723362408765], ["MET", "GS", 0.19678150294835436], ["JPM", "GS", 0.4426557638635473], ["GM", "GS", 0.10320822011962918], ["ZTS", "ALGN", 0.39744744159079815], ["AMD", "ALGN", 0.12273639230130778], ["NVDA", "ALGN", 0.037868811895234195], ["KBH", "HCA", 0.10748149515752295], ["NVR", "HCA", 0.08752592523048064], ["CE", "HCA", 0.10454871025257381], ["DUK", "ABBV", 0.24793194973069416], ["COP", "ABBV", 0.08502049339490667], ["DG", "ABBV", 0.06289582792689496], ["ALGN", "ZTS", 0.08275797132494067], ["ABBV", "ZTS", 0.1236542141541073], ["ORLY", "ZTS", 0.047333265557539445], ["CE", "RL", 0.1734228488045032], ["DOW", "RL", 0.18995241086949968], ["DAL", "RL", 0.22919987437991962], ["ORLY", "DG", 0.3077210568066708], ["DUK", "DG", 0.14109160019004646], ["NEE", "DG", 0.12113129406629161], ["META", "AMZN", 0.12274420724336955], ["GOOGL", "AMZN", 0.2083133347098592], ["MSFT", "AMZN", 0.23515754520223092], ["CMG", "NFLX", 0.20969702632971365], ["AMZN", "NFLX", 0.33015575910949385], ["AMD", "NFLX", 0.07214763970354246], ["RL", "DELL", 0.11512678445989863], ["CE", "DELL", 0.09371672431736854], ["MET", "DELL", 0.07966748178062148], ["AMD", "QCOM", 0.16978036283482523], ["NVDA", "QCOM", 0.13335002013198208], ["TSLA", "QCOM", 0.011719605950155879], ["ODFL", "UPS", 0.19660991107458484], ["PKG", "UPS", 0.1293284896265639], ["RL", "UPS", 0.07337261842276796], ["DG", "ORLY", 0.16840747895087876], ["HCA", "ORLY", 0.08834454410858907], ["XYL", "ORLY", 0.1460232717759652]]};
+const $=q=>document.querySelector(q), fmt=(v,n=2)=>v.toFixed(n).replace(".",","), clean=x=>x;
+const svg=$("svg"), menu=$("#choice"), names=Object.keys(data.nodes);
+const positions=Object.fromEntries(names.map((name,i)=>{
+ const angle=2*Math.PI*i/names.length-Math.PI/2;
+ return [name,[580+535*Math.cos(angle),570+535*Math.sin(angle)]];
+}));
+for(const name of [...names].sort((a,b)=>clean(a).localeCompare(clean(b)))){
+ const option=document.createElement("option");option.value=name;option.textContent=name;menu.append(option);
+}
+function draw(chosen){
+ menu.value=chosen;
+ const {d,values}=data.nodes[chosen], src=data.edges.filter(e=>e[0]===chosen), dst=data.edges.filter(e=>e[1]===chosen);
+ $("#name").textContent=chosen;
+ $("#description").textContent="Akcja. "+(d<0?"Brak skierowanej ścieżki od NVDA.":d===0?"Źródło wiadomości.":"Odległość od NVDA w krokach: "+d+".");
+ $("tbody").innerHTML=[0,50,100].map((share,k)=>"<tr><td>"+share+"%</td>"+values.slice(2*k,2*k+2).map(v=>'<td style="color:'+(v<0?"#ae3f1e":"#145b79")+'">'+fmt(v)+"</td>").join("")+"</tr>").join("");
+ const links=$("#links");links.replaceChildren();
+ for(const [caption,edges,index] of [["Sygnały przychodzące",dst,0],["Sygnały wychodzące",src,1]]){
+  const h=document.createElement("h3");h.textContent=caption+" ("+edges.length+")";links.append(h);
+  for(const e of edges){const b=document.createElement("button");b.textContent=clean(e[index])+"  "+(e[2]>0?"+":"")+fmt(e[2],4);b.onclick=()=>draw(e[index]);links.append(b)}
+ }
+ const colors=["#9aafba","#255796","#c64925"];
+ let html="<defs>"+colors.map((c,i)=>'<marker id="m'+i+'" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="'+c+'"/></marker>').join("")+"</defs>";
+ for(const active of [false,true]){
+  if(!active&&!$("#all").checked)continue;
+  for(const [from,to,w] of data.edges){
+   if((from===chosen||to===chosen)!==active)continue;
+   const [x,y]=positions[from],[u,v]=positions[to],k=active?(w>0?1:2):0;
+   const cx=580+((x+u)/2-580)*.45+(y-v)*.05,cy=570+((y+v)/2-570)*.45+(u-x)*.05;
+   const t=Math.min(32/Math.abs(cx-u),12/Math.abs(cy-v));
+   html+='<path d="M'+x+' '+y+' Q'+cx+' '+cy+' '+(u+t*(cx-u))+' '+(v+t*(cy-v))+'" fill="none" stroke="'+colors[k]+'" opacity="'+(active?1:.32)+'" stroke-width="'+(active?2.3:1)+'" marker-end="url(#m'+k+')"/>';
+  }
+ }
+ for(const name of names){
+  const [x,y]=positions[name],c=name===chosen?"#bd4a25":"#255796";
+  html+='<g data-id="'+name+'" role="button" tabindex="0" aria-label="'+name+'" transform="translate('+x+' '+y+')"><rect x="-30" y="-11" width="60" height="22" rx="5" fill="'+c+'"/><text y="4" text-anchor="middle">'+clean(name)+'</text></g>';
+ }
+ svg.innerHTML=html;
+}
+svg.onclick=e=>{const g=e.target.closest("g");if(g)draw(g.dataset.id)};
+svg.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();draw(e.target.dataset.id)}};
+menu.onchange=()=>draw(menu.value);
+$("#all").onchange=()=>draw(menu.value);
+$("#reset").onclick=()=>draw("NVDA");
+draw("NVDA");
+</script></html>

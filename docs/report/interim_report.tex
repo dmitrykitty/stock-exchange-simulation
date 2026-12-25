@@ -17,6 +17,7 @@
 \usepackage{graphicx}
 \usepackage{booktabs,tabularx,array,makecell}
 \usepackage[font=small,labelfont=bf,labelsep=period,justification=raggedright,singlelinecheck=true]{caption}
+\captionsetup[figure]{font=footnotesize}
 \usepackage{enumitem}
 \usepackage{xcolor}
 \usepackage{tikz}
@@ -36,978 +37,920 @@
 \newcommand{\code}[1]{\texttt{#1}}
 \newcommand{\cell}[1]{\textit{#1}}
 
-\newcommand{\questionOne}{Czy to, że część inwestorów wycenia spółki przez ceny ich dostawców, przyspiesza reakcję rynku na szok
-surowcowy, czy przesuwa ją na kolejne sesje?}
-\newcommand{\questionTwo}{Jak skład strategii inwestorów i~siła naśladowania zmieniają wahania cen i~tempo ich dostosowania?}
-\newcommand{\questionThree}{Czy wspólny portfel inwestora (limit ryzyka, rebalansowanie) sprawia, że razem poruszają się spółki, których
-graf nie łączy?}
+% Let figures share pages with text instead of floating to half-empty pages.
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.85}
 
-\title{Opóźniona reakcja cen akcji na zmiany cen surowców w~agentowym modelu wieloaktywowym}
+
+\newcommand{\questionOne}{Które strategie zarabiają, a które tracą?}
+\newcommand{\questionTwo}{Ile daje znajomość grafu i~czy można ją czymś zastąpić?}
+\newcommand{\questionThree}{Co się dzieje z~tym zyskiem, gdy graf zna coraz więcej inwestorów?}
+\newcommand{\questionFour}{Jak zysk zależy od czasu analizy i~szybkości wiadomości?}
+\newcommand{\questionFive}{Kiedy grający na trend odrywają ceny od wartości i~czy ceny wracają?}
+
+\title{Ile warta jest wiedza o~powiązaniach spółek?\\
+{\large Zyski strategii inwestycyjnych w~symulacji giełdy z~50 spółkami}}
 \author{\zespol}
-\date{26 listopada 2026}
+\date{24 grudnia 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-Badamy, jak sposób wyceny spółek wpływa na czas reakcji ich cen na dzienne zmiany cen surowców.
-W~modelu 18 amerykańskich spółek inwestorzy handlują w~oddzielnych arkuszach zleceń. Część z~nich obserwuje ceny surowców i~indeksu,
-a~część wykorzystuje dodatkowo ceny akcji dostawców na symulowanym rynku.
-W~690 przebiegach na jednej historii lat 2024--2025 porównujemy warianty na wspólnych ziarnach losowych.
-Przy zastąpieniu 250 z~300 wyceniających agentami sieciowymi reakcja dwóch rafinerii na zmianę ich wyceny
-referencyjnej osłabła w~tej samej sesji, a~wzrosła w~następnej i~w~obu sesjach łącznie. Współczynnik reakcji
-w~następnej sesji wzrósł o~0,515 (95\% przedział bootstrapowy [0,480; 0,550]).
-Skład z~większym udziałem inwestorów trendowych i~silniejsze naśladowanie zwiększyły odchylenia cen od wyceny
-referencyjnej. Wyłączenie limitu ryzyka i~rebalansowania nie dało wyraźnego spadku współruchu spółek niepowiązanych.
-Poza okresem estymacji wag zarówno pełny graf, jak i~same bezpośrednie ekspozycje na surowce i~indeks
-dały medianę korelacji z~rzeczywistymi stopami zwrotu równą 0,595. W~danych z~lat 2024--2025 test stóp
-zwrotu wzdłuż krawędzi grafu nie wykrył jednodniowego opóźnienia widocznego w~symulacji.
-\par\medskip\noindent\textbf{Słowa kluczowe:} model agentowy, arkusz zleceń, dyfuzja informacji, ceny surowców, współruch akcji.
+Badamy, ile zarabia inwestor, który wie, kto jest czyim dostawcą. Z~raportów rocznych zbudowaliśmy graf 50 amerykańskich
+spółek: 45 powiązań klienta z~dostawcą i~60 par o~wspólnym partnerze. W~latach 2023--2026, których nie użyliśmy do budowy grafu,
+milczący dostawca poszedł za klientem w~65\% przypadków, gdy kurs klienta ruszył się po wynikach o~ponad 3\%, a~w~grafach
+z~pozamienianymi spółkami średnio w~53\%. W~symulacji zdarzeń dyskretnych 500 inwestorów o~siedmiu strategiach handluje na 50 arkuszach
+zleceń, a~wartość spółek podąża za prawdziwymi kursami. Gdy wiadomość rozchodzi się przez pięć sesji, znający graf zarabiają
+w~120 sesji o~$6{,}6$~p.p. więcej niż śledzący same wiadomości (przedział 95\% od $3{,}3$ do $9{,}8$), a~na innym zestawie spółek
+o~$2{,}4$~p.p. Przy dwóch sesjach jest to $3{,}2$~p.p., a~gdy wszyscy poznają wiadomości od razu, nic. Tylu samo partnerów wybranych
+z~pięciu lat kursów daje nieco więcej, więc graf przydaje się głównie przy krótkiej historii cen. Im więcej osób go zna, tym szybciej
+ceny przejmują widoczne z~niego ruchy i~tym mniejsza jest przewaga bez prowizji. Gdy na trend gra najwyżej 10\% inwestorów o~podobnym
+majątku, ceny przez pół roku trzymają się wartości, a~od 20\% prawie zawsze się od niej odrywają. Ważniejszy od liczby grających jest ich majątek.
+To wyniki modelu, a~nie prognoza zysku na giełdzie.
+\par\medskip\noindent\textbf{Słowa kluczowe:} symulacja zdarzeń dyskretnych, model agentowy, arkusz zleceń,
+łańcuch dostaw, strategie inwestycyjne.
 \end{abstract}
 
 \section{Wprowadzenie}\label{sec:wprowadzenie}
-Dwie rafinerie mogą mieć podobną ekspozycję na ropę, choć inwestorzy dochodzą do ich wyceny różnymi drogami.
-Jeden obserwuje bezpośrednio WTI. Drugi obserwuje również kurs spółki wydobywczej, który sam musi najpierw
-zareagować na zmianę ceny surowca. Czy uwzględnienie tej dodatkowej informacji przyspiesza reakcję rynku,
-czy przenosi część dostosowania na kolejną sesję? Porównujemy te reguły na tej samej historii cen zewnętrznych
-i~przy identycznej konstrukcji giełdy.
+Gdy General Motors ogłasza dobre wyniki, zyskuje nie tylko General Motors. Firma Aptiv, która sprzedaje mu
+okablowanie i~elektronikę, może oczekiwać większych zamówień, choć sama jeszcze niczego nie ogłosiła. Inwestor, który
+zna to powiązanie, może kupić akcje dostawcy wcześniej niż inni. Ile taka wiedza jest warta i~kto za nią płaci?
 
-\paragraph{Od informacji do zlecenia.}
-W~modelu Chiarelli i~Iori strategie heterogenicznych uczestników wpływają na zmienność, wolumen i~spread poprzez zlecenia
-w~arkuszu~\cite{chiarella-iori}. U~Honga i~Steina stopniowa dyfuzja informacji i~handel zgodny z~trendem zmieniają
-przebieg reakcji ceny~\cite{hongstein1999}. W~naszym eksperymencie zmieniamy skład strategii i~wagę sygnału społecznego,
-a~dostosowanie mierzymy względem jawnej trajektorii referencyjnej. W~przeciwieństwie do wyjściowego modelu jednego aktywa
-Skrzyńskiego~\cite{skrzynski} każdy kurs w~sieci może stać się informacją dla inwestorów handlujących inną akcją.
+Cohen i~Frazzini pokazali, że w~latach 1981--2004 kursy dostawców reagowały na wiadomości o~ich głównych klientach
+z~opóźnieniem, a~strategia oparta na tych powiązaniach przynosiła ponad 1,5\% miesięcznie~\cite{cohen}. Podobne
+opóźnienia opisano dla powiązanych branż~\cite{menzly2010} i~spółek obserwowanych przez tych samych
+analityków~\cite{ali2020}. Po publikacji tych wyników zysk zmalał~\cite{pinchuk2023}, a~część tej przewidywalności może mieć inne źródło niż powolny obieg wiadomości~\cite{burt2021}. Dane historyczne nie
+pokazują jednak, co stałoby się, gdyby graf znało więcej inwestorów, gdyby analiza trwała dłużej, gdyby
+wiadomości rozchodziły się szybciej albo gdyby więcej osób zaczęło grać na trend. Do tego potrzebna jest symulacja. W~modelach agentowych sieć łączy zwykle inwestorów~\cite{wilinski2025,weng2026}. U~nas łączy spółki, a~zmieniamy to, ilu inwestorów ją zna.
 
-\paragraph{Powiązania gospodarcze i~opóźnienie.}
-Cohen i~Frazzini obserwują ujawnione relacje konkretnych firm i~badają późniejsze stopy zwrotu dostawców
-po informacjach o~ich klientach, w~horyzoncie miesięcznym~\cite{cohen}.
-U~nas relacje między branżami wskazują potencjalne zależności między akcjami. W~głównym przykładzie informacja biegnie
-od wydobywcy do rafinerii, a~jednostką czasu jest sesja. Historyczne zmiany WTI mogą mieć różne źródła popytowe
-i~podażowe~\cite{kilian2009}. Używamy obserwowanej zmiany jako wejścia do symulacji bez identyfikowania jej przyczyny.
-Osobny eksperyment pozwala zadać wiadomość o~jednej spółce w~znanym momencie.
+Budujemy więc sztuczną giełdę, na której handluje 500 inwestorów stosujących siedem strategii. Wartość spółek zmienia
+się tak jak ich prawdziwe kursy z~lat 2023--2026. Jedna z~grup zna graf powiązań zbudowany z~raportów
+rocznych sprzed 2023~r. Punktem wyjścia jest model jednego aktywa Skrzyńskiego~\cite{skrzynski}. Rozszerzamy go
+o~50 arkuszy zleceń, wspólny budżet inwestora i~wiadomości, które docierają do różnych osób w~różnym czasie.
 
-\paragraph{Współruch poza grafem.}
-Efekt majątkowy i~sprzedaż aktywów ze wspólnych portfeli mogą przenosić zaburzenia między rynkami~\cite{kyle,caccioli2014}.
-Wyłączamy kolejno limit ryzyka i~rebalansowanie, a~następnie mierzymy współruch pozostały po uwzględnieniu wspólnej informacji.
-\paragraph{Pytania badawcze.} Stawiamy trzy pytania i~dla każdego formułujemy hipotezę ocenianą według reguły
-zapisanej przed badaniem głównym (rozdz.~\ref{sec:statystyka}).
-\begin{enumerate}[label=\textbf{P\arabic*.}, leftmargin=2.2em]
-  \item \questionOne{} \emph{H1: więcej takich inwestorów skraca opóźnienie} (eksperyment~E1).
-  \item \questionTwo{}
-  \emph{H2: więcej strategii trendowych i~silniejsze naśladowanie zwiększają zmienność, odchylenia od trajektorii
-  referencyjnej i~spóźnioną reakcję} (eksperyment~E2).
-  \item \questionThree{} \emph{H3: wyłączenie tych reguł zmniejsza współruch spółek niepowiązanych} (eksperymenty E3a
-  i~E3b).
+\paragraph{Pytania badawcze.}
+\begin{enumerate}[label=\textbf{P\arabic*.},leftmargin=2.2em]
+\item \questionOne
+\item \questionTwo
+\item \questionThree
+\item \questionFour
+\item \questionFive
 \end{enumerate}
 
-\section{Dane i~dobór powiązań między spółkami}\label{sec:dane}
+\paragraph{Czego oczekiwaliśmy?}
+Przed uruchomieniem modelu na danych z~lat 2023--2026 zapisaliśmy oczekiwania. Inwestorzy śledzący wiadomości powinni
+zarabiać, a~handlujący losowo tracić~\cite{hongstein1999,barberodean2000}. Trend powinien się opłacać tylko, dopóki gra na nim
+niewielu~\cite{hongstein1999,scholl2021}. Znajomość grafu powinna dawać zysk, który
+maleje z~czasem analizy~\cite{cohen,dugast2018} oraz z~liczbą osób znających graf~\cite{grossman1980}. Przy
+natychmiastowym obiegu wiadomości zysku nie powinno być wcale, a~im wolniejszy obieg, tym powinien być
+większy~\cite{hongstein1999,dellavigna2009}. Pytanie P5 dodaliśmy po pierwszej wersji symulacji. Oczekiwaliśmy w~nim nagłego przejścia oraz powrotu cen do wartości,
+gdy nadmiar grających na trend odejdzie.
 
+\section{Dane i~graf powiązań}\label{sec:graf}
+\subsection{Skąd pochodzą dane}
 \begin{table}[!htbp]
 \centering\small
-\caption{Dane i~ich rola w~modelu.}\label{tab:dane}
+\caption{Dane i~ich rola w~badaniu.}\label{tab:dane}
 \begin{tabularx}{\textwidth}{@{}Y l Y@{}}
 \toprule
-Dane & Źródło & Rola \\
+Dane & Źródło & Rola\\
 \midrule
-Ropa WTI, gaz Henry Hub, S\&P~500 (dzienne) & FRED~\cite{data-fred} & sygnały zewnętrzne, zmienna kontrolna \\ \addlinespace[3pt]
-Miedź (LME, cena rozliczeniowa, dzienna) & Westmetall~\cite{data-westmetall} & sygnał zewnętrzny \\ \addlinespace[3pt]
-Złoto (kontrakty terminowe, dzienne) & Yahoo Finance~\cite{data-yahoo} & sygnał zewnętrzny \\ \addlinespace[3pt]
-Ceny i~wolumeny 18 spółek & Yahoo Finance & wagi grafu (2021--2023), ceny startowe (2.01.2024), walidacja
-  (2024--2025) \\ \addlinespace[3pt]
-Tabele przepływów międzygałęziowych (71 branż) & BEA~\cite{data-bea} & struktura grafu \\ \addlinespace[3pt]
-Kody SIC & SEC EDGAR~\cite{data-edgar} & przypisanie spółek do branż \\
-
+Raporty roczne 10-K złożone w~2022~r. & SEC EDGAR~\cite{data-edgar} & kto jest głównym klientem spółki i~jaki ma udział w~jej sprzedaży\\ \addlinespace[3pt]
+Dzienne ceny 50 spółek i~funduszu SPY na indeks S\&P~500, 2018--2026 & Yahoo Finance~\cite{data-yahoo} & siła powiązań (do 2022~r.), wartość spółek w~symulacji (od 2023~r.)\\ \addlinespace[3pt]
+Daty i~godziny ogłoszenia wyników kwartalnych (formularz 8-K z~komunikatem o~wynikach, a~gdy go nie ma, raport 10-Q lub 10-K) & SEC EDGAR~\cite{data-edgar} & kiedy spółka informuje rynek o~sobie\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Okres obejmuje 1255 dni sesyjnych 2021--2025. Prawdziwe ceny akcji wchodzą do symulacji tylko jako stan początkowy
-z~2 stycznia 2024~r.; w~trakcie przebiegu z~danych historycznych aktualizuje się wyłącznie pięć szeregów zewnętrznych.
-
-Spółki dobrano celowo, aby objąć wydobycie, przetwórstwo, odbiorców surowców i~sektory porównawcze.
-Warunkiem była dostępność dziennych cen przez cały okres. Uzasadnienia wyboru dokumentują działalność spółek,
-klasyfikację SIC/BEA i~ich ekspozycje z~lat 2021--2023. Wymóg kompletności szeregu obejmował także lata porównania.
-Dla każdego dnia, w~którym handlowano akcjami, zestawiliśmy ceny surowców i~wartość indeksu S\&P~500.
-Jeśli tego dnia brakowało notowania, przyjmowaliśmy ostatnią znaną wartość danego szeregu, najwyżej przez trzy kolejne sesje.
-Dzienne stopy zwrotu akcji obliczyliśmy z~cen uwzględniających podziały akcji i~wypłaty dywidend.
-Jako cenę początkową każdej akcji w~symulacji przyjęliśmy jej kurs zamknięcia z~2 stycznia 2024~r.,
-skorygowany wyłącznie o~podziały akcji.
-
-Wartość zewnętrzna przypisana do dnia zmienia się na początku
-odpowiedniej sesji modelu; agent uzyskuje do niej dostęp zgodnie ze swoim opóźnieniem obserwacji.
-To umowna synchronizacja dziennych danych, która nie odwzorowuje godzin publikacji poszczególnych notowań.
-
-Tabele BEA opisują zakupy między branżami. Do oceny wybraliśmy 54 pary spółek, dla których zakupy
-od branży dostawcy stanowiły co najmniej 2\% wartości produkcji branży odbiorcy. Następnie sprawdziliśmy,
-czy profil działalności obu spółek uzasadnia przeniesienie zależności branżowej na daną parę.
-Zachowaliśmy w~ten sposób cztery powiązania wydobywców z~rafineriami, cztery powiązania rafinerii
-z~liniami lotniczymi i~dwa z~przewoźnikiem drogowym (rys.~\ref{fig:graf}).
-W~pierwszej grupie uzasadnieniem jest zakup ropy do przerobu, w~dwóch pozostałych --- zakup paliwa.
-Sam próg obejmował również pary takie jak producenci stali i~aluminium: BEA zalicza ich do jednej branży,
-choć wykorzystują inne surowce. Takie pary pominięto. Graf opisuje ekspozycje branżowe bez informacji o~kontraktach poszczególnych firm.
-
-Osobno uwzględniliśmy cztery powiązania producentów układów obliczeniowych z~operatorami centrów danych.
-Zakup serwerów jest wydatkiem inwestycyjnym, którego tabela bieżących nakładów nie ujmuje.
-Te powiązania przyjęliśmy jako założenie eksperymentu z~wiadomością o~NVDA.
-
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=\textwidth,trim=0 0 0 25bp,clip]{f2_graph_real_v1.png}
-\caption{Powiązania między sygnałami zewnętrznymi a~spółkami oraz między spółkami. Liczby przy strzałkach oznaczają wagi w~modelu pełnym, a~linie przerywane oznaczają wagi o~$|t|<2$. Jedna zielona strzałka od indeksu S\&P~500 oznacza bezpośrednie powiązanie indeksu z~każdą z~18 spółek. Nasycenie zieleni wskazuje wrażliwość danej spółki na zmiany indeksu.}\label{fig:graf}
-\end{figure}
-
-\subsection{Graf zależności}\label{sec:graf}
-Węzłami są sygnały zewnętrzne (ropa WTI, gaz Henry Hub, miedź, złoto, S\&P~500) i~18 spółek. Krawędź $j \to i$
-reprezentuje warunkową zależność stóp zwrotu. W~regule wyceny agent stosuje oszacowany współczynnik jako elastyczność względem obserwowanej ceny rodzica.
-
-Niech $r_{i,t}$ oznacza dzienną logarytmiczną stopę zwrotu spółki $i$ w~dniu $t$, a~$\mathcal P_i$ --- zbiór jej
-rodziców w~grafie. Waga $w_{ij}$ krawędzi $j \to i$ mówi, o~ile procent zmienia się wycena spółki $i$, gdy rodzic
-$j$ zmienia się o~1\%. Wagi szacujemy regresją dziennych stóp zwrotu z~lat 2021--2023 (752 dni) z~indeksem jako
-zmienną kontrolną\footnote{Wszystkie oznaczenia zestawiono w~tab.~\ref{tab:oznaczenia} w~dodatku.}:
-\begin{equation}
-  \label{eq:wagi}
-  r_{i,t} = \alpha_i + \sum_{j \in \mathcal P_i\setminus\{\mathrm{indeks}\}} w_{ij}\, r_{j,t} + \beta_i\, r^{\mathrm{S\&P500}}_t + u_{i,t}.
+Dane zestawia tab.~\ref{tab:dane}. Pobraliśmy je 22 i~23 grudnia 2026~r., a~notowania kończą się 18 grudnia. Krawędzie, ich siłę i~współczynniki $\beta$ wyznaczyliśmy na danych sprzed 1 stycznia 2023~r. Z~późniejszych lat pochodzi tylko jeden warunek: spółka musi być notowana bez przerwy od początku 2018 do grudnia 2026~r.
+Dzienną logarytmiczną stopę zwrotu $r_i(d)$ spółki $i$ dzielimy na część rynkową i~\emph{własny ruch} spółki:
+\begin{equation}\label{eq:own}
+ r_i(d)=\beta_i\,r_{\mathrm{M}}(d)+U_i(d),
 \end{equation}
-Indeks S\&P~500 jest rodzicem każdej spółki, więc zapisujemy go poza sumą, z~wagą $\beta_i$; $\alpha_i$ to wyraz
-wolny, a~reszta $u_{i,t}$ --- część ruchu spółki, której rodzice nie wyjaśniają.
+gdzie $r_{\mathrm{M}}$ to stopa zwrotu indeksu, a~$\beta_i$ to wrażliwość na indeks oszacowana na latach
+2018--2022. Bez tego kroku prawie wszystkie spółki wydawałyby się powiązane, bo wszystkie reagują na
+ten sam rynek. Jeśli wyniki ogłoszono po zamknięciu giełdy, za dzień reakcji przyjmujemy następną sesję. Komunikat o~wynikach powinien być
+zgłoszony jako punkt 2.02 formularza 8-K, lecz 32 razy spółki podały inny punkt. Te dokumenty znaleźliśmy, szukając kwartałów
+bez daty, i~przeczytaliśmy. Dzięki temu w~latach 2023--2026 każda z~50 spółek ma komplet 16 dat i~żadna z~nich nie jest datą zastępczą z~raportu 10-Q lub 10-K.
 
-Dla każdej spółki szacujemy dwa zestawy wag, różniące się zbiorem rodziców $\mathcal P_i$. Wagi
-\emph{bezpośrednie} pochodzą z~regresji, w~której rodzicami spółki są tylko sygnały zewnętrzne i~indeks; wagi
-\emph{pełne} --- z~regresji, w~której rodzicami są także jej spółki-dostawcy. Pierwszych używają wyceniający
-krótkowzroczni, drugich --- wyceniający sieciowi (rozdz.~\ref{sec:agenci}). 
+\subsection{Jak powstał graf}
+Krawędź biegnie od klienta do dostawcy, tak jak u~Cohena i~Frazziniego~\cite{cohen}. Spółki notowane w~USA muszą
+ujawnić, że jeden odbiorca zapewnia im co najmniej 10\% przychodów. Nazwy podawać nie muszą~\cite{asc280}, ale
+wiele z~nich to robi. Graf zbudowaliśmy w~trzech krokach:
+\begin{enumerate}
+\item W~raportach rocznych złożonych w~2022~r. znaleźliśmy 140 par, w~których dostawca wymienia klienta z~nazwy.
+Każdą parę sprawdziliśmy, czytając odpowiedni fragment raportu.
+\item Dla każdej pary policzyliśmy korelację własnych ruchów $U$ osobno w~pierwszej i~drugiej połowie lat 2018--2022.
+Siłą powiązania jest mniejsza z~tych dwóch liczb, więc liczą się tylko powiązania trwałe. Udział klienta w~sprzedaży służy tylko do opisu. Znamy go liczbowo dla 132 ze 140 par, a~w~ośmiu z~nich jest mniejszy niż 10\%. W~trzech z~pozostałych ośmiu wiadomo tylko, że jest to mniej niż 10\%.
+\item Ze 123 spółek występujących w~tych parach 118 jest notowanych przez cały okres, a~115 ma też co najmniej 12 znanych dat wyników sprzed 2023~r. Zostają między nimi 123 pary. Braliśmy je od najsilniejszej, aż objęły 50 spółek. Tak powstało 45 krawędzi (rys.~\ref{fig:graf}).
+\end{enumerate}
 
-Różnicę dobrze widać na rafinerii VLO. Gdy ropa drożeje o~1\%, VLO drożeje przeciętnie o~0,43\% --- to waga
-bezpośrednia. Wydobywcy COP i~EOG drożeją wtedy o~0,51\% i~0,55\%. Po dodaniu ich do regresji efekt ropy rozkłada
-się na ścieżki: przez COP $0{,}54 \cdot 0{,}51 \approx 0{,}28\%$, przez EOG $0{,}18 \cdot 0{,}55 \approx 0{,}10\%$,
-a~bezpośrednio z~ropy zostaje tylko 0,05\%; razem znów ok.~0,43\%. Gdy inwestor zauważy wzrost ceny ropy o~1\%,
-krótkowzroczny podnosi z~tego tytułu wycenę VLO o~0,43\%, a~sieciowy o~0,05\%. Dalsza korekta wyceny
-u~inwestora sieciowego zależy od tego, kiedy i~o~ile zmienią się kursy COP i~EOG na symulowanej giełdzie.
-
-\section{Model}\label{sec:model}
-
-\subsection{Architektura i~czas}
-Model jest symulacją zdarzeń dyskretnych, podobnie jak ABIDES~\cite{abides}: stan rynku zmienia się tylko
-w~chwilach zdarzeń, obsługiwanych w~kolejności czasu. Zdarzeniami są:
-\begin{itemize}[label=--]
-  \item przebudzenie agenta, który podejmuje decyzję;
-  \item wygaśnięcie zlecenia ważnego przez określony czas;
-  \item początek sesji, w~którym zmieniają się sygnały zewnętrzne;
-  \item zapis stanu arkuszy co 0,05 sesji na potrzeby pomiarów.
-\end{itemize}
-Jedna
-sesja symulacji odpowiada jednemu dniowi sesyjnemu danych. Agenci budzą się w~losowych chwilach: przebudzenia
-każdego agenta tworzą proces Poissona~\cite{ross2019}, czyli następują niezależnie od siebie, ze stałą średnią
-częstością i~wykładniczo rozłożonymi odstępami, tak jak napływ zleceń w~modelach arkusza~\cite{cont2010}.
-Inwestor budzi się średnio 2 razy na sesję, a~animator rynku 20 razy. Inwestor nie reaguje więc na zmianę sygnału
-od razu, lecz przy najbliższym przebudzeniu. Agent podejmuje decyzje dotyczące swoich spółek po kolei i~widzi rynek
-po transakcjach poprzednich decyzji. Rysunek~\ref{fig:model} pokazuje dane wejściowe modelu i~dwa porównania, którymi oceniamy przebieg.
-
-\begin{figure}[!htbp]
-\centering
-\resizebox{\textwidth}{!}{%
-\begin{tikzpicture}[font=\sffamily\small, >={Stealth[length=2mm]},
-  box/.style={draw=black!45, rounded corners=2pt, align=center, inner sep=5pt,
-              execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
-  input/.style={box, text width=44mm, minimum height=25mm, anchor=north, fill=gray!5},
-  check/.style={box, text width=68mm, minimum height=21mm, anchor=north, fill=orange!8},
-  arrow/.style={->, thick, draw=black!65}]
-  \node[input] (g) at (-5.2, 0) {\textbf{Przed symulacją}\\[2pt]graf zależności: struktura z~tabel BEA, wagi z~dziennych stóp zwrotu 2021--2023};
-  \node[input] (p) at (0, 0)    {\textbf{Na początku}\\[2pt]ceny zamknięcia 18 akcji z~2~stycznia 2024~r.};
-  \node[input] (x) at (5.2, 0)  {\textbf{W~każdej sesji}\\[2pt]notowania ropy, gazu, miedzi, złota i~indeksu S\&P~500 z~lat 2024--2025};
-  \node[box, fill=blue!7, text width=146mm, anchor=north] (m) at (0, -3.3)
-    {\textbf{Symulacja rynku 2024--2025}\\[2pt]Agenci składają zlecenia, a~transakcje wyznaczają ceny akcji.};
-  \foreach \n in {g,p,x} \draw[arrow] (\n.south) -- (\n.south |- m.north);
-  \node[check] (r) at (-3.75, -5.4)
-    {\textbf{Porównanie z~trajektorią referencyjną}\\[2pt]$R$ liczymy z~tych samych wejść, bez agentów. O~ile i~jak długo cena odbiega od~$R$?};
-  \node[check] (v) at (3.75, -5.4)
-    {\textbf{Porównanie z~rynkiem rzeczywistym}\\[2pt]Ceny akcji 2024--2025, których agenci nie widzą. Czy zmiany cen w~modelu odpowiadają rzeczywistym?};
-  \foreach \n in {r,v} \draw[arrow] (\n.north |- m.south) -- (\n.north);
-\end{tikzpicture}}
-\caption{Dane wejściowe modelu i~dwa porównania, którymi oceniamy przebieg.}\label{fig:model}
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{strategy_graph.pdf}
+\caption{Graf 50 spółek. Niebieska strzałka biegnie od klienta do dostawcy, a~procent to udział klienta w~sprzedaży
+dostawcy. Pomarańczowy łuk łączy dwóch dostawców tego samego klienta albo dwóch klientów tego samego dostawcy. Pod symbolem spółki podano jej wrażliwość $\beta$ na
+indeks S\&P~500, który wpływa na wszystkie spółki.}\label{fig:graf}
 \end{figure}
 
-\subsection{Giełda}
-Każda spółka ma własny arkusz zleceń, w~którym spotykają się zlecenia kupna i~sprzedaży. Pierwszeństwo ma zlecenie
-z~lepszą ceną, a~przy tej samej cenie --- zlecenie złożone wcześniej (reguła \emph{price-time priority}).
-Transakcja zawierana jest po cenie zlecenia, które już czekało w~arkuszu. Agenci składają zlecenia z~limitem ceny,
-różniące się czasem ważności:
-\begin{itemize}[label=--]
-  \item ważne do anulowania (GTC, \emph{good till cancelled});
-  \item ważne przez określony czas, u~nas 0,5 sesji (GTD, \emph{good till date});
-  \item wykonywane natychmiast w~możliwej części, z~anulowaniem reszty (IOC, \emph{immediate or cancel}).
-\end{itemize}
-Odpowiednikiem zlecenia rynkowego jest zlecenie IOC z~ceną najwyżej o~1\% gorszą od bieżącej; chroni to przed
-transakcją po przypadkowej cenie, gdy arkusz jest prawie pusty. Agent nie może zawrzeć transakcji sam ze sobą.
+\paragraph{Zależności ukryte.}
+Z~ujawnionych krawędzi wynika druga warstwa: 55 par dostawców ze wspólnym klientem i~5 par klientów ze wspólnym dostawcą. Hexcel wytwarza
+materiały kompozytowe, a~Astronics układy zasilania. Żadna z~tych firm nie pisze o~drugiej, lecz obie zależą od
+zamówień Boeinga. Cały graf liczy więc 105 par. W~47 z~nich spółki należą do różnych działów klasyfikacji SIC, więc
+sam podział na branże by ich nie połączył. Średni udział klienta w~sprzedaży dostawcy, znany dla 40 z~45 krawędzi, wynosi 17\%. U~Cohena
+i~Frazziniego było to 20\%.
 
-Ceny są całkowitymi wielokrotnościami jednego centa, a~pieniądze liczymy w~całych centach, więc rozliczenia są
-dokładne. Przed przyjęciem zlecenia giełda blokuje potrzebne pieniądze (przy kupnie) lub akcje (przy sprzedaży):
-agent nie może kupować na kredyt ani sprzedawać akcji, których nie ma. Łączna ilość pieniędzy i~akcji na rynku nie
-zmienia się w~trakcie przebiegu.
+\paragraph{Dlaczego nie graf podobieństwa?}
+Najpierw łączyliśmy spółki o~podobnych kursach i~opisach działalności, wzorując się na pracach Mantegny oraz Hoberga
+i~Phillipsa~\cite{mantegna1999,hoberg2016}. W~siedmiu z~dziesięciu grup każda spółka była połączona z~każdą, więc
+graf powtarzał podział na branże. Powiązanie handlowe ma dodatkowo kierunek i~znaną przyczynę.
 
-\subsection{Agenci}\label{sec:agenci}
+\subsection{Czy graf mówi prawdę?}\label{sec:test}
+Sprawdzamy to na kursach od 1 stycznia 2023 do 18 grudnia 2026~r., których nie użyto do wyboru ani ważenia krawędzi. W~dniu, w~którym spółka ogłasza wyniki, a~jej własny ruch
+przekracza 3\%, patrzymy na jej partnera, który tego dnia milczy. Czy ruszył się w~kierunku wskazanym przez graf?
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{strategy_report_days.pdf}
+\caption{(a)~Odsetek trafnych kierunków w~dniach wyników partnera. Czarna kreska pokazuje zakres 100 grafów
+z~pozamienianymi spółkami. (b)~To samo dla krawędzi od klienta do dostawcy w~kolejnych latach. (c)~Średni rzeczywisty
+ruch w~zależności od ruchu oszacowanego na podstawie wszystkich partnerów; każdy punkt to jedna dwudziesta
+obserwacji.}\label{fig:test}
+\end{figure}
+
+Gdy wyniki ogłaszał klient, dostawca poszedł w~tę samą stronę w~65\% z~444 przypadków (rys.~\ref{fig:test}a). Średni
+ruch w~przewidzianym kierunku wyniósł 1,16\%. W~grafie z~pozamienianymi spółkami każda spółka dostaje partnerów innej, z~którą nie jest powiązana ani nie ma wspólnego partnera. Najlepszy ze 100 takich grafów osiągnął 58\%, a~pary
+bez powiązania 53\%. Odwrotny kierunek jest słabszy: wyniki dostawcy wskazują ruch klienta w~57\% przypadków.
+Zgadza się to z~intuicją, bo klient jest zwykle znacznie większy. Pary ukryte dają 64\%, więc także zależności,
+o~których spółki nie informują, zawierają informację. Do grafu nie weszło 95 ujawnionych krawędzi. Sprawdziliśmy 89 z~nich, bo dla sześciu brakuje notowań z~całego okresu: trafność wyniosła
+60\% w~685 przypadkach. Raporty roczne niosą więc informację także poza wybranymi spółkami, ale słabszą. W~2026~r. trafność krawędzi grafu spadła do 60\%.
+
+Czy wystarczyłoby trafić w~branżę? Zamienialiśmy spółki miejscami tylko w~obrębie tej samej branży (dwucyfrowy kod SIC). W~10\,000 takich losowań krawędzie od klienta do dostawcy wskazywały właściwy kierunek
+średnio w~56\% przypadków, a~pary ukryte w~58\%. Wynik prawdziwego grafu, 65 i~64\%, osiągnęło 7 i~5 losowań. Graf mówi więc także, które spółki \emph{wewnątrz} branży poruszają się razem.
+
+\paragraph{Szacowanie ruchu spółki.}
+Dla spółki $i$ i~zbioru $J$ jej partnerów, których ruchy z~dnia $d$ są już znane, oszacowanie wynosi
+\begin{equation}\label{eq:estimate}
+ \widehat U_i(d)=\Sigma_{iJ}\,\Sigma_{JJ}^{-1}\,\bigl(k_j(d)\,U_j(d)\bigr)_{j\in J},
+\end{equation}
+gdzie $\Sigma$ jest macierzą kowariancji własnych ruchów z~lat 2018--2022. Mnożnik $k_j(d)$ jest równy 1 w~zwykły dzień
+i~$0{,}33$ w~dniu wyników partnera $j$, bo znaczna część reakcji na wyniki dotyczy tylko firmy, która je ogłosiła.
+Wartość $0{,}33$ zmierzono na latach 2018--2022; dla 47 innych spółek z~podrozdz.~\ref{sec:p2} wynosi ona $0{,}24$. W~latach 2023--2026 oszacowania były średnio równe rzeczywistym
+ruchom (rys.~\ref{fig:test}c). Gdy oszacowanie przekraczało 1\%, kierunek zgadzał się w~88\% przypadków, a~dla grafu
+z~pozamienianymi spółkami w~56\%.
+
+\paragraph{Czy na prawdziwym rynku można na tym dziś zarobić?}
+Nie znaleźliśmy na to dowodu. Powyższe liczby dotyczą ruchów z~\emph{tego samego dnia}. Według godziny, o~której dokument przyjął EDGAR, 794 z~800 ogłoszeń z~lat 2023--2026 wpłynęło poza godzinami handlu, a~w~przypadkach wybranych poniżej wszystkie. Cena otwarcia pokazuje, ile informacji
+weszło do kursu dostawcy, zanim można było na niej zarobić. Wybraliśmy 369 przypadków, w~których klient po wynikach otworzył się co najmniej 3\% od poprzedniego zamknięcia, a~dostawca milczał.
+Tabela~\ref{tab:otwarcie} pokazuje ruch dostawcy w~stronę klienta. Na 50 spółkach ponad trzy czwarte reakcji jest już w~cenie otwarcia. Reszta może oznaczać opóźnienie o~kilka godzin, ale nie odróżniamy jej od zera. Na 47 innych spółkach (podrozdz.~\ref{sec:p2}) powiązania są słabsze i~reakcji prawie nie widać. Następnego dnia ruch nie trwa, a~średnia jest nawet ujemna. Pasuje to do zanikania tej strategii po jej opisaniu~\cite{pinchuk2023}. Tego, co dzieje się w~pierwszych minutach handlu, nasze dane nie pokazują.
 
 \begin{table}[!htbp]
 \centering\small
-\caption{Typy agentów.}\label{tab:agenci}
-\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{0.6\textwidth}@{}}
+\caption{Średni ruch milczącego dostawcy w~stronę, w~którą po wynikach ruszył się klient (\%), z~przedziałem 95\%.}\label{tab:otwarcie}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l r c r c r c@{}}
 \toprule
-Typ & Reguła \\
+& \multicolumn{2}{c}{50 spółek} & \multicolumn{2}{c}{47 innych} & \multicolumn{2}{c}{Razem}\\ \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Kiedy & średnia & przedział & średnia & przedział & średnia & przedział\\
 \midrule
-Wyceniający krótkowzroczny & wycena z~sygnałów zewnętrznych, wagi bezpośrednie \\ \addlinespace[3pt]
-Wyceniający sieciowy & wycena także z~cen spółek-rodziców \emph{na symulowanej giełdzie}, wagi pełne \\ \addlinespace[3pt]
-Trendowy & ekstrapoluje zmianę ceny z~ostatnich 5 sesji \\ \addlinespace[3pt]
-Szumowy & sygnał losowy \\ \addlinespace[3pt]
-Fundusz rebalansujący & utrzymuje początkowe udziały wartościowe spółek w~portfelu \\ \addlinespace[3pt]
-Animator rynku & kwotuje obie strony przy ograniczonych zasobach; przesuwa kwotowania przeciwnie do nadmiaru
-  zapasu \\
+Do otwarcia giełdy & $0{,}88$ & $0{,}63$ do $1{,}12$ & $0{,}02$ & $-0{,}18$ do $0{,}21$ & $0{,}45$ & $0{,}29$ do $0{,}61$\\
+Od otwarcia do zamknięcia & $0{,}26$ & $-0{,}06$ do $0{,}58$ & $0{,}15$ & $-0{,}09$ do $0{,}40$ & $0{,}21$ & $0{,}01$ do $0{,}41$\\
+Następny dzień & $-0{,}20$ & $-0{,}54$ do $0{,}14$ & $-0{,}30$ & $-0{,}66$ do $0{,}05$ & $-0{,}25$ & $-0{,}49$ do $-0{,}01$\\
+\bottomrule
+\end{tabular}
+\tablenote{369 i~371 przypadków, w~ostatnim wierszu 367 i~371. Przedziały uwzględniają zależność między przypadkami z~tego samego dnia. Gdy za niezależnych uznamy klientów, a~nie dni, ruch od otwarcia do zamknięcia w~obu zestawach razem mieści się między $-0{,}06$ a~$0{,}47$\%.}
+\end{table}
+
+Symulacja odpowiada na inne pytanie: ile graf jest wart na rynku, na którym wiadomości docierają do inwestorów stopniowo.
+
+\section{Model rynku}\label{sec:model}
+\subsection{Zdarzenia i~giełda}
+Model jest symulacją zdarzeń dyskretnych, podobnie jak ABIDES~\cite{abides}. Stan rynku zmienia się tylko
+w~chwilach zdarzeń, które obsługujemy w~kolejności czasu:
+\begin{itemize}[label=--]
+\item przebudzenie inwestora, średnio dwa razy na sesję, w~odstępach o~rozkładzie wykładniczym;
+\item przebudzenie animatora rynku, średnio 20 razy na sesję;
+\item wygaśnięcie zlecenia, pół sesji po złożeniu;
+\item początek sesji, gdy do rynku docierają nowe wiadomości;
+\item zapis stanu rynku cztery razy na sesję.
+\end{itemize}
+Przyszłe zdarzenia czekają w~kolejce uporządkowanej według czasu. W~pętli zdejmujemy najwcześniejsze, przesuwamy zegar do jego
+chwili, zmieniamy stan rynku i~dopisujemy zdarzenia, które z~niego wynikają: przebudzony inwestor składa zlecenia i~losuje porę następnego
+przebudzenia, a~zlecenie, które trafiło do arkusza, dostaje termin wygaśnięcia. Zdarzenia o~tym samym czasie obsługujemy w~kolejności
+dopisania. Między zdarzeniami nic się nie dzieje, więc nie ma kroku czasowego, od którego zależałby wynik. Na jedną sesję przypada około
+2000 przebudzeń i~7400 wygaśnięć, a~na cały przebieg ponad milion zdarzeń, co zajmuje około dwóch minut na jednym rdzeniu.
+
+Każdy uczestnik ma własne strumienie liczb losowych: osobny dla pór przebudzeń i~osobny dla decyzji. Wszystkie warianty głównej serii używają tych
+samych ziaren, więc inwestor budzi się w~nich o~tych samych porach. Ta metoda wspólnych liczb losowych zmniejsza rozrzut różnic między wariantami. Przebieg ma stałą długość 120
+sesji i~zaczyna się od równych portfeli, bez okresu rozruchu. Wyniki opisują więc pierwsze pół roku takiego rynku, a~nie stan ustalony.
+
+Jedna sesja odpowiada jednemu dniowi giełdowemu. Każda z~50 spółek ma własny arkusz zleceń z~priorytetem ceny
+i~czasu. Ceny są całkowitą liczbą centów. Nie ma krótkiej sprzedaży ani kredytu, a~suma pieniędzy i~akcji
+nie zmienia się w~trakcie przebiegu. Inwestor widzi zmianę dopiero przy swoim przebudzeniu.
+
+\subsection{Kto i~kiedy się dowiaduje}\label{sec:wiadomosci}
+Wartość spółek zmienia się tak, jak zmieniały się ich \emph{prawdziwe} kursy, zgodnie z~równaniem~\eqref{eq:own}.
+Część rynkową znają od razu wszyscy. O~własnym ruchu $U_i(d)$ inwestorzy dowiadują się w~różnym czasie:
+\begin{enumerate}
+\item W~dniu ogłoszenia wyników spółki wszyscy poznają $U_i(d)$ natychmiast.
+\item W~pozostałe dni wiadomość rozchodzi się stopniowo, tak jak u~Honga i~Steina~\cite{hongstein1999}.
+Inwestorzy tworzą $z$ równych grup i~w~każdej sesji wiadomość poznaje jedna kolejna grupa. Kolejność
+losujemy osobno dla każdego dnia i~każdej spółki, więc nikt nie jest stale pierwszy. W~wariancie podstawowym $z=5$.
+\item Inwestor znający graf dostaje te same wiadomości w~tym samym czasie. Dodatkowo z~ruchów partnerów, o~których już
+wie, szacuje według~\eqref{eq:estimate} ruch spółki, o~której jeszcze nie słyszał. Zajmuje mu to $\tau$ sesji, w~wariancie
+podstawowym pół sesji. Gdy dotrze do niego prawdziwa wiadomość, porzuca oszacowanie (rys.~\ref{fig:przyklad}).
+\end{enumerate}
+Czas analizy $\tau$ jest kosztem wiedzy: dokładniejsza informacja przychodzi później, jak w~modelu
+Dugasta i~Foucaulta~\cite{dugast2018}. To, czy oszacowanie jest trafne, rozstrzygają prawdziwe
+kursy, a~nie założenia modelu.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{strategy_example.pdf}
+\caption{Przykład udanej prognozy z~21 października 2025~r. (a)~General Motors ogłasza wyniki, a~pięciu jego
+dostawców milczy. Na niebiesko ruch oszacowany tylko na podstawie General Motors, obok rzeczywisty własny ruch. (b)~Jaką
+część ruchu firmy Aptiv zna przeciętny inwestor każdego typu w~kolejnych sesjach modelu, gdy $z=5$
+i~$\tau=0{,}5$. Oszacowanie w~(a) korzysta z~ruchu General Motors z~całego dnia ($+13{,}9$\%); na otwarciu znano z~niego $+9{,}4$\%, a~dostawcy byli wtedy wyżej tylko o~$0{,}2$--$1{,}4$\%.}\label{fig:przyklad}
+\end{figure}
+
+\subsection{Strategie}\label{sec:strategie}
+\begin{table}[!htbp]
+\centering\small
+\caption{Strategie, ich liczebność w~wariancie podstawowym i~pochodzenie reguły.}\label{tab:strategie}
+\begin{tabularx}{\textwidth}{@{}l r Y l@{}}
+\toprule
+Strategia & Liczba & Reguła & Źródło\\
+\midrule
+Tylko wiadomości & 150 & kupuje spółki tańsze, niż wynika ze znanych mu wiadomości & \cite{hongstein1999}\\ \addlinespace[2pt]
+Znający graf & 50 & jak wyżej, z~oszacowaniami z~grafu & \cite{cohen,foster1981}\\ \addlinespace[2pt]
+Błędny graf & 50 & to samo, ale spółki w~grafie są pozamieniane (kontrola) & ---\\ \addlinespace[2pt]
+Trend & 50 & kupuje to, co rosło przez ostatnie 20 sesji & \cite{hongstein1999,jegadeesh1993}\\ \addlinespace[2pt]
+Kontrarianie & 50 & kupuje to, co spadało przez ostatnie 5 sesji & \cite{lehmann1990}\\ \addlinespace[2pt]
+Stałe udziały & 50 & przywraca początkowy udział spółki, gdy zmieni się o~5\% swojej wielkości & \cite{perold1988}\\ \addlinespace[2pt]
+Losowa & 100 & przesuwa pieniądze między spółkami bez powodu & \cite{godesunder1993}\\ \addlinespace[2pt]
+Animatorzy rynku & 50 & kwotują obie strony arkusza, po jednym na spółkę & \cite{avellaneda2008,glosten1985}\\
+\bottomrule
+\end{tabularx}
+\tablenote{Napisy na rysunkach są po angielsku. Kolejno: \emph{Follow news only}, \emph{Know the graph}, \emph{Relabelled graph}, \emph{Trend}, \emph{Contrarian}, \emph{Constant mix}, \emph{Random}, \emph{Market makers}. Odległość ceny od wartości to \emph{distance from value}, a~przewaga \emph{gain}.}
+\end{table}
+
+Strategie i~pochodzenie ich reguł zestawia tab.~\ref{tab:strategie}. Wszyscy inwestorzy zaczynają z~prawie takim samym majątkiem: połowa w~gotówce, połowa w~akcjach 50 spółek, około 1\% w~każdej. Akcje są niepodzielne, więc majątek początkowy wynosi od $98{,}9$ do $100{,}9$\% średniej.
+Różni ich tylko oczekiwana zmiana ceny $v_i$. Dla trzech pierwszych strategii jest to logarytm stosunku wartości, która
+wynika ze znanych wiadomości, do ceny, z~indywidualnym błędem o~odchyleniu 1\%. Dla strategii trendowej i~kontrariańskiej jest
+to przeskalowana zmiana ceny z~przeszłości. Inwestor najpierw ustala, jaką część majątku trzymać w~akcjach, a~potem
+wybiera spółki. O~wyborze decyduje sygnał
+\begin{equation}\label{eq:signal}
+ s_i=\operatorname{clip}\!\left(\frac{v_i-\bar v}{\gamma},-1,1\right),\qquad \gamma=0{,}02,
+\end{equation}
+gdzie $\bar v$ jest średnią z~50 spółek. Dla $s_i=-1$ inwestor chce sprzedać całą pozycję, a~im wyższe $s_i$, tym bliżej jest
+udziału 10\% majątku. Następnie udziały skalujemy, aby ich
+suma odpowiadała wybranej części w~akcjach. Po skalowaniu największa pożądana pozycja wynosi zwykle około 3\% majątku, a~najwyżej około 8\%, więc 10\% określa siłę reakcji,
+a~nie granicę, do której inwestorzy dochodzą.
+Zakaz krótkiej sprzedaży i~popyt rosnący
+z~niedowartościowaniem przyjmujemy za Chiarellą, Iorim i~Perelló~\cite{chiarella2009}.
+
+\paragraph{Od sygnału do zlecenia.} Niech $b_i$ oznacza początkowy udział spółki w~majątku, a~$m=10\%$. Przed skalowaniem udział wynosi $b_i+s_i(m-b_i)$ dla $s_i>0$ i~$b_i(1+s_i)$ dla $s_i\le 0$. W~akcjach inwestor chce trzymać część majątku równą
+$\min\bigl\{1,\ \bigl[1+\operatorname{clip}(\bar v/\gamma,-1,1)\bigr]\sum_i b_i\bigr\}$. Zlecenie składa dopiero wtedy, gdy udział spółki odbiega od pożądanego o~ponad $0{,}5$\% majątku (przy stałych udziałach próg jest węższy, tab.~\ref{tab:strategie}). Najpierw sprzedaje, potem kupuje, jednym zleceniem najwyżej za 5\% majątku lub za jedną akcję. Z~prawdopodobieństwem $\frac12$ jest to zlecenie natychmiastowe: realizuje się od razu, w~całości lub w~części, po cenie gorszej najwyżej o~1\%, a~reszta przepada. W~przeciwnym razie czeka po najlepszej cenie swojej strony arkusza, najwyżej pół sesji lub do następnego przebudzenia inwestora.
+Błąd wyceny losujemy raz dla każdej pary inwestor--spółka i~nie zmienia się on do końca przebiegu. Sygnał trendowy osiąga maksimum, gdy cena spółki wzrosła w~20 sesji o~10\% więcej niż przeciętnie, a~kontrariański, gdy w~5 sesji spadła o~5\% więcej. Te dwie strategie różnią się więc nie tylko kierunkiem, ale też horyzontem i~skalą.
+
+\section{Eksperyment}\label{sec:plan}
+\subsection{Jedna symulacja krok po kroku}
+Każdy przebieg opisuje pół roku handlu, czyli 120 sesji.
+\begin{enumerate}
+\item \textbf{Start.} Wybieramy okno 120 dni giełdowych, na przykład od 27 maja do 13 listopada 2025~r. Ceny początkowe są równe
+prawdziwym cenom z~dnia poprzedzającego okno. Wszyscy inwestorzy mają taki sam portfel, z~dokładnością do zaokrąglenia do całych akcji.
+\item \textbf{Wiadomości.} Na początku sesji wartość każdej z~50 spółek zmienia się tak jak jej prawdziwy kurs tego dnia. Każdy
+inwestor dostaje tylko te wiadomości, na które przyszła jego kolej (podrozdz.~\ref{sec:wiadomosci}).
+\item \textbf{Decyzje.} Inwestor budzi się średnio dwa razy na sesję. Wycofuje stare zlecenia, ocenia 50 spółek według swojej strategii
+i~składa zlecenia tam, gdzie portfel zbyt mocno odbiega od pożądanego.
+\item \textbf{Handel.} Arkusz kojarzy zlecenia, a~ceną spółki jest środek między najlepszą ofertą kupna i~sprzedaży. Gdy nikt nie chce kupić, sprzedający obniża swoją ofertę o~1\% względem ceny i~to ona, jeśli leży poniżej ostatniej transakcji, staje się nową ceną. Kupujący, który nie znajduje sprzedającego, postępuje odwrotnie. Animatorzy poprawiają swoje oferty średnio 20 razy
+na sesję.
+\item \textbf{Pomiar.} Cztery razy na sesję zapisujemy ceny. Ostatni zapis to cena zamknięcia. Majątek każdego uczestnika liczymy po cenach zamknięcia ostatniej sesji.
+\end{enumerate}
+W~jednym przebiegu powstaje średnio $1{,}5$~mln zleceń i~$0{,}9$~mln transakcji. Ten sam wariant
+z~tym samym ziarnem losowym daje identyczny wynik. Sprawdziliśmy to na 72 powtórzonych przebiegach.
+
+\subsection{Podział danych i~dobór spreadu}
+Kowariancje, krawędzie i~parametry modelu ustaliliśmy na latach 2018--2022, a~wyniki pochodzą z~ośmiu okien od 3 stycznia 2023 do 29 października 2026~r.
+(rys.~\ref{fig:plan}a). Nie oceniamy więc grafu na kursach, z~których go zbudowano. Rozdzielenie lat nie jest jednak pełne: na tych samych ośmiu oknach powtarzaliśmy symulacje po poprawkach, a~część pytań dodaliśmy po zobaczeniu wcześniejszych wyników (podrozdz.~\ref{sec:miara}). Jedyną wielkość, którą dobieraliśmy według
+z~góry ustalonej reguły, stanowi spread animatora, czyli różnica między jego ceną sprzedaży i~kupna. Przy konkurencji animator nie powinien ani
+zarabiać, ani tracić~\cite{glosten1985}, więc szukaliśmy spreadu, przy którym jego średni zysk jest najbliższy zera. Przy spreadzie $0{,}3$\% ceny początkowej
+tracił $2{,}0$\%, przy $0{,}4$\% zyskiwał $0{,}5$\%, a~przy $0{,}6$\% już $5{,}1$\%, więc wybraliśmy $0{,}4$\%. Przewaga znających graf nie zależała od tego wyboru:
+wynosiła od $6{,}2$ do $6{,}3$~p.p. (rys.~\ref{fig:plan}b).
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{strategy_design.pdf}
+\caption{(a)~Podział danych na tle indeksu S\&P~500: dziesięć okien do budowy modelu (szare) i~osiem okien do pomiaru (niebieskie).
+(b)~Dobór spreadu na latach 2018--2022: zysk animatorów (szary) i~przewaga znających graf (niebieska). Kreski to przedziały
+95\%.}\label{fig:plan}
+\end{figure}
+
+\subsection{Czy symulowany rynek działa jak giełda?}
+Zanim odpowiemy na pytania badawcze, sprawdzamy sam rynek. Ceny podążają za wartością spółek, lecz z~opóźnieniem
+(rys.~\ref{fig:przebieg}a). Przeciętna odległość ceny od wartości wynosi $1{,}9$\%: w~pierwszych 30 sesjach $1{,}6$\%, w~ostatnich $2{,}1$\%
+(rys.~\ref{fig:przebieg}b). Wiadomość znają wszyscy po czterech sesjach, ale cena uwzględnia ją w~$86$\% dopiero po pięciu,
+a~w~$95$\% po dziesięciu (rys.~\ref{fig:przebieg}c). Powód jest prosty: inwestor nie wydaje na jedną spółkę całego
+majątku, a~każda transakcja wymaga drugiej strony. Właśnie w~tym czasie można zarobić na wcześniejszej wiedzy.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{strategy_run.pdf}
+\caption{Wariant podstawowy. (a)~Aptiv w~jednym przebiegu: wartość wzięta z~prawdziwych kursów i~cena powstała w~symulacji. (b)~Średnia
+odległość ceny od wartości. (c)~Jaka część wiadomości jest już w~cenie; osobno część, którą można odczytać z~grafu, i~reszta. Szara linia
+pokazuje, jaki odsetek inwestorów zna wiadomość.}\label{fig:przebieg}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Dzienne zmiany cen 50 spółek na prawdziwej giełdzie i~w~symulacji, zależnie od tego, w~ile sesji wiadomość poznają wszyscy. Średnie z~8 okien, w~nawiasie przedział 95\%.}\label{tab:rynek}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}l r r r r r r@{}}
+\toprule
+& & \multicolumn{5}{c}{Symulacja, czas obiegu wiadomości $z$ (sesje)}\\ \cmidrule(l){3-7}
+Cecha & Giełda & 1 & 2 & \textbf{5} & 10 & 20\\
+\midrule
+Odchylenie standardowe (\% giełdowego) & $100$ & $97$ & $85$ & $\mathbf{74}$ & $69$ & $68$\\
+Kurtoza nadwyżkowa & $4{,}9$ & $4{,}5$ & $6{,}7$ & $\mathbf{9{,}1}$ & $9{,}7$ & $9{,}9$\\
+Autokorelacja z~dnia na dzień & $-0{,}03$ & $-0{,}05$ & $0{,}10$ & $\mathbf{0{,}09}$ & $0{,}03$ & $-0{,}03$\\
+Korelacja z~prawdziwymi zmianami & $1$ & $0{,}92$ & $0{,}75$ & $\mathbf{0{,}61}$ & $0{,}56$ & $0{,}52$\\
+\midrule
+Przewaga znających graf (p.p.) & --- & $0{,}0$ & $3{,}2$ & $\mathbf{6{,}6}$ & $6{,}7$ & $6{,}2$\\
+& & {\footnotesize$(-0{,}1;\,0{,}1)$} & {\footnotesize$(1{,}7;\,4{,}7)$} & {\footnotesize$(3{,}3;\,9{,}8)$} & {\footnotesize$(2{,}5;\,10{,}8)$} & {\footnotesize$(1{,}2;\,11{,}2)$}\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Wyceniający odpowiadają fundamentalistom, a~trendowi chartystom z~modeli heterogenicznych
-agentów~\cite{brockhommes,lux}; agenci szumowi pełnią rolę przepływu zleceń bez informacji~\cite{farmer2005}.
-Rynek tworzy 500 inwestorów czterech pierwszych typów, 25 funduszy rebalansujących i~dwóch animatorów na każdą
-spółkę. Udziały inwestorów (wyceniający krótkowzroczni / sieciowi / trendowi / szumowi) zależą od składu:
-\cell{mixed} 30/30/20/20\%, \cell{network} 15/45/20/20\% i~\cell{trend} 35/15/30/20\%.
+Tabela~\ref{tab:rynek} pokazuje, co model odtwarza, a~czego nie. Zmiany cen są łagodniejsze niż naprawdę i~częściowo rozkładają się na kilka dni, bo wiadomości docierają do inwestorów stopniowo. Prawdziwy rynek dużych spółek takiej
+bezwładności nie ma. Trzeba o~tym pamiętać, gdy czytamy wyniki strategii trendowej. Częstsze są za to skrajne ruchy, i~to z~tego samego powodu. Wyniki spółki poznają wszyscy od razu, więc ich skutek wchodzi do ceny w~jeden dzień, a~zwykłe wiadomości rozkładają się na pięć sesji. Na tle spokojniejszych dni skok po wynikach wypada większy. Widać to jeszcze przed handlem: zmiany średniej wiedzy inwestorów mają kurtozę $12{,}1$, a~po pominięciu dni wyników (2\% wszystkich dni) tylko $1{,}4$. 
+Najbliżej danych jest rynek, na którym wszyscy poznają wiadomości od razu, a~graf niczego na nim nie daje. Przewagę $6{,}6$~p.p. trzeba więc czytać razem z~całym ostatnim wierszem tabeli: od zera do $6{,}7$~p.p., zależnie od założonej szybkości wiadomości (podrozdz.~\ref{sec:p4}). Nie dowodzi to jeszcze, że na prawdziwym rynku nie ma opóźnień. Wartość spółek bierzemy z~prawdziwych kursów, więc im szybciej ją ujawniamy, tym bardziej ceny z~symulacji muszą je przypominać. Pięć sesji traktujemy jednak jako założenie, a~nie jako wynik dopasowania do danych.
 
-Przy każdym przebudzeniu inwestor wykonuje dla każdej ze swoich spółek trzy kroki: wyznacza sygnał własny, łączy
-go z~zachowaniem znajomych i~składa zlecenie. Kroki są wspólne dla wszystkich typów inwestorów; różni je tylko sposób
-wyznaczania sygnału własnego.
+\paragraph{Dlaczego odległość od wartości rośnie?} Głównie przez niewielką część spółek. W~każdym z~8 okien spółki, które mocno potaniały, kończą zwykle powyżej wartości, a~te, które mocno podrożały, poniżej. Najważniejszy powód to brak krótkiej sprzedaży: kto sprzedał już wszystkie akcje, nie może dalej obniżać ceny. Gdy cena przekracza wartość o~ponad 10\%, poinformowani mają przeciętnie tylko $17$\% akcji spółki, choć zaczynali z~$45$\%. Reszta należy do kontrarian, grających na trend i~handlujących losowo. Gdy cena jest o~ponad 10\% za niska, poinformowani mają $59$\%. Zawyżenia trafiają się dwa i~pół raza częściej niż zaniżenia. Podobny skutek ograniczonej krótkiej sprzedaży opisał Miller~\cite{miller1977}. Odległość ceny od wartości mierzy więc nie tylko opóźnienie wiadomości, ale też to, że na spadek nie można zagrać.
 
-\paragraph{Krok 1: sygnał własny.} Sygnał $b \in [-1, 1]$ mówi, czy i~jak mocno inwestor chce kupić ($b > 0$) lub
-sprzedać ($b < 0$). Inwestor trendowy porównuje bieżącą cenę z~ceną sprzed 5 sesji i~osiąga $b = \pm 1$ przy zmianie
-o~10\%; szumowy losuje $b$ z~rozkładu jednostajnego. Wyceniający wyznacza sygnał z~własnej wyceny spółki.
-
-Regułę wyceny wyprowadzamy z~równania~\eqref{eq:wagi}. Według niego dzienna zmiana ceny spółki jest ważoną sumą
-dziennych zmian cen jej rodziców; po zsumowaniu tych zmian od początku przebiegu do chwili $t$ (bez wyrazu wolnego
-i~reszty) wycena przesuwa się o~ważoną sumę skumulowanych zmian cen rodziców. Każdy wyceniający $a$ ma przy tym
-własne niedoskonałości: zaczyna od ceny startowej z~osobistym błędem (odchylenie standardowe 2\%), ceny rodziców
-$P_j$ (poziom sygnału zewnętrznego z~danych albo cena spółki na symulowanej giełdzie) widzi z~opóźnieniem $d_a$
-(średnio 0,05 sesji), czyli jako $P^{\mathrm{obs}}_{a,j}(t) = P_j(t - d_a)$, a~wagi zna z~błędem:
-$\hat w_{a,ij} = w_{ij}(1 + \eta_{a,ij})$, $\sigma_\eta = 0{,}1$. Jego wycena spółki $i$ wynosi
-\begin{equation}
-  \ln V_{a,i}(t) = \ln V_{a,i}(0) + \sum_{j} \hat w_{a,ij}\,\bigl[\ln P^{\mathrm{obs}}_{a,j}(t)
-    - \ln P^{\mathrm{obs}}_{a,j}(0)\bigr].
-\end{equation}
-Krótkowzroczny wyceniający sumuje po rodzicach z~wagami bezpośrednimi, a~sieciowy --- z~wagami pełnymi; wycena
-zmienia się więc dopiero wtedy, gdy agent zobaczy zmianę ceny któregoś z~rodziców. Z~różnicy wyceny i~bieżącej ceny
-spółki $P_i(t)$ wyceniający tworzy sygnał, podobnie jak składnik fundamentalny w~modelu Chiarelli
-i~Iori~\cite{chiarella-iori}:
-\begin{equation}
-  b = \operatorname{clip}\!\left(\frac{V_{a,i}(t) - P_i(t)}{\gamma\, P_i(t)},\, -1,\, 1\right).
-\end{equation}
-Parametr $\gamma = 0{,}05$ oznacza, że sygnał osiąga $\pm 1$, gdy wycena odbiega od ceny o~5\%; funkcja
-$\operatorname{clip}$ obcina wartości do przedziału $[-1, 1]$.
-
-\paragraph{Krok 2: naśladowanie.} Każdy inwestor ma 5 „znajomych”. Niech $\bar d$ oznacza średni kierunek ich
-ostatnich zleceń w~tej spółce ($+1$ kupno, $-1$ sprzedaż; zlecenie liczy się przez 0,5 sesji), a~$h \in [0, 1]$ ---
-siłę zachowań stadnych. Sygnał końcowy inwestora to
-\begin{equation}
-  s = (1-h)\, b + h\, \bar d.
-\end{equation}
-Przy $h = 0$ inwestor kieruje się tylko własnym sygnałem, a~przy $h = 1$ --- tylko zachowaniem znajomych. Znajomi,
-którzy ostatnio nie składali zleceń w~tej spółce, wnoszą do $\bar d$ zero, więc gdy wszyscy milczą, naśladowanie
-jedynie osłabia sygnał własny do $(1-h)\, b$.
-
-\paragraph{Krok 3: zlecenie.} Inwestor chce mieć tyle akcji, ile miał na początku, razy $(1 + 0{,}5\, s)$, i~składa
-zlecenie na różnicę, najwyżej za 5\% majątku. Każdy inwestor handluje 4 z~18 spółek i~ma akcje tylko tych spółek;
-portfel (pieniądze i~akcje) jest wspólny dla wszystkich jego spółek.
-
-\paragraph{Limit ryzyka.} To reguła nadrzędna wobec kroków 1--3: co czwarty inwestor, gdy jego majątek spadnie
-o~ponad 20\% od szczytu, sprzedaje połowę każdej pozycji i~przez 5 sesji nie kupuje.
-
-\paragraph{Fundusze rebalansujące.} Fundusz nie korzysta z~sygnałów. Na początku ma ustalone udziały wartościowe
-spółek w~portfelu, a~gdy zmiany cen oddalą któryś udział od docelowego o~ponad 5\%, przywraca go: sprzedaje spółki,
-które podrożały, i~dokupuje te, które potaniały.
-
-\paragraph{Animatorzy rynku.} Animator zapewnia płynność: stale wystawia zlecenie kupna nieco poniżej bieżącej ceny
-i~zlecenie sprzedaży nieco powyżej niej, więc inwestor prawie zawsze ma z~kim zawrzeć transakcję. Każda spółka ma
-dwóch animatorów. Środkiem ich zleceń jest średnia z~najlepszej oferty kupna i~sprzedaży w~arkuszu, liczona bez
-własnych zleceń animatora. Gdy animator ma więcej akcji niż na początku, obniża oba zlecenia, żeby łatwiej sprzedać
-nadwyżkę, a~gdy ma ich mniej --- podnosi je; tak samo zachowuje się animator w~modelu Avellanedy
-i~Stoikova~\cite{avellaneda2008}. Jeśli akcja na początku kosztuje dwa razy więcej, animator wystawia zlecenie
-na mniej więcej połowę liczby akcji, więc jego wartość jest podobna. Odstęp między ofertami kupna i~sprzedaży
-jest wtedy w~przybliżeniu dwa razy większy w~centach, a~przesunięcie obu ofert na każdą dodatkową akcję
-w~zapasie --- cztery razy większe.
-
-\subsection{Trajektoria referencyjna}\label{sec:R}
-Punktem odniesienia wewnątrz modelu jest trajektoria $R$: ceny, jakie byłyby, gdyby wszyscy natychmiast i~dokładnie stosowali
-pełne wagi grafu do ruchów sygnałów zewnętrznych:
-\begin{equation}
-  \ln R_i(t) - \ln R_i(0) = \sum_{j} w_{ij}\,\bigl[\ln R_j(t) - \ln R_j(0)\bigr].
-\end{equation}
-$R_i(0)$ to cena startowa spółki, a~dla sygnałów zewnętrznych $R_k(t) = X_k(t)$, czyli ich poziom z~danych. Graf między spółkami jest acykliczny, więc $R$ liczymy kolejno: najpierw spółki zależne tylko od sygnałów, potem ich
-odbiorców. Agenci nie znają $R$; służy wyłącznie do pomiarów.
-
-\paragraph{Dobór parametrów.}
-Wagi grafu są estymowane na dziennych danych z~lat 2021--2023; wartości pozostałych parametrów podaliśmy przy opisie
-reguł. Trzy reguły zmieniliśmy po etapie eksploracyjnym (pilotażu, rozdz.~\ref{sec:plan}): wielkość zlecenia wynika z~pozycji docelowej, limit ryzyka ma tylko co
-czwarty inwestor, a~animator liczy środek kwotowań bez własnych zleceń (dodatek~\ref{sec:odstepstwa}). Kalibracja
-była ręczna; wyniki dopasowania rynku agentowego dotyczą także okresu użytego w~pilotażu. Zgodność rozliczeń
-i~powtarzalność przebiegów opisuje dodatek~\ref{sec:impl}.
-
-\section{Plan badania}\label{sec:plan}
-
-\subsection{Pilotaż i~badanie główne}
-Badanie dzielimy na dwa etapy, jak w~prerejestracji badań~\cite{nosek2018}: \emph{etap eksploracyjny}, który
-dalej nazywamy pilotażem, i~\emph{badanie konfirmacyjne}, czyli badanie główne. Na pilotażu (wcześniejsze wersje tych eksperymentów i~rynki uproszczone)
-kalibrowaliśmy model, poprawialiśmy błędy i~wybieraliśmy wskaźniki. Badanie główne powtarza eksperymenty na nowych
-ziarnach losowych, innych niż w~pilotażu.
-
-Nowe ziarna nie usuwają jednego ograniczenia: parametry rynku kalibrowaliśmy na tych samych 502 sesjach
-2024--2025, na których porównujemy model z~rzeczywistością. Wskaźniki zgodności z~rynkiem (rozdz.~\ref{sec:walidacja})
-są więc wynikami kalibracji; nowe ziarna chronią \emph{porównania między komórkami} (rozdz.~\ref{sec:wyniki}).
-
-\subsection{Rynek bazowy}
-Wariant bazowy obejmuje graf z~rys.~\ref{fig:graf}, prawdziwe sygnały 2024--2025 (502 sesje), rozgrzewka 10 sesji,
-525 inwestorów (rozdz.~\ref{sec:agenci}), 2 animatorów na spółkę.
-
-\subsection{Eksperymenty}\label{sec:eksperymenty}
-Pierwsze dwa pytania badamy w~E1 i~E2, a~trzecie w~dwóch eksperymentach uzupełniających się nawzajem.
-Każdy wariant liczymy na 30 ziarnach losowych.
-\begin{itemize}[label=--]
-  \item \textbf{E1 (P1):} zmieniamy podział 300 wyceniających między krótkowzrocznych i~sieciowych: 0, 125 albo 250
-  sieciowych, czyli 0, 25 albo 50\% wszystkich 500 inwestorów, przy stałej liczbie inwestorów trendowych
-  i~szumowych i~$h = 0{,}2$ (90 przebiegów).
-  \item \textbf{E2 (P2):} zmieniamy skład populacji inwestorów (\cell{mixed}, \cell{network}, \cell{trend})
-  i~siłę naśladowania $h \in \{0;\ 0{,}2;\ 0{,}4\}$ (270 przebiegów).
-  \item \textbf{E3a (P3):} na prawdziwych sygnałach wyłączamy limit ryzyka, rebalansowanie albo obie reguły,
-  przy $h \in \{0;\ 0{,}4\}$ (180 przebiegów). Inwestor nadal finansuje zakupy różnych akcji z~tej samej gotówki, więc
-  ten kanał wspólnego portfela pozostaje.
-  \item \textbf{E3b (P3):} wszystkie sygnały zewnętrzne są stałe, a~na początku sesji 20 z~50 wycena NVDA spada
-  o~połowę, przy $h \in \{0;\ 0{,}6\}$ (120 przebiegów). Porównujemy pary przebiegów z~tym samym ziarnem, z~wiadomością
-  i~bez niej, więc różnica wynika tylko z~wiadomości.
-\end{itemize}
-Punktem odniesienia wszystkich eksperymentów jest wariant \cell{mixed} przy $h = 0{,}2$; nazywamy go dalej
-\emph{komórką główną}.
-
-Osobno liczymy przebiegi kontrolne. Mają one pokazać, które wyniki zależą od naszego grafu, a~które od samych
-sygnałów zewnętrznych. Komórkę główną powtarzamy więc w~trzech zmienionych warunkach: na dwóch grafach, w~których
-powiązania losowo przestawiono, oraz przy stałych cenach surowców i~indeksu. Każdy warunek liczymy na 10 ziarnach
-(razem 30 przebiegów); wykorzystujemy je w~walidacji (rozdz.~\ref{sec:walidacja}).
-
-Niektóre warianty należą do dwóch eksperymentów naraz i~liczymy je tylko raz. Komórka główna z~E2 jest zarazem
-wariantem E1 ze 150 wyceniającymi sieciowymi, bo skład \cell{mixed} ma ich właśnie tylu. Warianty \cell{mixed} przy
-$h = 0$ i~$h = 0{,}4$ z~E2 służą w~E3a jako punkt odniesienia, w~którym obie reguły są włączone. Razem badanie główne
-liczy 690 przebiegów.
-
-\subsection{Pomiary}\label{sec:miary}
-Każdy przebieg opisujemy kilkoma wskaźnikami. Niech $P_{i,t}$ i~$R_{i,t}$ oznaczają cenę spółki $i$ i~jej trajektorię
-referencyjną na koniec sesji $t$ (ceną jest środek arkusza, a~przy pustej stronie --- ostatnia transakcja), a~$r^P_{i,t}
-= \Delta \ln P_{i,t}$ i~$r^R_{i,t} = \Delta \ln R_{i,t}$ --- ich dzienne stopy zwrotu. Wszystkie wskaźniki liczymy po
-rozgrzewce.
-
-\paragraph{Załamanie przebiegu.} Przebieg uznajemy za załamany, gdy cena którejś spółki odbiegnie od trajektorii
-referencyjnej więcej niż dwukrotnie:
-\begin{equation}
-  \max_{i,\,t}\, \bigl|\ln (P_{i,t} / R_{i,t})\bigr| > \ln 2.
-\end{equation}
-Przebieg załamany pomijamy w~średnich i~w~parach; udział załamań jest osobnym wynikiem. Reguły nie stosujemy w~E3b,
-gdzie wiadomość celowo oddala $P$ od $R$.
-
-\paragraph{Dostosowanie cen.} Dla każdego przebiegu szacujemy łączną regresję dziennych stóp zwrotu wszystkich spółek
-na dzisiejszą i~wczorajszą zmianę ich trajektorii referencyjnej:
-\begin{equation}
-  r^P_{i,t} = a + \pi_0\, r^R_{i,t} + \pi_1\, r^R_{i,t-1} + e_{i,t}.
-  \label{eq:dostosowanie}
-\end{equation}
-Współczynnik $\pi_0$ opisuje reakcję ceny na zmianę $R$ w~tej samej sesji, a~$\pi_1$ --- w~następnej.
-Przykładowo, jeśli $\pi_1 = 0{,}3$, to przy takiej samej dzisiejszej zmianie $R$ wzrost $R$ wczoraj o~1\%
-zamiast braku zmiany oznacza w~regresji dzisiejszą stopę zwrotu akcji wyższą o~0,3 punktu procentowego.
-Dla rafinerii (VLO, MPC) tę samą regresję szacujemy tylko na ich obserwacjach i~oznaczamy
-współczynniki $\pi_0^{(2)}$, $\pi_1^{(2)}$, a~ich sumę $\Pi^{(2)} = \pi_0^{(2)} + \pi_1^{(2)}$ --- łączną odpowiedź
-dwóch sesji. Współczynniki mogą przekraczać jeden lub być ujemne. Opisują reakcję na cały ruch $R$ spółki,
-obejmujący zarówno zmiany cen surowców, jak i~zmiany indeksu.
-
-\paragraph{Zmienność i~odchylenia.} Wzmocnienie zmienności to stosunek odchyleń standardowych zmian ceny i~trajektorii
-referencyjnej spółki, liczonych z~wartości na początku kolejnych sesji, a~$A_\sigma$ --- jego mediana po spółkach:
-\begin{equation}
-  A_\sigma = \operatorname{med}_i\, \frac{\sigma(\Delta \ln P_i)}{\sigma(\Delta \ln R_i)}.
-\end{equation}
-Liczba spółko-dni z~ceną odległą od trajektorii referencyjnej o~ponad 10\% wynosi
-\begin{equation}
-  N_{10} = \sum_{i}\sum_{t} \mathbf{1}\bigl[\,\bigl|\ln (P_{i,t} / R_{i,t})\bigr| > 0{,}1\,\bigr].
-\end{equation}
-Pomocniczo liczymy też opóźnienie (przesunięcie, przy którym korelacja wzajemna zmian $\ln R$ i~$\ln P$ jest
-największa, na siatce co 0,25 sesji) i~medianę korelacji dziennych stóp zwrotu $P$ i~$R$.
-
-\paragraph{Współruch.} Najpierw dla każdej spółki usuwamy ze stopy zwrotu część wyjaśnioną przez jej własną
-trajektorię referencyjną dziś i~wczoraj; zostaje reszta $u_{i,t}$ z~regresji o~tej samej postaci co~\eqref{eq:dostosowanie}, szacowanej osobno dla spółki. Współruch spółek
-niepowiązanych to średnia korelacja reszt w~zbiorze $U$ par, których graf nie łączy (bez relacji przodek--potomek
-i~bez wspólnego przodka po pominięciu indeksu):
-\begin{equation}
-  \rho_u = \frac{1}{|U|} \sum_{(i,j) \in U} \operatorname{corr}(u_i, u_j).
-\end{equation}
-To samo liczone tylko w~10\% dni o~największych ruchach indeksu oznaczamy $\rho_u^{\mathrm{s}}$. Definicję z~wniosku,
-$\operatorname{corr}(r^P) - \operatorname{corr}(r^R)$, liczymy pomocniczo: w~pilotażu była ujemna we wszystkich
-komórkach, bo własny szum ceny rozmywa wspólny czynnik $R$.
-
-\paragraph{Wiadomość o~spółce.} W~E3b porównujemy pary przebiegów z~tym samym ziarnem, z~wiadomością i~bez niej.
-Jeśli wiadomość przychodzi w~sesji $s$, odpowiedź spółki $i$ po $k$ sesjach to
-\begin{equation}
-  \Delta_{i,k} = \ln P^{\text{wiad}}_{i,\,s+k} - \ln P^{\text{bez}}_{i,\,s+k}.
-\end{equation}
-Liczymy ją dla $k = 1, 5, 20$ (protokół) i~$k = 0$, czyli na zamknięciu samej sesji z~wiadomością (analiza
-dodatkowa), dla NVDA, dla spółek połączonych z~nią w~grafie (GOOGL, META) i~średnio dla 15 spółek niepowiązanych.
-
-\subsection{Statystyka i~reguły rozstrzygania}\label{sec:statystyka}
-Jednostką analizy jest przebieg. \emph{Kontrast parowy} to średnia różnic między dwiema komórkami
-obliczonych dla przebiegów o~tym samym ziarnie. Przedział 95\% wyznaczamy metodą percentylową
-z~5000 losowań bootstrapowych po ziarnach~\cite{efron1993}.
-Przy kilku porównaniach rośnie ryzyko, że choć jedno wskaże różnicę przypadkowo. Aby je ograniczyć, stosujemy
-poprawkę Bonferroniego~\cite{dunn1961} osobno dla każdego wskaźnika w~każdym eksperymencie.
-Dla $m$ kontrastów (E1: 3, E2: 12, E3a: 10) liczymy dla każdego przedział o~poziomie ufności $1-0{,}05/m$.
-Efekt uznajemy za „wyraźny”, gdy odpowiedni przedział nie obejmuje zera.
-Interakcję mierzy różnica różnic, a~załamania --- przedział Wilsona~\cite{wilson1927} i~jednostronny test
-dokładny Fishera. Ta sama konfiguracja z~tym samym ziarnem daje identyczny przebieg, więc różnica dwóch komórek na
-tym samym ziarnie usuwa część szumu wspólnego obu komórkom; plan eksperymentów i~reguły rozstrzygania podajemy
-jawnie, zgodnie z~zaleceniami dla eksperymentów symulacyjnych~\cite{lorscheid2012}. Według
-analizy mocy na pilotażu 30 ziaren z~poprawką Bonferroniego wykrywa różnice od 0,008 w~$\rho_u$, 0,012 w~$\pi_1$
-i~0,03 w~$A_\sigma$. Tabela~\ref{tab:reguly} podaje reguły rozstrzygania zapisane w~protokole.
+\subsection{Warianty}\label{sec:warianty}
+W~każdym wariancie zmieniamy tylko jedną rzecz w~stosunku do podstawowego (tab.~\ref{tab:warianty-plan}). Nowi znający graf zastępują inwestorów śledzących
+same wiadomości, a~nowi grający na trend zastępują handlujących losowo. W~seriach z~jednym ziarnem zmieniamy dwie rzeczy naraz albo wartość
+parametru modelu.
 
 \begin{table}[!htbp]
 \centering\small
-
-\caption{Reguły rozstrzygania hipotez (zapisane przed badaniem głównym).}\label{tab:reguly}
-\begin{tabularx}{\textwidth}{@{}l Y Y Y@{}}
+\caption{Plan eksperymentu. Każdy wariant uruchamiamy na wszystkich 8 oknach. Wartości podstawowe: analiza przez pół sesji, graf zna 10\%
+inwestorów, wiadomość rozchodzi się 5 sesji, trend stanowi 10\% inwestorów, prowizji nie ma.}\label{tab:warianty-plan}
+\begin{tabularx}{\textwidth}{@{}l Y l r r@{}}
 \toprule
-Hipoteza & Wskaźniki główne & Potwierdzona, gdy & Odrzucona, gdy \\
+Pytanie & Co zmieniamy & Wartości & Ziarna & Przebiegi\\
 \midrule
-H1: szybsza reakcja & $\pi_1^{(2)}$, $\Pi^{(2)}$ & 50\% $-$ 0\% wyraźnie zmniejsza $\pi_1^{(2)}$ & 50\% $-$ 0\% wyraźnie zwiększa
-  $\pi_1^{(2)}$ \\ \addlinespace[3pt]
-H2: wzmocnienie & $A_\sigma$, $N_{10}$, $\pi_1$ & \cell{trend}~$-$~\cell{mixed} \emph{i}~$h{=}0{,}4$~$-$~$h{=}0$ wyraźnie
-  dodatnie (z~Bonferronim) w~co najmniej dwóch z~trzech wskaźników & któryś czynnik wyraźnie zmniejsza dwa z~trzech
-  wskaźników \\ \addlinespace[3pt]
-H3: współruch & $\rho_u$, $\rho_u^{\mathrm{s}}$; E3b po 5 sesjach & „bez obu” $-$ „wszystkie” wyraźnie ujemne co najmniej przy
-  jednym $h$ & wszystkie kontrasty kanałów niewyraźne lub dodatnie \\
+P1 & nic (wariant podstawowy) & --- & 3 & 24\\
+& prowizja od każdej transakcji & $\approx$0; 0,05; 0,1; 0,2; 0,4\% & 3 & 120\\ \addlinespace[2pt]
+P2 & co wie grupa kontrolna: jedna warstwa grafu, tylko dni wyników, branże, graf i~branże & 5 wariantów & 3 & 120\\
+& historia cen zamiast grafu i~razem z~nim & 20, 60, 250, 1250 dni & 3 & 192\\
+& to samo oszacowanie co z~grafem, ale bez powiązań & 20, 60 dni & 3 & 48\\
+& inne spółki (47 firm, 46 krawędzi): graf, branże, historia cen & 8 wariantów & 3 & 192\\
+& 25 spółek ma tylko 20 dni notowań, reszta 250 & z~grafem i~bez (2 wzory) & 3 & 72\\
+& pięć parametrów modelu & połowa i~podwojenie & 1 & 80\\ \addlinespace[2pt]
+P3 & odsetek znających graf & 2, 20, 30, 38\% & 3 & 96\\
+& to samo przy szybszych i~wolniejszych wiadomościach & 2 i~38\%; $z=2$ i~10 & 1 & 32\\ \addlinespace[2pt]
+P4 & czas analizy $\tau$ & 0, 1, 2, 3 sesje & 3 & 96\\
+& czas obiegu wiadomości $z$ & 1, 2, 10, 20 sesji & 3 & 96\\
+& oba czasy naraz & 9 par wartości & 1 & 72\\ \addlinespace[2pt]
+P5 & odsetek grających na trend & 5--30\% (8 wartości) & 3 & 192\\
+& kogo zastępują: śledzących wiadomości & 20\% & 3 & 24\\
+& fala: więcej grających tylko w~sesjach 31--60 & 20, 30\% & 3 & 48\\
+& wszystkie warianty P5 w~drugim scenariuszu rynku & 12 wariantów & 3 & 288\\
+\midrule
+Razem & & & & 1792\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-W~tabelach podajemy zwykłe przedziały percentylowe 95\%; decyzje z~poprawką opisujemy oddzielnie.
-Losowanie ziaren mierzy niepewność Monte Carlo warunkową względem ustalonej historii rynku.
-W~walidacji bloki dat mierzą niepewność reakcji historycznych, a~kwantyle losowych grafów opisują rozkład odniesienia dla struktur.
+\paragraph{Czym zastąpić graf?} Historia cen jest naturalną konkurencją dla grafu: kto zna dawne kursy, może sam policzyć, które spółki poruszają się
+razem. Taki inwestor używa wzoru~\eqref{eq:estimate} dla wszystkich 49 pozostałych spółek, a~kowariancje szacuje z~ostatnich $n$ dni przed oknem. Przy
+krótkiej historii takie oszacowanie jest bardzo niedokładne, dlatego korelacje ściągamy do zera metodą Schäfera i~Strimmera~\cite{schaefer2005}. Graf też korzysta z~cen: z~kursów 2018--2022 wybraliśmy krawędzie i~oszacowaliśmy ich siłę. Długość
+historii opisuje więc tylko dane konkurenta. Inwestor, który zna
+i~historię, i~graf, przyjmuje dla spółek połączonych korelację $0{,}35$, dopóki dane nie pokażą czego innego; graf liczy się wtedy tak jak 150 dodatkowych dni danych. Obie liczby
+dobraliśmy na latach 2018--2022. Aby oddzielić wkład samych powiązań od wkładu tej korekty, badamy też inwestora, który stosuje identyczną korektę bez powiązań.
+
+\paragraph{Czy wynik da się powtórzyć na innych spółkach?} Tą samą metodą zbudowaliśmy drugi graf z~krawędzi, które nie weszły do pierwszego: 47 spółek
+i~46 krawędzi. Oba zestawy nie mają ani jednej wspólnej spółki. W~drugim są krawędzie słabsze, bo najsilniejsze trafiły do pierwszego. Także tam porównujemy graf z~branżami i~z~historią cen.
+
+\paragraph{Czy graf jest wart najwięcej tam, gdzie brakuje notowań?} Spółka, która dopiero weszła na giełdę, nie ma historii cen, ale jej dostawcy i~klienci bywają znani. W~każdym przebiegu losujemy 25 z~50 spółek i~udajemy, że mają tylko 20 dni notowań, a~pozostałe 250. Inwestor szacuje powiązania z~samych cen, najlepszą dla nich metodą albo tym samym wzorem co z~grafem, lecz bez powiązań, albo z~cen i~grafu. Zależność nowej spółki od pozostałych szacujemy z~dni, które mają wspólne, a~resztę z~długiej historii~\cite{anderson1957}. O~tym, która spółka jest nowa, decyduje los, więc różnicę między nowymi i~starymi można przypisać samej długości historii. Ukrywamy tylko notowania: graf i~$\beta$ tych spółek są znane od początku. Sprawdzamy więc brak notowań, a~nie prawdziwe debiuty.
+
+\paragraph{Drugi scenariusz rynku.} Gdy brakuje kupujących, trzeba przyjąć, co jest ceną. Dlatego wszystkie warianty P5 powtarzamy na rynku o~innych zasadach: gdy brakuje jednej strony arkusza, ceną zostaje ostatnia transakcja, ale animatorzy mają 200 razy więcej gotówki, więc prawie zawsze składają ofertę kupna. Spread wynosi tam $0{,}7$\%, bo taki dawał animatorom zysk najbliższy zera. Za wynik P5 uznajemy tylko to, co zgadza się w~obu scenariuszach. Różnią się one trzema rzeczami naraz: regułą ceny, spreadem i~gotówką animatorów. Porównanie pokazuje więc, czy wynik się utrzymuje, a~nie, która z~tych rzeczy odpowiada za różnice. Dokładna ilość gotówki nie ma znaczenia: przy 20-krotności odległość cen od wartości była taka sama we wszystkich 16 sprawdzonych przebiegach.
+
+\paragraph{Seria sprawdzająca.} Po zakończeniu głównej serii dodaliśmy 906 przebiegów, które sprawdzają nasze wyjaśnienia (tab.~\ref{tab:kontrola}). Oczekiwania zapisaliśmy przed uruchomieniem, ale część wyników głównej serii była nam wtedy znana. Sprawdzamy siedem rzeczy.
+Po pierwsze, czy graf jest lepszy od \emph{partnerów wybranych z~kursów}: każdej spółce przypisujemy tylu partnerów, ilu ma w~grafie, ale wybieramy tych, z~którymi jej kurs był w~latach 2018--2022 najtrwalej skorelowany. Po drugie, czy szybsza reakcja cen bierze się z~treści grafu, czy z~samej liczby osób, które handlują według jakiejś sieci. Po trzecie, czy o~utracie równowagi decyduje liczba grających na trend, czy ich majątek. Po czwarte, czy przy wolniejszych wiadomościach graf przyspiesza ceny później. Tę część (192 przebiegi) dodaliśmy po obejrzeniu poprzednich 500, żeby na nowych ziarnach sprawdzić to, co zauważyliśmy w~głównej serii. Po piąte, ile z~szybszej reakcji to wiedza, a~ile sam nacisk zleceń, oraz czy wynik z~prowizją zmienia się, gdy pobieramy ją w~trakcie handlu. Po szóste, czy zyski z~P1 zależą od tego, kto jeszcze jest na rynku. Po siódme, co się stanie, gdy rynku nie zaczniemy od nowa co pół roku. Ostatnie 54 przebiegi dodaliśmy po próbach na jednym ziarnie, więc tylko potwierdzają to, co w~nich zobaczyliśmy; próby nie obejmowały jedynie przebiegu z~5\% grających na trend.
+W~pierwszej części każde okno ma własne ziarna, a~w~połowie przebiegów obie porównywane grupy zamieniają się inwestorami, żeby wynik nie zależał od tego, kto dostał którą rolę.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Seria sprawdzająca. Nie wlicza się do 1792 przebiegów z~tab.~\ref{tab:warianty-plan}.}\label{tab:kontrola}
+\begin{tabularx}{\textwidth}{@{}l Y l r@{}}
+\toprule
+Pytanie & Co zmieniamy & Zakres & Przebiegi\\
+\midrule
+P1 & bez kontrarian albo bez grających na trend; zastępują ich handlujący losowo & 3 ziarna & 48\\ \addlinespace[2pt]
+P2 & graf i~tylu samo partnerów wybranych z~kursów na jednym rynku & 2 zestawy spółek, 2 ziarna, zamiana grup & 64\\
+& graf bez wiadomości z~dni wyników & 1 ziarno & 8\\ \addlinespace[2pt]
+P3 & graf zna 2 albo 38\%, także z~prowizją 0,4\% & 2 zestawy, 2 ziarna (z~prowizją 1) & 96\\
+& 38\% używa błędnego grafu, prawdziwego albo partnerów z~kursów & 2 zestawy, 1 ziarno & 64\\
+& graf zna 2 albo 38\%, a~wiadomość poznają wszyscy w~ciągu 2, 5 albo 10 sesji & 2 zestawy, 2 nowe ziarna & 192\\
+& 38\% liczy podpowiedzi z~aktualnych ruchów albo z~ruchów sprzed 20--250 sesji & 2 zestawy, 2 nowe ziarna & 96\\
+& graf zna 2 albo 38\%, prowizja 0,4\% pobierana od razu z~gotówki, z~pomijaniem nieopłacalnych transakcji i~bez & 2 zestawy, 1 ziarno & 64\\ \addlinespace[2pt]
+P4 & przyspiesza tylko grupa z~grafem, bez grupy kontrolnej & 1 ziarno & 16\\ \addlinespace[2pt]
+P5 & liczba grających na trend i~ich majątek osobno & 2 scenariusze, 3 ziarna & 96\\
+& odebranie majątku w~sesji 90, samo wycofanie zleceń, brak ingerencji & 2 okna, 3--7 ziaren & 80\\
+& grający na trend patrzą na 10, 20 albo 40 sesji wstecz & 16, 20, 25\%, 2 scenariusze & 48\\
+& 240 sesji zamiast 120 & 7 okien, 2 scenariusze & 28\\
+& 960 sesji bez przerwy, 5 albo 10\% grających na trend & 3 ziarna & 6\\
+\midrule
+Razem & & & 906\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Miara zysku i~niepewność}\label{sec:miara}
+\paragraph{Zysk.} Zysk inwestora to jego majątek na końcu okna minus wartość, jaką miałby początkowy portfel bez
+żadnej transakcji, w~procentach początkowego majątku. Wzrost całego rynku nie jest więc zyskiem strategii. Suma zysków
+wszystkich uczestników, z~animatorami włącznie, wyrażona w~pieniądzach i~liczona przed prowizją, wynosi dokładnie zero, co sprawdzamy w~każdym przebiegu. \emph{Przewaga} to różnica
+zysków dwóch grup w~punktach procentowych (p.p.). \emph{Odległość ceny od wartości} to bezwzględna wartość logarytmu ich stosunku, wyrażona w~procentach
+i~uśredniona po spółkach. Przy małych różnicach jest to po prostu różnica procentowa. Mówimy, że rynek \emph{traci równowagę}, gdy ta odległość
+przekracza 10\% przez pięć sesji z~rzędu, czyli jest pięć razy większa niż zwykle. Ten próg ustaliliśmy przed uruchomieniem symulacji. Zysk podajemy czasem także \emph{według wartości}: wtedy akcje
+na końcu wyceniamy po ich wartości, a~nie po cenie rynkowej. Pokazuje to, czy zysk nie jest tylko papierowy.
+
+\paragraph{Niepewność.} Przebiegi z~tego samego okna korzystają z~tych samych prawdziwych kursów, więc nie są niezależne.
+Niezależną obserwacją jest okno. Uśredniamy ziarna i~podajemy 95-procentowy przedział Studenta z~8 średnich. Wynik zależy głównie od okna:
+przewaga znających graf różni się między oknami nawet o~$12$~p.p., a~odchylenie standardowe między ziarnami w~wariancie podstawowym to tylko $0{,}2$~p.p. Dlatego większość serii
+dodatkowych ma jedno ziarno. Na niestabilnym rynku ziarno znaczy więcej: przy 16\% grających na trend odchylenie wynosi $0{,}5$, a~przy 30\% już $3{,}1$~p.p. Główne warianty P5 mają więc trzy ziarna, a~te z~jednym traktujemy jako ilustrację. Przedziały zakładają, że okna są niezależne, a~sąsiednie mogą należeć do tego samego okresu na giełdzie. Główne porównania w~P1--P5 ustaliliśmy przed uruchomieniem danej serii, pozostałe mają charakter rozpoznawczy. W~pracy podajemy ponad sto przedziałów i~nie poprawiamy ich na liczbę porównań. Kilka z~nich może więc omijać zero przypadkiem, dlatego na pojedynczym wyniku bliskim zera nie opieramy wniosków.
+
+\paragraph{Co wiedzieliśmy wcześniej?} Na tych samych oknach uruchamialiśmy już dwie wcześniejsze wersje symulacji. Po usunięciu wykrytych w~nich błędów powtórzyliśmy wszystkie przebiegi, więc okna 2023--2026 nie są dla nas zupełnie nowe, choć niczego do nich nie dopasowywaliśmy. Prognozy liczbowe dla P2 zapisaliśmy przed uruchomieniem poprawionej wersji (podrozdz.~\ref{sec:p2}). Drugi zestaw spółek sprawdza, czy wynik przenosi się na inne firmy, ale w~tych samych latach, a~część jego powiązań widzieliśmy w~teście 89 krawędzi z~podrozdz.~\ref{sec:test}. Nowego okresu, którego nikt z~nas nie oglądał, w~tej pracy nie ma.
 
 \section{Wyniki}\label{sec:wyniki}
-
-\subsection{P1. \questionOne{} (E1)}\label{sec:p7}
-
-Na tej samej historii cen surowców i~indeksu porównaliśmy reakcję kursów rafinerii VLO i~MPC,
-gdy spośród 300 wyceniających kursy dostawców obserwowało 0, 125, 150 lub 250 inwestorów.
-
-Przy większym udziale wyceniających sieciowych reakcja rafinerii była słabsza w~dniu zmiany wyceny referencyjnej,
-silniejsza następnego dnia i~większa łącznie w~obu sesjach.
-Między wariantami z~250 i~0 takimi inwestorami współczynnik reakcji w~następnej sesji ($\pi_1^{(2)}$) wzrósł
-o~0,515 (95\% przedział bootstrapowy [0,480; 0,550]). Po poprawce Bonferroniego dla trzech porównań
-wariantów z~0, 125 i~250 wyceniającymi sieciowymi (rozdz.~\ref{sec:statystyka}) szerszy przedział
-[0,472; 0,558] nadal nie obejmował zera.
-Efekt ma kierunek przeciwny do przewidywanego, więc odrzucamy H1 zgodnie z~regułą z~tabeli~\ref{tab:reguly}.
-
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=0.94\textwidth]{f7_p7_network_share.png}
-\caption{Reakcja kursów rafinerii na wzrost ich wyceny referencyjnej o~1\% w~czterech wariantach rynku.
-Słupki przedstawiają średnie z~30 przebiegów, a~kreski --- przedziały 95\% z~5000 losowań bootstrapowych po ziarnach.}\label{fig:e7}
-\end{figure}
-
-Między skrajnymi wariantami oszacowana reakcja na wzrost wyceny referencyjnej o~1\% zmalała w~tej samej
-sesji z~1,21\% do 0,95\%, a~w~następnej wzrosła z~$-0{,}03$\% do 0,49\% (rys.~\ref{fig:e7}).
-Łączna odpowiedź w~dwóch sesjach wzrosła z~1,19\% do 1,44\%. Wzrost współczynnika reakcji w~następnej sesji
-wyniósł 0,055 [0,047; 0,062] dla 18 spółek łącznie wobec 0,515 dla rafinerii.
-
-\paragraph{Czy podobny wynik widać dla samej ropy?}
-Porównaliśmy rzeczywiste i~symulowane stopy zwrotu VLO i~MPC w~tych samych 490 sesjach z~lat 2024--2025.
-Dla każdej rafinerii zastosowaliśmy tę samą regresję dziennych stóp zwrotu na bieżące i~wczorajsze zmiany
-wszystkich pięciu sygnałów zewnętrznych, po czym uśredniliśmy współczynniki obu spółek.
-
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=\textwidth]{f7_p7_wti_refineries.png}
-\caption{Oszacowana zmiana dziennej stopy zwrotu VLO i~MPC przy wzroście ceny WTI o~1\%, w~tej samej
-i~w~następnej sesji. Punkty pokazują średnie oszacowania dla obu rafinerii. Przedziały 95\% obliczono
-bootstrapem po blokach 10 kolejnych sesji dla rynku rzeczywistego oraz po 30 przebiegach na tej samej
-historii cen dla każdego wariantu symulacji.}\label{fig:e7-wti}
-\end{figure}
-
-W~dniu wzrostu ceny WTI o~1\% oszacowana reakcja rzeczywistych rafinerii wyniosła $+0{,}37$~p.p.
-W~wariancie z~250 wyceniającymi sieciowymi wyniosła $+0{,}35$~p.p., a~w~wariancie bez nich $+0{,}48$~p.p.
-W~następnej sesji oszacowanie dla rynku było bliskie zeru ($+0{,}01$~p.p., przedział 95\% [$-0{,}09$;
-$+0{,}12$]), podczas gdy w~symulacji wyniosło $+0{,}24$~p.p. przy 250 wyceniających sieciowych i~$-0{,}02$~p.p.
-przy ich braku (rys.~\ref{fig:e7-wti}). Różnica między wariantami wyniosła 0,253~p.p. (95\% przedział
-bootstrapowy [0,237; 0,269] dla 30 par przebiegów). Wariant sieciowy był więc bliższy oszacowaniu dla rynku
-w~dniu zmiany ceny ropy, a~w~następnej sesji dawał silniejszą reakcję, niż wskazywały dane.
-
-Jest to dodatkowe porównanie w~okresie użytym do kalibracji (rozdz.~\ref{sec:plan}). Decyzja w~sprawie H1
-opiera się na zaplanowanym porównaniu reakcji rafinerii na zmianę ich wyceny referencyjnej (rys.~\ref{fig:e7}).
-
-W~E1 źródło cen i~wagi zmieniają się razem, więc wynik dotyczy całej reguły wyceny. Wpływ źródła ceny można
-sprawdzić, podając tym samym inwestorom sieciowym wartość referencyjną dostawcy $R_j$ w~miejsce jego kursu $P_j$,
-przy tych samych wagach i~opóźnieniach obserwacji.
-
-\clearpage
-\subsection{P2. \questionTwo{} (E2)}\label{sec:p5}
-
-Na tej samej historii cen surowców i~indeksu porównaliśmy trzy składy inwestorów przy trzech wagach
-naśladowania ($h$).
-
-Przejście do składu z~większym udziałem inwestorów trendowych i~zwiększenie wagi naśladowania podniosły wzmocnienie zmienności
-($A_\sigma$), liczbę dużych odchyleń od wyceny referencyjnej ($N_{10}$) oraz reakcję w~następnej sesji
-($\pi_1$). Zmiana z~\cell{mixed} na \cell{trend} bez naśladowania dała średnio o~118 przypadków dużego
-odchylenia więcej na przebieg. Zwiększenie $h$ z~0 do 0,4 w~składzie \cell{mixed} dało ich o~30 więcej.
-
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=\textwidth]{f7_e5_cells.png}
-\caption{Średnia liczba dużych odchyleń od wyceny referencyjnej i~średnia reakcja w~następnej sesji dla każdego
-składu i~wagi naśladowania. Średnie obejmują przebiegi bez załamania.
-W~nawiasach podano liczbę załamań względem liczby przebiegów w~danym wariancie. Skale barw różnią się między panelami.}\label{fig:e5-cells}
-\end{figure}
-
-Na rysunku~\ref{fig:e5-cells} jeden przypadek dużego odchylenia oznacza jedną spółkę w~jednej sesji
-z~$|\ln(P/R)|>0{,}1$. W~składzie \cell{trend} liczba takich przypadków rośnie wraz z~naśladowaniem
-znacznie silniej niż w~\cell{mixed}. Reakcja w~następnej sesji jest natomiast wyższa w~\cell{trend}
-już przy $h=0$. Tabela~\ref{tab:h3} pokazuje, jak duży jest efekt każdej z~tych zmian i~jak dokładnie go oszacowano.
-
+\subsection{P1. \questionOne}\label{sec:p1}
 \begin{table}[!htbp]
 \centering\small
-\caption{Zmiany trzech wskaźników E2 względem składu \cell{mixed} bez naśladowania.}\label{tab:h3}
-\begin{tabular}{@{}l c c@{}}
+\caption{Zysk strategii w~wariancie podstawowym po 120 sesjach, w~procentach majątku.}\label{tab:zyski}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}l r c r r r r@{}}
 \toprule
-Wskaźnik & \makecell{Zmiana składu na \cell{trend}\\przy $h=0$}
-         & \makecell{Zwiększenie $h$ do 0,4\\w~składzie \cell{mixed}} \\
+& \multicolumn{3}{c}{Zysk (\%)} & Okna z~zyskiem & Inwestorzy & \\ \cmidrule(lr){2-4}
+Strategia & średnia & przedział 95\% & najgorsze okno & (z 8) & z~zyskiem & Obrót\\
 \midrule
-Wzmocnienie zmienności ($A_\sigma$) & $+0{,}193$ [0,177; 0,210] & $+0{,}102$ [0,088; 0,115] \\
-Liczba dużych odchyleń ($N_{10}$) & $+118$ [90; 150] & $+30$ [22; 37] \\
-Reakcja w~następnej sesji ($\pi_1$) & $+0{,}169$ [0,160; 0,177] & $+0{,}048$ [0,041; 0,055] \\
+Znający graf & $+9{,}3$ & $5{,}5$ do $13{,}0$ & $3{,}2$ & 8 & $99{,}8$\% & $34{,}9$\\
+Trend & $+6{,}9$ & $0{,}2$ do $13{,}5$ & $-2{,}5$ & 7 & $80$\% & $10{,}1$\\
+Błędny graf & $+2{,}9$ & $1{,}1$ do $4{,}7$ & $0{,}3$ & 8 & $84$\% & $36{,}5$\\
+Tylko wiadomości & $+2{,}7$ & $1{,}6$ do $3{,}9$ & $1{,}0$ & 8 & $87$\% & $31{,}7$\\
+Animatorzy rynku & $+1{,}0$ & $0{,}1$ do $2{,}0$ & $-1{,}2$ & 7 & $76$\% & $50{,}8$\\
+Stałe udziały & $-0{,}7$ & $-2{,}1$ do $0{,}6$ & $-4{,}4$ & 3 & $38$\% & $0{,}2$\\
+Losowa & $-4{,}5$ & $-6{,}1$ do $-2{,}9$ & $-9{,}0$ & 0 & $5$\% & $17{,}4$\\
+Kontrarianie & $-18{,}7$ & $-23{,}2$ do $-14{,}2$ & $-28{,}8$ & 0 & $0$\% & $17{,}6$\\
 \bottomrule
 \end{tabular}
-\tablenote{Średnie różnice w~parach o~tym samym ziarnie i~przedziały bootstrapowe 95\% bez korekty.
-Zmiana składu obejmuje 29 par, a~zmiana wagi naśladowania 30 par.}
+\tablenote{Obrót to wartość wszystkich transakcji podzielona przez początkowy majątek. Odsetek inwestorów z~zyskiem pochodzi z~serii z~jednym ziarnem.}
 \end{table}
 
-Dla każdego z~trzech wskaźników kontrast \cell{trend} względem \cell{mixed} pozostaje dodatni przy każdej
-wadze, a~kontrast $h=0{,}4$ względem $h=0$ pozostaje dodatni w~każdym składzie. Wszystkie te różnice
-spełniają kryterium po poprawce Bonferroniego, więc potwierdzamy H2 (tab.~\ref{tab:reguly}).
+\paragraph{Zarabia informacja.} Znający graf zyskali średnio $9{,}3$\%, a~śledzący same wiadomości $2{,}7$\%
+(tab.~\ref{tab:zyski}, rys.~\ref{fig:zyski}a). Obie grupy zakończyły z~zyskiem każde z~ośmiu okien. W~grupie z~grafem zarobili przy tym
+prawie wszyscy, a~nie tylko kilku szczęśliwców: w~serii z~jednym ziarnem zysk był dodatni w~399 z~400 obserwacji inwestor--okno (rys.~\ref{fig:zyski}b). Zysk narasta równomiernie przez całe pół roku
+(rys.~\ref{fig:okna}a), więc nie jest skutkiem jednego udanego dnia.
 
-Wyniki dotyczą całych reguł modelu. Wpływ strategii trendowej można sprawdzić, zmieniając jej udział przy
-stałej proporcji obu typów wyceniających. Przy większym $h$ inwestor słabiej reaguje też na własną ocenę.
-W~sprawdzeniu na jednym ziarnie sygnał znajomych był zerowy w~około dwóch trzecich decyzji, w~których
-własny sygnał był niezerowy. Utrzymanie stałej wagi własnego sygnału pozwoliłoby oszacować wkład zleceń znajomych.
-
-\FloatBarrier
-\subsection{P3. \questionThree{} (E3a, E3b)}\label{sec:p6}
-
-Na tej samej historii rynku włączaliśmy i~wyłączaliśmy limit ryzyka oraz rebalansowanie (E3a), a~przy stałych
-cenach surowców i~indeksu porównaliśmy przebiegi z~wiadomością o~NVDA i~bez niej (E3b).
-
-Po wyłączeniu obu reguł średnia korelacja reszt w~parach niepowiązanych ($\rho_u$) zmieniła się o~$-0{,}0009$
-[$-0{,}0067$; 0,0052] bez naśladowania i~o~$-0{,}0003$ [$-0{,}0040$; 0,0038] przy $h=0{,}4$.
-Odrzucamy H3 dla obu reguł (tab.~\ref{tab:reguly}). Po wiadomości o~NVDA największe spadki
-odnotowaliśmy w~tej spółce i~u~jej dwóch sąsiadów w~grafie.
-
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=\textwidth]{f7_p6_channels.png}
-\caption{Skutki wyłączenia reguł portfelowych w~E3a. Dwa pierwsze panele pokazują średnią korelację reszt
-w~całym okresie i~w~10\% sesji o~największych bezwzględnych zmianach indeksu. Linia przerywana oznacza
-wynik dla tych samych par na rzeczywistym rynku. Prawy panel pokazuje średnią liczbę uruchomień limitu ryzyka
-na przebieg. Odcinki oznaczają przedziały 95\%.}\label{fig:e6a}
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{strategy_profits.pdf}
+\caption{Wariant podstawowy. (a)~Średni zysk każdej strategii; kreski to przedziały 95\%. (b)~Zyski pojedynczych inwestorów: prostokąt obejmuje
+środkowe 50\%, linia środkowe 90\%, biała kreska to mediana. Po prawej odsetek inwestorów, którzy zarobili.}\label{fig:zyski}
 \end{figure}
 
-\paragraph{E3a.} Dla każdej z~109 par korelowaliśmy tę część dziennych stóp zwrotu, która pozostaje
-po uwzględnieniu wyceny referencyjnej każdej spółki. Żaden wariant wyłączenia reguł nie dał wyraźnego
-spadku korelacji, także w~sesjach o~największych ruchach indeksu. Przy obu regułach limit ryzyka
-uruchamiał sprzedaż średnio 13,5 raza na przebieg bez naśladowania i~6,4 raza przy $h=0{,}4$.
-Po wyłączeniu limitu takich uruchomień było zero (rys.~\ref{fig:e6a}).
+\paragraph{Trend zarabia, ale nierówno.} Grający na trend osiągnęli średnio $6{,}9$\%, lecz w~poszczególnych
+oknach od $-2{,}5$ do $20{,}4$\% (rys.~\ref{fig:okna}b). Ich zysk
+bierze się z~powolnego obiegu wiadomości: ruch ceny, który się zaczął, zwykle trwa jeszcze kilka sesji. Średni zysk jest tu o~$14$\% mniejszy niż jego odchylenie standardowe między oknami, a~u~znających graf i~u~śledzących wiadomości dwa razy od niego większy. Strategia ta nie wymaga żadnej wiedzy
+o~spółkach i~obraca majątkiem ponad trzy razy rzadziej niż znający graf.
 
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=\textwidth]{f7_p6_shock.png}
-\caption{Wpływ wiadomości o~NVDA na kurs tej spółki, na kursy GOOGL i~META oraz na kursy pozostałych 15 spółek.
-Punkty pokazują średnią różnicę logarytmów cen pomnożoną przez 100 (30 par przebiegów, przedziały 95\%).
-Zero na osi poziomej oznacza zamknięcie sesji z~wiadomością. Każdy panel ma inną skalę pionową.}\label{fig:e6b}
+\paragraph{Kto traci?} Kontrarianie tracą $19$\%. Mniej więcej połowa tej straty ma to samo źródło co zysk z~trendu: kupują po spadku, który
+jeszcze się nie skończył. Gdy wszyscy poznają wiadomości od razu, trend nie zarabia ($-1{,}3$\%, przedział od $-6{,}0$ do $3{,}4$), a~kontrarianie nadal tracą $10{,}1$\% (od $6{,}2$ do $14{,}0$). Powolny obieg zabiera im więc dodatkowe $8{,}6$~p.p. (od $4{,}3$ do $13{,}0$). Pozostałej straty nie rozkładamy na części. Handlujący losowo oddają $4{,}5$\%. Nie mają informacji, więc płacą za sam handel: na każde 100 dolarów
+obrotu tracą przeciętnie $26$ centów. Utrzymujący stałe udziały prawie nie handlują i~kończą blisko zera. Średni zysk animatorów
+też jest bliski zera, ale różnią się oni między sobą najbardziej. Każdy obsługuje jedną spółkę i~traci dużo, gdy jej cena gwałtownie się zmieni.
+
+\paragraph{Czy zysk zależy od tego, kto jest po drugiej stronie?} Zysk z~samych wiadomości tak, a~przewaga grafu nie. Kontrarianie to 10\% inwestorów, a~ponoszą dwie trzecie wszystkich strat. Gdy zastąpią ich handlujący losowo, śledzący same wiadomości zarabiają tylko $0{,}1$\% (przedział od $-0{,}6$ do $0{,}9$, dodatnio w~3 z~8 okien), a~grający na trend $4{,}6$\% (od $-1{,}4$ do $10{,}6$). Znający graf zyskują nadal $7{,}5$\%, a~ich przewaga wynosi $7{,}3$~p.p. (od $4{,}1$ do $10{,}6$). Bez grających na trend jest to $6{,}7$~p.p. (od $3{,}2$ do $10{,}3$). W~obu przypadkach przewaga jest dodatnia w~8 z~8 okien.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{strategy_windows.pdf}
+\caption{(a)~Zysk strategii w~trakcie przebiegu, średnio z~8 okien. (b)~Zysk w~każdym oknie; pod kolumną podano miesiąc, w~którym okno się
+zaczyna.}\label{fig:okna}
 \end{figure}
 
-\paragraph{E3b.} Po obniżeniu wyceny NVDA o~połowę kurs tej spółki bez naśladowania odzwierciedlił
-na zamknięciu około jednej trzeciej szoku w~skali logarytmicznej, a~na koniec następnej sesji prawie cały.
-Po pięciu sesjach kursy GOOGL i~META były średnio o~około 2,9\% niższe niż w~przebiegach bez wiadomości.
-Spadek pokazuje konsekwencję krawędzi od NVDA do tych spółek, które dodaliśmy ręcznie. W~pozostałych 15
-spółkach średnia zmiana wyniosła $-0{,}06$ punktu logarytmicznego, a~średnia wielkość zmiany bez względu
-na znak wyniosła 0,34 punktu. Część zmian poza sąsiedztwem NVDA znosiła się zatem w~średniej
-(rys.~\ref{fig:e6b}).
+\paragraph{Czy zysk przetrwa prowizję?} W~wariancie podstawowym płaci się tylko spread, a~znający graf obracają majątkiem $35$ razy w~pół roku.
+Gdyby handlowali tak samo i~płacili prowizję, stawka $0{,}27$\% zabrałaby im cały zysk, a~śledzącym wiadomości wystarczyłoby $0{,}09$\%
+(rys.~\ref{fig:prowizja}, linie kropkowane). Rozsądny inwestor zawiera jednak tylko te transakcje, na których spodziewa się zarobić więcej, niż wynosi prowizja. Tak postępują wszystkie strategie oprócz losowej, stałych udziałów i~animatorów. Prowizję odejmujemy od zysku po zakończeniu przebiegu, więc nie zmniejsza ona gotówki w~trakcie handlu. Gdy na próbę pobieraliśmy ją od razu z~gotówki, przewaga zmieniała się średnio najwyżej o~$0{,}3$~p.p.
+Wtedy obraca majątkiem $11$--$15$ razy i~przy prowizji $0{,}4$\% z~grafem nadal zyskuje $3{,}8$\% (przedział od $1{,}3$ do $6{,}2$, dodatnio w~8 z~8 okien). Bez grafu nie zostaje nic:
+$0{,}1$\% (przedział od $-2{,}8$ do $2{,}9$).
 
-\begin{samepage}
-Inwestorzy nadal korzystali ze wspólnej gotówki, a~testowany kanał sprzedaży portfelowej miał ograniczony
-zasięg, bo portfele obejmowały cztery spółki, a~limit ryzyka dotyczył 25\% inwestorów.\par
-\end{samepage}
-
-\subsection{Załamania przebiegów}
-
-Poza E3b próg załamania przekroczyły dwa z~570 przebiegów, oba w~składzie \cell{trend} w~E2.
-Ponowne obliczenie głównych porównań E2 z~uwzględnieniem obu przebiegów daje tę samą decyzję dla H2
-(dodatek~\ref{sec:zal-osobno}).
-
-\section{Walidacja: co model odtwarza, a~czego nie}\label{sec:walidacja}
-
-Wyniki E1--E3 opisują reakcje wewnątrz symulacji. Poniżej sprawdzamy, na ile przypominają one reakcje na rzeczywistym rynku
-i~ile do tego dopasowania wnosi graf. Wagi z~lat 2021--2023 sprawdzamy na stopach zwrotu z~lat 2024--2025
-(rozdz.~\ref{sec:poza-proba}). Trajektoria $R$ korzysta tu z~cen surowców i~indeksu z~tej samej sesji.
-Następnie sprawdzamy, czy jednodniowe opóźnienia widoczne w~symulacji wykrywamy również na rzeczywistym rynku
-(rozdz.~\ref{sec:opoznienia}).
-Porównania przebiegów rynku agentowego z~danymi dotyczą okresu użytego do kalibracji (rozdz.~\ref{sec:plan}).
-Ponieważ te same własności statystyczne odtwarza wiele modeli~\cite{fagiolo2007}, każde
-porównanie ma kontrolę, bez której nie da się go zinterpretować:
-\begin{itemize}
-  \item dla wartości liczonych z~$R$: $R$ 200 grafów losowych, czyli krawędzi badanego grafu z~losowo zamienionymi
-  rodzicami i~dziećmi (każda spółka zachowuje liczbę rodziców, każdy rodzic --- liczbę dzieci) i~wagami
-  oszacowanymi na nowo na latach 2021--2023;
-  \item dla symulacji: komórka główna (\cell{mixed}, $h = 0{,}2$) na dwóch grafach losowych i~na płaskich wejściach
-  (stałe sygnały zewnętrzne), na 10 ziarnach wspólnych z~komórką główną.
-\end{itemize}
-Zgodność wyniku z~kontrolą ogranicza możliwość przypisania go badanemu mechanizmowi.
-
-\subsection{Graf poza próbą}\label{sec:poza-proba}
-
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=\textwidth]{f8_out_of_sample.png}
-\caption{Korelacja dziennej stopy zwrotu $R$ (wagi 2021--2023, prawdziwe sygnały 2024--2025) z~prawdziwą stopą
-zwrotu każdej spółki w~latach 2024--2025, obok $R$ z~samymi bezpośrednimi ekspozycjami (bez krawędzi między
-spółkami) i~samej bety rynkowej. Linie: średnia i~95.~percentyl dla 200 grafów losowych.}\label{fig:oos}
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{strategy_commission.pdf}
+\caption{Zysk po odjęciu prowizji; punkt przy zerze to stawka $0{,}0001$\%: (a)~znających graf, (b)~śledzących tylko wiadomości. Linia ciągła: inwestor pomija transakcje, które się nie opłacają. Linia
+kropkowana: handluje tak, jakby prowizji nie było. (c)~Obrót inwestorów, którzy pomijają nieopłacalne transakcje.}\label{fig:prowizja}
 \end{figure}
 
-Mediana po spółkach korelacji $R$ z~prawdziwą stopą zwrotu wynosi 0,595, a~samej bety rynkowej 0,526
-(rys.~\ref{fig:oos}). Grafy
-losowe dają średnio 0,563 (95.~percentyl 0,590) i~żaden z~200 nie osiąga mediany badanego grafu. Taką samą medianę,
-0,595, daje jednak $R$ z~samymi bezpośrednimi ekspozycjami spółek na surowce i~indeks, bez krawędzi między
-spółkami. Dla poszczególnych spółek różnice były rzędu jednej tysięcznej lub mniejsze. Przewagę nad grafami losowymi daje więc
-właściwy dobór ekspozycji na surowce (grafy losowe przestawiają także krawędzie surowiec $\to$ spółka), a~nie
-krawędzie między spółkami. Wagi bezpośrednie są szacowane na tych samych danych i~mogą ujmować łączne ekspozycje związane z~kilkoma ścieżkami (rozdz.~\ref{sec:graf}). Krawędzie między spółkami mają znaczenie wewnątrz modelu, bo od nich
-zależy, kiedy reagują wyceniający sieciowi (rozdz.~\ref{sec:p7}), ale ich dodatkowej wartości dla objaśnienia
-prawdziwego rynku ten sprawdzian nie pokazuje. Graf zyskuje na spółkach surowcowych (COP 0,67 wobec 0,42 dla bety, EOG 0,66 wobec 0,40, NEM 0,66 wobec 0,23, VLO 0,53 wobec
-0,41). Dla spółek technologicznych i~JPM $R$ zawiera tylko ruch indeksu, więc równa się becie. Dla DUK korelacja
-jest bliska zeru w~obu modelach ($-0{,}02$): w~latach 2024--2025 ta spółka energetyczna nie podążała ani za
-indeksem, ani za gazem.
+Sama oszczędność na transakcjach pomaga słabiej poinformowanym. Śledzący wiadomości zyskują na niej $1{,}6$~p.p. jeszcze przed prowizją, a~znający graf nic.
+Dlatego przewaga grafu wynosi przy tej zasadzie od $4{,}6$~p.p. przy prowizji bliskiej zera ($0{,}0001$\%) do $3{,}7$~p.p. przy $0{,}4$\%, a~nie $6{,}6$~p.p. jak w~wariancie podstawowym. Większość spadku bierze się więc z~samej zasady, a~nie z~wysokości prowizji. W~każdym z~tych wariantów jest dodatnia w~8 z~8 okien.
 
-\subsection{Przewidywalne opóźnienia}\label{sec:opoznienia}
-W~E1 mierzyliśmy, jak kursy dwóch rafinerii reagują na zmianę ich własnej wyceny referencyjnej w~tej samej
-i~w~następnej sesji (rozdz.~\ref{sec:p7}). Dla tych samych rafinerii zestawiliśmy też symulowaną i~rzeczywistą
-reakcję na WTI (rys.~\ref{fig:e7-wti}). Tutaj sprawdzamy, czy wczorajsza stopa zwrotu rodzica pozwala przewidzieć
-dzisiejszą stopę zwrotu dziecka na danej krawędzi, zarówno w~symulacji, jak i~w~danych rzeczywistych.
-Test obejmuje 29 krawędzi z~pominięciem indeksu (15 surowiec--spółka i~14 spółka--spółka). Dla surowców
-zmienną objaśniającą jest w~obu porównaniach wczorajsza historyczna stopa zwrotu.
+\paragraph{Odpowiedź na P1.} Zarabiają znający graf i, mniej równo, grający na trend. Śledzący same wiadomości też kończą z~zyskiem, ale głównie kosztem kontrarian. Tracą kontrarianie i~handlujący losowo. Przy prowizji $0{,}4$\% tylko
+znający graf mają zysk wyraźnie większy od zera; zysk na trendzie zależy od okna ($3{,}6$\%, przedział od $-7{,}8$ do $14{,}9$).
+
+\subsection{P2. \questionTwo}\label{sec:p2}
+\paragraph{Ile daje graf?} Znający graf zarobili o~$6{,}6$~p.p. więcej niż śledzący tylko wiadomości (przedział od $3{,}3$ do $9{,}8$). Przewaga była
+dodatnia w~8 z~8 okien (rys.~\ref{fig:przewaga}a). Decyduje treść grafu, a~nie sam sposób handlu:
+inwestorzy z~pozamienianymi spółkami zyskali $2{,}9$\%, czyli prawie tyle co bez grafu (różnica $0{,}2$~p.p., przedział od $-0{,}7$ do $1{,}1$). Przewaga nad nimi wynosi
+$6{,}4$~p.p. (przedział od $3{,}8$ do $9{,}0$).
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{strategy_gain.pdf}
+\caption{Skąd bierze się przewaga znających graf. (a)~Przewaga w~każdym oknie. (b)~Przewaga a~średnia wielkość własnych ruchów spółek w~oknie; punkt to
+jedno okno. (c)~Przewaga na każdej spółce a~średnia wielkość ruchu, który można odczytać z~grafu; punkt to jedna spółka.}\label{fig:przewaga}
+\end{figure}
+
+\paragraph{Kiedy i~na czym graf zarabia?} Między oknami przewaga waha się od $1{,}6$ do $14{,}0$~p.p.; bez najsilniejszego okna średnia wynosi $5{,}5$, a~bez dwóch najsilniejszych $4{,}7$~p.p. Przewaga jest zwykle większa, gdy spółki dużo
+się ruszają (rys.~\ref{fig:przewaga}b, korelacja $0{,}81$). Znający graf
+zarobili więcej niż śledzący wiadomości na 49 z~50 spółek, lecz nierówno: pięć spółek z~branży układów scalonych (Ultra Clean, Ichor, MKS, Applied Materials
+i~Lam Research) daje $31$\% całej przewagi. Bez nich pozostaje $4{,}5$~p.p. (przedział od $2{,}5$ do $6{,}5$). Decyduje wielkość ruchu, który da się odczytać z~grafu (korelacja $0{,}91$),
+a~nie liczba partnerów spółki (korelacja $0{,}04$).
+
+\paragraph{Która część grafu zarabia?} Obie warstwy. Same powiązania ujawnione (45 par) dają $3{,}2$~p.p., a~same ukryte (60 par) $3{,}9$~p.p. (rys.~\ref{fig:zrodla}a). Warstwa, której nie
+opisuje żaden raport, jest więc jako całość co najmniej tak samo cenna. Wartości pojedynczej pary to nie mierzy. Wariant kontrolny dotyczy samych dni ogłoszenia wyników, od których zaczęliśmy ten artykuł. Inwestor, który korzysta z~ruchów partnerów tylko
+w~takie dni, nie zyskuje mierzalnej przewagi: $0{,}2$~p.p. (przedział od $-0{,}2$ do $0{,}7$). Każda spółka ogłasza wyniki cztery razy w~roku, a~zwykłych wiadomości jest wielokrotnie więcej. To na nich graf zarabia. Potwierdza to odwrotny wariant: gdy z~całego grafu usuniemy tylko dni wyników, przewaga maleje o~$0{,}3$~p.p., a~przedział zawiera zero (od $-0{,}1$ do $0{,}8$).
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{strategy_sources.pdf}
+\caption{(a)~Przewaga nad śledzącymi tylko wiadomości w~zależności od tego, jakie powiązania zna inwestor. (b)~Przewaga na dwóch rozłącznych zestawach spółek; kropka to jedno okno, kwadrat to średnia.
+(c)~Przewaga, gdy jeden z~przyjętych parametrów jest dwa razy mniejszy albo dwa razy większy. Kreski to przedziały
+95\%.}\label{fig:zrodla}
+\end{figure}
+
+\paragraph{Czy nie wystarczy znać branżę?} Podział na branże jest powszechnie znany i~też mówi, które spółki są podobne.
+Inwestor, który łączy wszystkie 234 pary spółek o~tym samym dwucyfrowym kodzie SIC, zyskuje $5{,}3$~p.p. Znający graf, którzy handlują z~nim na tym samym rynku, zyskują $5{,}9$~p.p., czyli o~$0{,}6$ więcej (przedział od $0{,}1$ do $1{,}1$). To mała różnica
+i~jedno z~wielu porównań, więc nie twierdzimy, że graf jest lepszy od klasyfikacji. Osiąga jednak co najmniej to samo ze 105 par zamiast 234.
+Mocniejszy jest inny wynik: kto dołoży graf do branż, ma przewagę większą o~$1{,}5$~p.p. (przedział od $0{,}7$ do $2{,}3$, dodatnio w~8 z~8 okien). To porównanie dwóch osobnych rynków; sam zysk rośnie o~$1{,}2$~p.p. (od $0{,}5$ do $1{,}9$). Graf zawiera więc informację, której
+w~branżach nie ma. Tworzą ją pary z~różnych branż, których jest 47 ze 105.
+
+\paragraph{Czy partnerów można wybrać z~samych kursów?} Tak. Krawędzie grafu pochodzą z~raportów, ale najsilniejsze wskazały kursy. Sprawdzamy więc, co wnoszą raporty: każdej spółce przypisujemy tylu partnerów, ilu ma w~grafie, lecz wybieramy tych, z~którymi jej kurs był w~latach 2018--2022 najtrwalej skorelowany. Taki inwestor zarabia nieco więcej niż znający graf (rys.~\ref{fig:zastepniki}). Na 50 spółkach zyskuje $5{,}8$~p.p. wobec $5{,}6$~p.p. dla grafu na tym samym rynku (graf minus zastępnik: $-0{,}2$~p.p., przedział od $-0{,}4$ do $-0{,}1$), a~na 47 innych $2{,}9$ wobec $2{,}3$~p.p. ($-0{,}6$~p.p., od $-0{,}9$ do $-0{,}4$, w~każdym z~8 okien na niekorzyść grafu).
+Na pierwszym zestawie trzy czwarte partnerów wybranych z~kursów to ci sami partnerzy, których spółka ma w~grafie, a~na drugim dwie piąte.
+Liczbę partnerów każdej spółki bierzemy tu z~grafu, więc ten test sprawdza tylko ich wybór. Czy wystarczą same kursy, pokazuje inwestor, który nie korzysta z~grafu w~ogóle i~szacuje wszystkie powiązania z~pięciu lat notowań przed oknem. Zarabia on o~$2{,}4$~p.p. więcej niż znający graf na 50 spółkach i~o~$2{,}6$~p.p. więcej na 47 innych, w~obu zestawach w~8 z~8 okien. Korzysta jednak z~kursów wszystkich spółek i~odświeża oszacowania przed każdym oknem, a~graf pozostaje ten sam. Kto ma taką historię, nie potrzebuje więc listy powiązań z~raportów, żeby zarobić. Na prawdziwych kursach z~lat 2023--2026 obie sieci są zresztą podobnie dokładne: średni błąd oszacowania dziennego ruchu wynosi na 50 spółkach $1{,}08$~p.p. dla grafu i~dla partnerów z~kursów, a~na 47 innych $1{,}32$ i~$1{,}29$~p.p. (kursy są tu dokładniejsze w~każdym z~8 okien). Raporty mówią natomiast, \emph{dlaczego} spółki poruszają się razem, i~można je przeczytać, zanim powstanie długa historia kursów.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=0.72\textwidth]{strategy_competitors.pdf}
+\caption{Graf i~tańsza wiedza. W~każdej parze obie grupy inwestorów handlują na tym samym rynku. Zastępnikiem grafu jest podział na branże albo tylu samo partnerów wybranych z~kursów 2018--2022. Kreski to przedziały 95\%.}\label{fig:zastepniki}
+\end{figure}
+
+\paragraph{Czy wystarczy krótsza historia cen?} Tak (rys.~\ref{fig:historia}a). Dwadzieścia dni notowań daje $4{,}0$~p.p., o~$2{,}1$ mniej niż graf w~tych samych przebiegach (przedział od $1{,}1$ do $3{,}1$), a~60 dni $5{,}9$~p.p. Różnica względem grafu jest wtedy bliska zeru: $0{,}1$~p.p., ale przedział od $-0{,}6$ do $0{,}8$ dopuszcza przewagę każdej ze stron.
+Po roku historia wygrywa z~grafem o~$1{,}5$~p.p. (od $0{,}8$ do $2{,}2$), a~po pięciu latach o~$2{,}4$~p.p. (od $1{,}1$ do $3{,}6$).
+
+\paragraph{Ile graf dodaje do historii cen?} Dużo przy krótkiej, nic przy długiej (rys.~\ref{fig:historia}b). Kto zna 20 dni notowań, zyskuje dzięki grafowi dodatkowe $1{,}3$~p.p. (przedział od $0{,}3$ do $2{,}4$).
+Przy 60 dniach jest to $0{,}3$~p.p. i~nie ma pewności, że to więcej niż zero (od $-0{,}1$ do $0{,}6$), a~od 250 dni wkład grafu znika. To ostrożne porównanie, bo obie strony szacują powiązania inną metodą, każda najlepszą dla siebie. Gdy obie
+używają tego samego wzoru i~różnią się wyłącznie powiązaniami, graf dodaje więcej: $3{,}0$~p.p. przy 20 dniach (od $1{,}1$ do $4{,}9$) i~$1{,}8$~p.p. przy 60 dniach (od $0{,}7$ do $2{,}9$). Pomaga więc treść grafu, a~nie lepsza statystyka.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{strategy_history.pdf}
+\caption{Historia cen zamiast grafu i~razem z~nim. (a)~Przewaga nad śledzącymi tylko wiadomości; pas to przedział dla grafu z~wariantu podstawowego. (b)~Ile do historii dodaje graf: w~porównaniu z~najlepszym oszacowaniem
+z~samych cen (niebieskie) i~z~tym samym wzorem bez powiązań (jasnoniebieskie). (c)~Przewaga przewidziana przed uruchomieniem i~zmierzona.}\label{fig:historia}
+\end{figure}
+
+\paragraph{Czy umiemy przewidzieć zysk bez symulacji?} Tak, jeśli chodzi o~średnią. Dla każdego rodzaju wiedzy można z~samych danych policzyć, jaką część ruchów nieznanych śledzącemu wiadomości ona odsłania. W~pierwszej wersji symulacji
+jednemu procentowi odpowiadało $0{,}59$~p.p. przewagi, a~w~drugiej, której użyliśmy dla wariantów dodanych później, $0{,}57$~p.p. (wersje opisuje podrozdz.~\ref{sec:miara}). Na tej podstawie zapisaliśmy prognozy przed uruchomieniem poprawionych symulacji (tab.~\ref{tab:prognoza}, rys.~\ref{fig:historia}c).
+W~przedziałach 95\% mieści się 25 z~26 prognoz, ale te przedziały są szerokie. Średni błąd wynosi $0{,}5$~p.p., a~największy $1{,}5$~p.p. Największe pomyłki dotyczą najkrótszej historii cen, która na obu zestawach spółek dała wyraźnie więcej, niż przewidzieliśmy.
+
+Prawdopodobny powód znaleźliśmy już po zobaczeniu wyników: średnią przewagę lepiej opisuje to, jak daleko oszacowanie sięga przeciętnie we właściwą stronę, niż to, o~ile maleje błąd (rys.~\ref{fig:inne}c i~dodatek~\ref{sec:dodatek}).
+
+Nie jest to prognoza na przyszłość, bo odsłoniętą część ruchów można policzyć dopiero wtedy, gdy znamy kursy z~danego okna. Wyniku w~konkretnym półroczu też nie podaje dokładnie: dopasowana do siedmiu okien myli się na ósmym średnio o~$1{,}7$~p.p.
+
+\paragraph{Czy wynik da się powtórzyć na innych spółkach?} Tak, ale przewaga jest mniejsza. Na 47 spółkach, z~których żadna nie należy do pierwszego zestawu, graf dał $2{,}4$~p.p. (przedział od $1{,}6$ do $3{,}3$, dodatnio
+w~8 z~8 okien, rys.~\ref{fig:zrodla}b). Błędny graf daje tu $0{,}3$~p.p. (od $0{,}1$ do $0{,}6$), czyli mało, ale więcej niż zero. Prognoza dla prawdziwego grafu wynosiła $2{,}7$~p.p.: te powiązania są słabsze, więc odsłaniają o~połowę mniej ruchów. Wynik z~pierwszego zestawu dotyczy zatem najsilniejszych powiązań, a~nie typowych. Słabszy jest tu także test z~podrozdz.~\ref{sec:test}: krawędzie od klienta do dostawcy wskazują kierunek w~61\% przypadków (bez wag, licząc tylko ruch w~tę samą stronę co klient, w~57\%), a~po zamianie spółek wewnątrz branż średnio w~60\%, więc przewagi nad samą branżą nie widać (co najmniej tak dobry wynik dało 1773 z~10\,000 losowań). Dla par ukrytych jest to 59 wobec 56\% (126 losowań).
+
+Powtarza się też kolejność źródeł wiedzy (rys.~\ref{fig:inne}a i~b). Branże dają $2{,}1$~p.p., czyli prawie tyle co graf. Historia cen wypada tu lepiej niż na pierwszym zestawie: w~tych samych przebiegach przy 20 dniach notowań średnia różnica jest bliska zeru ($0{,}0$~p.p., przedział od $-0{,}3$ do $0{,}3$), a~60 dni daje o~$1{,}6$~p.p. więcej niż graf (od $0{,}2$ do $3{,}0$). Kto zna 60 dni notowań, nic już na grafie nie zyskuje. Im słabszy graf, tym krótsza historia wystarcza, żeby go zastąpić. Dokładnej granicy nie wyznaczamy, bo sprawdziliśmy tylko 20, 60, 250 i~1250 dni.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{strategy_other.pdf}
+\caption{Graf, branże i~historia cen (a)~na 50 spółkach z~badania i~(b)~na 47 innych. (c)~Przewaga a~to, jak daleko oszacowanie sięga przeciętnie we właściwą stronę, czyli $C$ z~równania~\eqref{eq:useful}; punkt to jeden rodzaj wiedzy z~tab.~\ref{tab:prognoza}. Kreski w~(a) i~(b) to przedziały 95\%.}\label{fig:inne}
+\end{figure}
+
+\paragraph{Ile graf dodaje na nowych spółkach?} Około dwa razy więcej niż na starych, ale sama różnica jest słabo potwierdzona. Na 25 wylosowanych spółkach, które mają tylko 20 dni notowań, graf dodaje do najlepszego oszacowania z~samych cen $0{,}6$~p.p. (przedział od $0{,}2$ do $1{,}1$),
+czyli zwiększa przewagę z~$2{,}3$ do $2{,}9$~p.p. (rys.~\ref{fig:nowe}). Na pozostałych 25 spółkach, z~historią 250 dni, dodaje $0{,}3$~p.p. (od $0{,}1$ do $0{,}5$). Różnica wynosi $0{,}38$~p.p. (od $0{,}04$ do $0{,}72$, dodatnio w~6 z~8 okien), a~w~trzech losowaniach spółek $0{,}31$, $0{,}05$ i~$0{,}77$~p.p.
+O~tym, która spółka jest nowa, decyduje los, więc różnicę przypisujemy długości historii. Przy trzech losowaniach na okno sam dobór spółek też jednak zmienia wynik. Wobec tego samego wzoru bez powiązań graf dodaje więcej: $1{,}5$ i~$0{,}6$~p.p.
+
+Graf pomaga więc trochę także na spółkach z~długą historią, choć gdy wszystkie spółki mają 250 dni notowań, nie dodaje nic. Prawdopodobny powód: średnio połowa ich partnerów to tu spółki nowe, a~o~powiązaniach z~nimi notowania mówią niewiele. Przewaga na nowych spółkach jest mniejsza niż w~innych wariantach z~tab.~\ref{tab:prognoza}, bo liczymy ją tylko na połowie portfela.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{strategy_new.pdf}
+\caption{Spółki z~krótką i~z~długą historią cen w~tych samych przebiegach. (a)~Przewaga nad śledzącymi tylko wiadomości osiągnięta na tych spółkach. (b)~Ile dodaje graf: do najlepszego oszacowania z~samych cen (niebieskie) i~do tego samego wzoru bez powiązań (jasnoniebieskie). Kreski to przedziały 95\%.}\label{fig:nowe}
+\end{figure}
+
+\paragraph{Czy wynik zależy od przyjętych parametrów?} Znak nie, wielkość tak. Pięć wielkości zmniejszyliśmy i~zwiększyliśmy dwa razy: siłę reakcji $\gamma$, udział przy najsilniejszym sygnale, błąd wyceny, spread i~liczbę decyzji
+na sesję (rys.~\ref{fig:zrodla}c). Przewaga wyniosła od $4{,}9$ do $8{,}1$~p.p. i~w~każdym z~dziesięciu wariantów była dodatnia
+we wszystkich oknach. Dwa razy szerszy spread zabiera połowę zysku śledzącym wiadomości (zostaje $1{,}3$\%), a~znającym
+graf zostawia $7{,}8$\%.
+
+\paragraph{Odpowiedź na P2.} Graf dał $6{,}6$~p.p. w~pół roku, a~przy oszczędniejszym handlu $4{,}6$~p.p. Nie jest to jednak wiedza niezastąpiona: równie wielu partnerów wybranych z~pięciu lat kursów daje nieco więcej, a~zbliżony wynik osiąga się z~20 (47 spółek) albo 60 dni (50 spółek) notowań wszystkich firm lub z~podziału na branże. Najwięcej graf wnosi na spółkach, które mają mało notowań.
+
+\subsection{P3. \questionThree}\label{sec:p3}
+\paragraph{Ile zarabia jedna osoba?} Przewaga maleje, gdy grafu używa więcej inwestorów (rys.~\ref{fig:tlok}a): z~$7{,}6$~p.p., gdy zna go 2\%, do
+$3{,}9$~p.p., gdy zna go 38\%. Spadek o~$3{,}7$~p.p. (przedział od $2{,}1$ do $5{,}3$) widać w~każdym z~ośmiu okien.
+Sam zysk znających graf spada z~$11{,}3$\% do $5{,}1$\%, a~zysk śledzących wiadomości
+z~$3{,}7$\% do $1{,}2$\%. Maleje więc średni zysk obu poinformowanych grup, bo coraz więcej osób chce kupić to samo.
+
+\paragraph{Ile zarabia cała grupa?} Łączna przewaga grupy rośnie coraz wolniej (rys.~\ref{fig:tlok}b). Dziesięciu znających graf zyskuje dodatkowo
+równowartość $0{,}8$ majątku jednego inwestora, a~190 osób równowartość $7{,}4$. Dziewiętnaście razy więcej osób dzieli między siebie zysk tylko
+$10$~razy większy. Między 150 a~190 osobami łączny zysk prawie już nie rośnie ($7{,}2$ i~$7{,}4$).
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{strategy_crowd.pdf}
+\caption{Coraz więcej inwestorów zna graf. (a)~Przewaga jednego znającego graf. (b)~Łączna przewaga całej grupy nad śledzącymi wiadomości; jednostką jest
+początkowy majątek jednego inwestora. (c)~Jaka część ruchu spółki, który można odczytać z~grafu, jest już w~cenie (niebieskie), i~to samo dla reszty wiadomości (pomarańczowa).
+(d)~Przewaga jednego inwestora przy trzech szybkościach wiadomości.}\label{fig:tlok}
+\end{figure}
+
+\paragraph{Dlaczego zysk maleje?} Zakupy znających graf same przenoszą wiedzę do ceny (rys.~\ref{fig:tlok}c). Gdy zna go 2\% inwestorów, po dwóch sesjach w~cenie jest
+$37$\% ruchu, który da się odczytać z~grafu, a~gdy zna go 38\%, już $63$\%. Pozostała część wiadomości, której graf nie przewiduje, wchodzi do ceny w~każdym
+z~tych wariantów prawie tak samo szybko: po dwóch sesjach około $35$\%. To mechanizm Grossmana
+i~Stiglitza~\cite{grossman1980}: im więcej poinformowanych, tym mniej jest warta informacja. Także to, że ceny przejmują wspólną wiedzę tym szybciej, im więcej osób na niej handluje, przewiduje teoria~\cite{holden1992}. My sprawdzamy, której części wiadomości to dotyczy i~kiedy.
+
+\paragraph{Czy ceny przyspiesza treść grafu?} To nasza główna hipoteza w~serii sprawdzającej, więc miarę ustaliliśmy z~góry. Mierzymy \emph{współczynnik reakcji} ceny, czyli nachylenie regresji zmiany ceny względem własnego ruchu spółki; 100\% oznacza, że przeciętnie cały ruch jest już w~cenie. Ruch z~każdego dnia dzielimy po fakcie na część, którą można oszacować z~ruchów wszystkich partnerów, i~na resztę. Obie części wchodzą do jednej regresji, a~zmianę ceny liczymy po odjęciu ruchu rynku. Pomijamy dni własnych wyników spółki, bo zna je od razu każdy, i~ostatnie 10 sesji okna.
+Gdy graf zna 38 zamiast 2\% inwestorów, po dwóch sesjach współczynnik rośnie dla pierwszej części o~$25{,}7$~p.p. bardziej niż dla reszty (przedział od $23{,}1$ do $28{,}2$), a~na 47 innych spółkach o~$22{,}5$~p.p. (od $20{,}1$ do $24{,}8$; rys.~\ref{fig:mechanizm}a i~b). W~obu zestawach różnica jest dodatnia w~każdej z~16 par przebiegów, a~najmniejsza wynosi $20{,}4$ i~$17{,}1$~p.p. Reakcja na resztę wiadomości prawie się nie zmienia ($-0{,}1$ i~$0{,}3$~p.p.; oba przedziały zawierają zero).
+
+\paragraph{Czy zgadza się czas?} Tak. W~pierwszej części serii, przy pięciu sesjach obiegu, po pół sesji, zanim skończy się analiza, różnicy nie ma. Największa jest po dwóch sesjach, w~8 z~8 okien na pierwszym zestawie i~w~7 z~8 na drugim, a~po pięciu, gdy wiadomość znają już wszyscy, znika.
+Zależy to od szybkości wiadomości (rys.~\ref{fig:mechanizm}d). Zauważyliśmy to w~głównej serii, więc sprawdziliśmy na 192 nowych przebiegach, a~porównania ustaliliśmy przed ich uruchomieniem. W~tych nowych przebiegach, gdy wiadomość dociera do wszystkich w~ciągu 2, 5 i~10 sesji, średnia różnica jest największa po 1, 2 i~4 sesjach, tak samo na obu zestawach spółek. Od pierwszej do drugiej sesji zmienia się ona przy pięciu sesjach obiegu o~$29{,}0$~p.p. korzystniej niż przy dwóch (przedział od $27{,}2$ do $30{,}9$), a~od drugiej do czwartej przy dziesięciu o~$17{,}4$~p.p. korzystniej niż przy pięciu (od $15{,}0$ do $19{,}7$). Na 47 innych spółkach jest to $27{,}7$ i~$16{,}0$~p.p. Każda z~tych czterech liczb jest dodatnia w~8 z~8 okien. Przy dziesięciu sesjach szczyt jest płaski: na 50 spółkach nie odróżniamy trzeciej sesji od czwartej, a~na 47 czwartej od piątej. Po dziesięciu sesjach zostaje jeszcze $2{,}6$ i~$2{,}4$~p.p. różnicy. Nowe są tu tylko losowania, bo okna pozostały te same. Chwila, w~której graf działa najmocniej, wynika więc z~przyjętego tempa wiadomości i~nie jest prognozą dla prawdziwej giełdy.
+
+\paragraph{Treść sieci czy liczba osób?} Treść (rys.~\ref{fig:mechanizm}c). Porównujemy dwa rynki, na których grafu używa tyle samo osób: na jednym 190 zna prawdziwy, a~50 błędny, na drugim odwrotnie. Gdy przeważa prawdziwy, różnica jest większa o~$19{,}1$~p.p. (przedział od $17{,}0$ do $21{,}3$), a~na drugim zestawie o~$17{,}8$~p.p. (od $15{,}3$ do $20{,}2$). Gdy przybywa tylko osób z~błędnym grafem, z~50 do 190, efekt wynosi $0{,}4$ i~$-0{,}5$~p.p., a~oba przedziały mieszczą się w~granicach $\pm 5$~p.p., które z~góry uznaliśmy za praktycznie małe.
+
+Nie jest to jednak cecha samych raportów. Gdy z~50 do 190 rośnie liczba osób, które wybrały partnerów z~kursów, reakcja na ruchy wskazywane przez tych partnerów rośnie o~$19{,}2$ i~$18{,}5$~p.p. bardziej niż na resztę. Dla grafu takie samo porównanie daje $18{,}6$ i~$17{,}6$~p.p. Obie sieci działają więc podobnie. Innych nie sprawdzaliśmy.
+
+\paragraph{Wiedza czy sam nacisk zleceń?} Samo przyspieszenie to nacisk zleceń. Pokazuje to nowa grupa, która ma ten sam graf i~dostaje podpowiedzi w~tych samych chwilach, ale liczy je z~ruchów partnerów sprzed 20--250 sesji, dawno wszystkim znanych. Gdy rośnie z~50 do 190 osób, ceny po dwóch sesjach mocniej reagują na te stare podpowiedzi o~$18{,}5$ i~$15{,}9$~p.p., czyli prawie tak jak na aktualne. Po sześciu sesjach zostaje z~tego $1{,}0$ i~$0{,}0$~p.p. Jednakowe zlecenia przesuwają więc cenę na krótko także wtedy, gdy nic nie wiedzą.
+
+O~wiedzy świadczy dopiero to, dokąd cena się przesuwa. Gdy 190 osób ma podpowiedzi aktualne, a~50 stare, ceny są bliżej wartości niż na rynku odwrotnym o~$0{,}19$~p.p. (przedział od $0{,}12$ do $0{,}25$), a~na 47 spółkach o~$0{,}08$~p.p. (od $0{,}01$ do $0{,}16$). Handlujący na starych podpowiedziach zarabiają mniej niż śledzący same wiadomości: o~$1{,}8$ i~$0{,}7$~p.p., w~każdym z~8 okien. Te porównania i~oczekiwane zakresy zapisaliśmy przed uruchomieniem 96 nowych przebiegów. Dodatkowo policzyliśmy, co zmienia przybycie samych 140 osób: z~aktualnymi podpowiedziami odległość maleje o~$0{,}11$ i~$0{,}08$~p.p., a~ze starymi rośnie o~$0{,}08$ na 50 spółkach i~nie zmienia się na 47.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{strategy_mechanism.pdf}
+\caption{Co przyspiesza w~cenach. (a), (b)~O~ile rośnie współczynnik reakcji, gdy graf zna 38 zamiast 2\% inwestorów: ruch, który można oszacować z~grafu (niebieski), i~reszta wiadomości (pomarańczowa). (c)~Różnica między tymi dwiema częściami po dwóch sesjach, zależnie od tego, z~czego korzysta więcej inwestorów. Drugi wiersz porównuje rynki z~tą samą liczbą osób używających jakiejś sieci. W~czwartym liczymy ruchy, które wskazują partnerzy wybrani z~kursów. (d)~Ta sama różnica, gdy wiadomość dociera do wszystkich w~ciągu 2, 5 albo 10 sesji: 50 spółek (linie ciągłe) i~47 innych (kreskowane), dwa ziarna na okno. Pasy i~kreski to przedziały 95\%.}\label{fig:mechanizm}
+\end{figure}
+
+\paragraph{Co zyskuje rynek?} Niewiele. Średnia odległość ceny od wartości maleje z~$1{,}91$\% do $1{,}75$\%. Z~grafu można odczytać tylko mniejszą część ruchów,
+a~resztę ceny muszą poznać zwykłą drogą.
+
+\paragraph{Czy zależy to od szybkości wiadomości?} Spadek widać przy każdej szybkości (rys.~\ref{fig:tlok}d). Gdy odsetek znających graf rośnie z~2 do 38\%, przewaga maleje
+z~$3{,}7$ do $1{,}8$~p.p. przy obiegu dwóch sesji, z~$7{,}6$ do $3{,}9$~p.p. przy pięciu i~z~$7{,}3$ do $5{,}1$~p.p. przy dziesięciu.
+
+\paragraph{Czy prowizja coś zmienia?} Ceny przyspieszają nadal: przy prowizji $0{,}4$\% o~$20{,}4$ i~$17{,}8$~p.p., w~każdym z~8 okien obu zestawów. Z~zyskiem jest inaczej. Na 50 spółkach przewaga netto maleje z~$4{,}0$ do $2{,}3$~p.p. (spadek o~$1{,}7$, przedział od $0{,}9$ do $2{,}5$), gdy odsetek znających graf rośnie z~2 do 38\%. Na 47 innych zyski netto znających graf i~śledzących wiadomości maleją jednakowo, po $0{,}8$~p.p., więc przewaga pozostaje bliska $1{,}1$~p.p. (zmiana $0{,}0$, od $-0{,}5$ do $0{,}5$). Szybsze ceny nie muszą więc zmniejszać przewagi nad innymi i~nie dowodzą, że cały spadek zysku bez prowizji bierze się właśnie z~nich. Reakcja na resztę wiadomości rośnie tu na 47 spółkach o~$1{,}3$~p.p. (od $0{,}1$ do $2{,}4$), czyli niewiele wobec głównego efektu. Reakcji cen przy prowizji nie było w~planie, policzyliśmy ją dodatkowo; każdy wariant ma tu jedno ziarno na okno.
+
+\paragraph{Odpowiedź na P3.} Znający graf sami przenoszą jego treść do cen: naciskają na nie tak jak inna duża grupa o~wspólnych podpowiedziach, ale w~stronę wartości. Dlatego bez prowizji średni zysk na osobę maleje, ale nie znika nawet wtedy, gdy graf zna 190 z~500 inwestorów. Czy pokryje koszt zdobycia grafu, zależy jednak od półrocza. Koszt równy 5\% majątku zwróciłby się w~5 z~8 okien, gdy graf zna 2\% inwestorów, i~tylko w~2 z~8, gdy zna go 38\%.
+
+\subsection{P4. \questionFour}\label{sec:p4}
+\paragraph{Jak długo może trwać analiza?} Wiedza szybko traci wartość (rys.~\ref{fig:czas}a). Natychmiastowa analiza daje $8{,}0$~p.p.,
+półsesyjna $6{,}6$, jednosesyjna $4{,}3$, a~dwusesyjna $1{,}7$~p.p. Przy trzech sesjach zostaje
+$0{,}4$~p.p. (przedział od $0{,}1$ do $0{,}7$). Powód widać na rys.~\ref{fig:czas}b: bez opóźnienia graf odsłania $13$\% ruchów nieznanych śledzącemu wiadomości, po pół sesji $10$\%, a~po trzech sesjach mniej niż 1\%, bo do tego czasu prawie
+każdy zna już prawdziwą wiadomość.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{strategy_time.pdf}
+\caption{(a)~Przewaga znających graf w~zależności od czasu analizy. (b)~Jaką część ruchów, których śledzący wiadomości jeszcze nie zna, odsłania
+graf; obliczone z~samych danych, bez symulacji. (c)~Zmiana łącznego zysku każdej grupy inwestorów, gdy analiza trwa pół sesji zamiast trzech. Zysk
+znających graf przyjęto za 100; brakującą część bilansu stanowią animatorzy rynku.}\label{fig:czas}
+\end{figure}
+
+\paragraph{Czyje zyski maleją, gdy graf zaczyna działać?} Suma zysków jest równa zeru, więc zysk jednej grupy oznacza stratę innych. Porównujemy wariant podstawowy
+z~tym, w~którym analiza trwa trzy sesje i~graf prawie nie pomaga (rys.~\ref{fig:czas}c). Na każde 100 jednostek, o~które rośnie zysk znających
+graf, zysk śledzących wiadomości maleje o~$75$, a~grupy z~błędnym grafem o~$20$. U~handlujących losowo zmiana wynosi
+tylko $-1$. W~tym porównaniu przyspiesza jednak także analiza grupy z~błędnym grafem. Dlatego w~serii sprawdzającej usunęliśmy tę grupę i~przyspieszyliśmy tylko znających graf. Wtedy śledzący wiadomości oddają około $96$ na każde 100 jednostek i~tracą w~każdym z~8 okien, a~zysk handlujących losowo prawie się nie zmienia ($+2$). Udział $96$ jest przybliżony: w~pojedynczych oknach wynosi od $77$ do $125$. Ciężar ponoszą więc inni \emph{poinformowani} inwestorzy, którzy chcą kupić te same akcje, ale później.
+
+\paragraph{Szybkie wiadomości.} Gdy wszyscy poznają wiadomość od razu ($z=1$), graf nic nie daje: przewaga wynosi $0{,}01$~p.p. (przedział od $-0{,}07$ do $0{,}09$,
+rys.~\ref{fig:szybkosc}a). Tak musi być z~konstrukcji: nie ma wtedy nieznanych ruchów, które graf mógłby odsłonić. Ten wariant sprawdza więc model, a~nie rynek. Przy dwóch sesjach przewaga sięga $3{,}2$~p.p., a~przy pięciu $6{,}6$~p.p.
+
+\paragraph{Wolne wiadomości.} Oczekiwaliśmy, że dalej przewaga będzie rosła. Tak się nie stało: dla 10 i~20 sesji wynosi $6{,}7$
+i~$6{,}2$~p.p. Przedziały są szerokie, więc nie rozstrzygamy, czy zysk dalej się zmienia, ale wzrostu nie widać. Pasuje do tego rys.~\ref{fig:szybkosc}b. Na wolniejszym rynku jest więcej ruchów, o~których inwestor jeszcze nie wie, ale wolniej dochodzą
+też wiadomości o~partnerach, z~których graf korzysta. W~efekcie graf odsłania wciąż podobną część nieznanych ruchów, około $10$\%.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{strategy_speed.pdf}
+\caption{(a)~Przewaga znających graf w~zależności od czasu, w~ciągu którego wiadomość dociera do wszystkich (skala logarytmiczna). (b)~Jaką część ruchów, których śledzący wiadomości
+jeszcze nie zna, odsłania graf po pół sesji analizy. (c)~Przewaga, gdy zmieniamy oba czasy naraz; kreska: analiza trwa co najmniej tyle co obieg wiadomości, więc graf nie może pomóc i~wariantu nie uruchamialiśmy.
+(d)~Przewaga a~część odsłoniętych ruchów we wszystkich 18 kombinacjach; pionowe linie to przedziały 95\%. Prostą poprowadzono tylko przez szare punkty.}\label{fig:szybkosc}
+\end{figure}
+
+\paragraph{Oba czasy naraz.} Ważne jest głównie to, jak długa jest analiza wobec obiegu wiadomości (rys.~\ref{fig:szybkosc}c). Trzy sesje
+analizy zabierają prawie cały zysk, gdy wiadomość rozchodzi się przez pięć sesji (zostaje $0{,}4$~p.p.). Gdy rozchodzi się przez dwadzieścia, zostaje $4{,}0$~p.p. Sam stosunek obu czasów nie wystarcza jednak do opisu: pół sesji przy pięciu daje o~$1{,}8$~p.p. więcej niż dwie sesje przy dwudziestu (przedział od $0{,}5$ do $3{,}1$, jedno ziarno).
+Wszystkie te wyniki porządkuje jedna liczba, czyli część odsłoniętych ruchów (rys.~\ref{fig:szybkosc}d, korelacja $0{,}98$). Dziewięć nowych kombinacji leży blisko prostej poprowadzonej przez pozostałe punkty: prognozy zapisane na podstawie pierwszej wersji symulacji, w~trakcie obliczania tych kombinacji, ale przed obejrzeniem ich wyników,
+różnią się od obecnych wyników średnio o~$0{,}4$~p.p. Wyraźnie odstaje tylko
+obieg dwóch sesji z~analizą przez pół sesji: zmierzyliśmy $3{,}2$~p.p. zamiast $5{,}0$. Na tak szybkim rynku już po dwóch sesjach w~cenie jest prawie $90$\% wiadomości i~brakuje czasu na transakcje.
+
+\paragraph{Odpowiedź na P4.} Im szybciej wiadomości docierają do wszystkich, tym mniej wart jest graf, a~przy natychmiastowym obiegu nie jest wart nic. Dłuższa analiza szkodzi tym bardziej, im szybszy jest rynek.
+
+\subsection{P5. \questionFive}\label{sec:p5}
+W~poprzednich pytaniach na trend grało 10\% inwestorów i~ceny trzymały się wartości. Teraz zmieniamy ten odsetek. Nowi grający na trend zastępują handlujących losowo, więc grupy poinformowane
+pozostają bez zmian.
+
+\paragraph{Dwa scenariusze rynku.} Gdy na trend gra wiele osób, zdarza się, że danej spółki nikt nie chce kupić. Trzeba wtedy przyjąć, co jest ceną, a~od tego może zależeć wynik. Dlatego każdy wariant liczymy dwa razy: na rynku podstawowym i~w~\emph{drugim scenariuszu}, w~którym ceną zostaje wtedy ostatnia transakcja, spread jest szerszy, a~animatorzy mają dużo gotówki (podrozdz.~\ref{sec:warianty}). Za wynik uznajemy tylko to, co zgadza się w~obu.
+
+\paragraph{Gdzie leży granica?} Między 12 a~20\% (tab.~\ref{tab:trend}, rys.~\ref{fig:banka}a). Gdy na trend gra najwyżej 10\% inwestorów, rynek nie traci równowagi w~żadnym przebiegu. Przy 14\% traci ją w~7 i~4 z~24 przebiegów, przy 16\% w~15 i~17,
+a~od 20\% prawie zawsze. Między 12 a~20\% średnia odległość ceny od wartości rośnie z~$2$ do $11$ i~$14$\%. Położenie granicy zależy od definicji. Gdyby za utratę równowagi uznać odległość 5\% zamiast 10\%, ponad połowa przebiegów traciłaby ją już przy 14\%, a~przy progu 20\% dopiero przy 20\% grających (przy 18\% w~11 i~12 z~24).
 
 \begin{table}[!htbp]
 \centering\small
-\caption{Opóźnienie o~jedną sesję: udział testów z~$|t| > 2$.}\label{tab:lag}
-\begin{tabular}{@{}l c c@{}}
+\caption{Rynek w~zależności od odsetka grających na trend. W~każdej parze kolumn pierwsza liczba dotyczy rynku podstawowego (P), a~druga drugiego scenariusza (D). Średnie z~8 okien.}\label{tab:trend}
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}r rr rr rr rr rr@{}}
 \toprule
- & udział testów z~$|t| > 2$ & mediana $t$ \\
+Grający & \multicolumn{2}{c}{Utrata} & \multicolumn{2}{c}{Odległość} & \multicolumn{4}{c}{Zysk grających na trend (\%)} & \multicolumn{2}{c}{Przewaga}\\ \cmidrule(lr){6-9}
+na trend & \multicolumn{2}{c}{równowagi} & \multicolumn{2}{c}{ceny od} & \multicolumn{2}{c}{według} & \multicolumn{2}{c}{według} & \multicolumn{2}{c}{grafu}\\
+(\%) & \multicolumn{2}{c}{(z~24)} & \multicolumn{2}{c}{wartości (\%)} & \multicolumn{2}{c}{ceny} & \multicolumn{2}{c}{wartości} & \multicolumn{2}{c}{(p.p.)}\\
+& P & D & P & D & P & D & P & D & P & D\\
 \midrule
-prawdziwe 2024--2025 & 0\% & $-0{,}36$ \\
-symulacja, komórka główna & 62\% & 2,93 \\
-symulacje na grafach losowych & 49\% i~45\% & --- \\
-płaskie wejścia & 10\% & --- \\
+5 & 0 & 0 & $1{,}8$ & $1{,}9$ & $+7$ & $+8$ & $+7$ & $+9$ & $+6{,}7$ & $+6{,}5$\\
+10 & 0 & 0 & $1{,}9$ & $1{,}9$ & $+7$ & $+9$ & $+5$ & $+8$ & $+6{,}6$ & $+6{,}4$\\
+12 & 3 & 0 & $2{,}0$ & $2{,}0$ & $+7$ & $+11$ & $+3$ & $+7$ & $+6{,}3$ & $+6{,}3$\\
+14 & 7 & 4 & $3{,}7$ & $3{,}0$ & $+14$ & $+20$ & $+5$ & $+10$ & $+6{,}0$ & $+5{,}9$\\
+16 & 15 & 17 & $5{,}7$ & $6{,}4$ & $+22$ & $+51$ & $+3$ & $+24$ & $+5{,}6$ & $+5{,}0$\\
+18 & 20 & 24 & $7{,}8$ & $9{,}8$ & $+28$ & $+79$ & $+1$ & $+34$ & $+5{,}3$ & $+3{,}7$\\
+20 & 23 & 24 & $10{,}7$ & $13{,}9$ & $+28$ & $+103$ & $-3$ & $+46$ & $+4{,}9$ & $+2{,}6$\\
+25 & 24 & 24 & $19{,}2$ & $19{,}8$ & $+41$ & $+124$ & $-8$ & $+49$ & $+2{,}1$ & $+2{,}1$\\
+30 & 24 & 24 & $25{,}4$ & $24{,}1$ & $+157$ & $+122$ & $-15$ & $+47$ & $+0{,}7$ & $+3{,}0$\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-W~komórce głównej próg $|t|>2$ przekroczyło około 62\% testów liczonych dla 29 krawędzi w~każdym
-z~30 przebiegów (tab.~\ref{tab:lag}). W~danych rzeczywistych próg nie został przekroczony w~żadnym z~29 testów.
-W~tej próbie nie wykryliśmy więc jednodniowego opóźnienia. Cohen i~Frazzini~\cite{cohen} wykryli opóźnienia
-między dostawcami a~odbiorcami w~danych miesięcznych.
+\paragraph{Dlaczego ceny się odrywają?} Zakupy podnoszą cenę, a~wzrost ceny wywołuje kolejne zakupy. Gdy grających na trend jest mało, poinformowani inwestorzy przeciwstawiają się temu: sprzedają, gdy cena przekroczy wartość. Gdy jest
+ich za dużo, zamówienia idące za trendem przeważają. Odrywają się przy tym pojedyncze spółki, a~nie cały rynek (rys.~\ref{fig:banka}d). Przy 20\% grających na trend średnio 4 z~50 spółek są o~ponad 10\% za drogie, a~8 o~ponad 10\% za tanie.
 
-\subsection{Reakcja na duże ruchy surowców}
-
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=\textwidth]{f8_event_study.png}
-\caption{Dni 5\% największych ruchów ropy: średnia reakcja każdej spółki ponad betę rynkową, ze znakiem ruchu ropy.
-Czarne punkty przedstawiają reakcje rzeczywiste. Przedziały 95\% uzyskano z~2000 losowań dziesięciosesyjnych bloków dat zdarzeń.}\label{fig:events}
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{strategy_bubble.pdf}
+\caption{Więcej grających na trend; każdy wariant policzono w~obu scenariuszach rynku. (a)~Liczba przebiegów, w~których rynek traci równowagę. (b)~Średnia odległość ceny od wartości, kreski to przedziały 95\%. (c)~Zysk grających na trend, gdy ich akcje wycenimy na końcu po cenie rynkowej (linia ciągła) i~po wartości (kropkowana).
+(d)~Aptiv w~jednym przebiegu rynku podstawowego, gdy na trend gra 20\% inwestorów.}\label{fig:banka}
 \end{figure}
 
-\begin{table}[!htbp]
-\centering\small
-\caption{Korelacja między spółkami średniej reakcji modelu i~prawdziwej reakcji w~dniach dużych ruchów surowca.}
-\label{tab:events}
-\begin{tabular}{@{}l c c c c c c@{}}
-\toprule
- & \multicolumn{3}{c}{Trajektoria $R$} & \multicolumn{3}{c}{Symulacja} \\
-\cmidrule(lr){2-4}\cmidrule(lr){5-7}
-Zdarzenia & \makecell{badany\\graf} & \makecell{tylko\\bezpośr.} & \makecell{grafy\\losowe} & \makecell{badany\\graf}
-  & \makecell{grafy\\losowe} & \makecell{płaskie\\wejścia} \\
-\midrule
-ropa, 1 dzień & 0,87 & 0,87 & 0,76 (15,5\%) & 0,82 & 0,61 / 0,48 & 0,19 \\ \addlinespace[2pt]
-ropa, 2 dni & 0,84 & 0,84 & 0,67 (0,5\%) & 0,80 & 0,70 / 0,44 & 0,37 \\ \addlinespace[2pt]
-miedź, 2 dni & 0,79 & 0,79 & 0,15 (0\%) & 0,75 & $-0{,}07$ / $-0{,}19$ & $-0{,}04$ \\
-\bottomrule
-\end{tabular}
-\tablenote{$R$ grafów losowych: średnia z~200 grafów, w~nawiasie odsetek grafów z~wynikiem co najmniej takim jak
-dla badanego grafu. Symulacja na grafach losowych: dwa grafy.}
-\end{table}
+\paragraph{Czy trend nadal zarabia?} Na papierze tak, i~to coraz więcej (rys.~\ref{fig:banka}c). Przy 20\% grających na trend ich zysk według ceny wynosi $28$ i~$103$\%. Gdy te same akcje wycenimy po wartości, zostaje jednak $-3$\% (przedział od $-11$ do $4$) i~$+46$\% (od $12$ do $81$). Obie serie zgadzają się więc tylko co do tego, że znaczna część zysku jest papierowa: od 20\% grających zysk według ceny przewyższa zysk według wartości w~każdym z~ośmiu okien, a~przy 30\% średnio o~$172$ i~$75$~p.p. Czy trend opłaca się naprawdę, nie rozstrzygamy.
+Powód różnicy widać w~bilansie. W~drugim scenariuszu animatorzy mają bardzo dużo gotówki i~to oni płacą grającym na trend: tracą według wartości równowartość 42 majątków inwestora, a~na rynku podstawowym 11. Oczekiwaliśmy, że zysk z~trendu zniknie, gdy przybędzie naśladowców. Na rynku podstawowym tak się dzieje: według wartości maleje on z~$+7$\% przy 5\% grających do $-15$\% przy 30\%.
+W~obu seriach najwięcej tracą kontrarianie: przy 20\% grających na trend prawie połowę majątku ($-45$ i~$-49$\% według wartości).
 
-Dla każdego surowca i~horyzontu wybrano 24 daty po rozgrzewce, według malejącej bezwzględnej zmiany ceny. Okna dwusesyjne nie nakładają się. Od stóp zwrotu odejmujemy iloczyn bieżącej stopy zwrotu indeksu i~bety oszacowanej przed 2024~r., sumujemy odpowiedź w~oknie i~orientujemy ją według znaku ruchu surowca. Model odtwarza, które spółki reagują na surowce i~jak mocno (tab.~\ref{tab:events}); stosunek wielkości reakcji
-do prawdziwej wynosi 0,93 dla ropy w~1 dzień i~1,19 w~2 dni. Przewaga nad grafami losowymi jest wyraźna dla
-miedzi i~dla dwudniowej reakcji na ropę; dla ropy w~1 dzień 15,5\% grafów losowych daje $R$ co najmniej tak dobre
-jak badany graf. $R$ z~samymi bezpośrednimi ekspozycjami daje te same korelacje (0,8748 wobec 0,8745 dla ropy
-w~1 dzień), więc i~tu dopasowanie pochodzi z~ekspozycji na surowce. W~jednodniowym porównaniu dla ropy znak
-średniej reakcji zgadzał się z~danymi dla 11 z~18 spółek (61\%) w~symulacji i~dla 16 z~18 (89\%) w~trajektorii $R$.
+\paragraph{Czy graf nadal się opłaca?} Tak, ale coraz mniej. Przewaga według ceny maleje z~$6{,}7$ i~$6{,}5$~p.p. przy 5\% grających na trend do $2{,}1$~p.p. w~obu seriach przy 25\%. Przy 20\% liczona według wartości wynosi $5{,}0$~p.p. (przedział od $3{,}0$ do $7{,}0$) i~$3{,}1$~p.p. (od $0{,}8$ do $5{,}4$), więc nie jest tylko papierowa. Przy 30\%
+oba przedziały według wartości zawierają zero i~nie wiemy, czy graf jeszcze coś daje.
 
-\subsection{Własności statystyczne stóp zwrotu}
+\paragraph{Czy zależy to od tego, kogo zastępują?} Niewiele. Gdy przy 20\% nowi grający zastępują śledzących wiadomości, a~nie handlujących losowo, równowaga ginie we wszystkich przebiegach, a~odległość ceny od wartości
+rośnie do $13$ zamiast $11$\% na rynku podstawowym i~do $17$ zamiast $14$\% w~drugim scenariuszu. Ubywa wtedy tych, którzy trzymają ceny przy wartości.
 
-\begin{table}[!htbp]
-\centering\small
-\caption{Własności statystyczne dziennych stóp zwrotu.}\label{tab:facts}
-\begin{tabularx}{\textwidth}{@{}Y c c c c@{}}
-\toprule
- & prawdziwe 2024--2025 & $R$ & symulacja & płaskie wejścia \\
-\midrule
-autokorelacja $r$, opóźnienie 1 & $-0{,}035$ & $-0{,}060$ & 0,016 & $-0{,}524$ \\ \addlinespace[3pt]
-autokorelacja $|r|$, opóźnienie 1 & 0,097 & 0,228 & 0,156 & 0,317 \\ \addlinespace[3pt]
-kurtoza nadwyżkowa & 6,9 & 15,6 & 5,8 & 1,1 \\ \addlinespace[3pt]
-odchylenie dzienne, \% & 2,27 & 1,29 & 1,72 & 0,63 \\ \addlinespace[3pt]
-korelacja $\ln$ wolumenu z~$|r|$ & 0,50 & --- & 0,46 & 0,39 \\ \addlinespace[3pt]
-korelacja z~prawdziwą stopą zwrotu & 1 & 0,595 & 0,456 & $-0{,}002$ \\
-\bottomrule
-\end{tabularx}
-\end{table}
+\paragraph{Czy ceny wracają, gdy nadmiar odejdzie?} Tak (rys.~\ref{fig:fala}). W~tym teście na trend stale gra 10\% inwestorów, a~tylko w~sesjach 31--60 dołączają do nich nowi, po czym
+wracają do handlu losowego. Uznajemy, że ceny wróciły, gdy przez pięć sesji z~rzędu ich odległość od wartości jest najwyżej dwa razy większa niż średnio w~sesjach 61--120 na tym samym rynku bez fali. Utratę równowagi przypisujemy fali tylko wtedy, gdy zaczęła się w~sesjach 31--60.
 
-Symulacja ma grube ogony, grupowanie zmienności i~związek wolumenu z~wielkością ruchu bliskie rzeczywistym
-(tab.~\ref{tab:facts}; por.~\cite{cont2001}). Te same własności dają jednak symulacje na grafach losowych (kurtoza 5,6 i~5,8), więc nie
-sprawdzają grafu: pochodzą z~prawdziwych sygnałów i~z~mechaniki rynku. Na płaskich wejściach kurtoza spada do 1,1,
-a~autokorelacja $-0{,}52$ to odbijanie ceny między stronami arkusza.
+Fala do 30\% odebrała równowagę w~18 z~24 przebiegów na rynku podstawowym i~w~21 w~drugim scenariuszu. Ceny wróciły we wszystkich. W~co najmniej połowie z~nich pięć spokojnych sesji zaczęło się w~ciągu trzech sesji po fali, a~najpóźniej po 11 i~29 sesjach. Tyle samo powrotów wychodzi, gdy zamiast dwukrotności przyjmiemy $1{,}5$ albo $3$. Po fali odległość ceny od wartości jest średnio o~$2$~p.p. większa niż bez fali, ale przedziały zawierają zero (od $-1{,}7$ do $6{,}0$ i~od $-0{,}8$ do $5{,}1$~p.p.), a~dziewięć dziesiątych tej różnicy pochodzi z~dwóch okien (rys.~\ref{fig:fala}d).
+Słabsza fala, do 20\%, odebrała równowagę w~9 przebiegach każdej serii i~także po niej ceny zawsze wróciły.
 
-\paragraph{Przebieg kursów w~czasie.}
-Podobne własności dziennych zwrotów mogą występować przy różnych trajektoriach cen. Dla każdej sesji wyznaczyliśmy
-pasmo obejmujące środkowe 90\% symulowanych kursów zamknięcia przy tej samej historii sygnałów. W~zależności
-od spółki mediana szerokości pasma wynosiła od około 2 do 5\% jego dolnej granicy. Kurs rzeczywisty mieścił
-się w~paśmie w~zaledwie 0--9\% sesji. VLO, jedna z~rafinerii badanych w~E1, należy do spółek o~największej
-zgodności (8,7\% sesji, rys.~\ref{fig:bands}). Na koniec okresu wszystkie rzeczywiste kursy były poza pasmem.
-Zmiana ziaren daje więc niewielki rozrzut ścieżek cen przy zadanych cenach surowców i~indeksu.
+\paragraph{Czy powrót jest trwały?} Nie zawsze. Z~57 przebiegów, w~których fala odebrała równowagę, 27 pozostało spokojnych od pierwszego powrotu do końca okna. Ta liczba zależy od definicji spokoju: gdy zamiast dwukrotności przyjmiemy $1{,}5$ albo $3$, wynosi ona 4 albo 40, choć wraca zawsze 57. W~ostatnich pięciu sesjach spokojnych jest 36, a~na tym samym rynku bez fali 53. To łagodne odchylenia. Czym innym jest ponowna utrata równowagi. W~oknie od listopada 2025~r. nastąpiła ona w~7 z~12 przebiegów, po 29--44 sesjach od powrotu (obie fale i~oba scenariusze), a~bez fali w~żadnym z~6. W~pozostałych oknach nie zdarzyło się to ani razu.
 
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=\textwidth]{f8_bands.png}
-\caption{Zgodność ścieżek cen z~rzeczywistymi kursami. U~góry kurs VLO przeskalowany do ceny startowej
-symulacji, mediana i~pasmo od 5. do 95. percentyla przebiegów wariantu bazowego.
-U~dołu odsetek sesji po rozgrzewce, w~których kurs rzeczywisty mieścił się w~paśmie, dla wszystkich
-18 spółek. VLO wyróżniono kolorem.}\label{fig:bands}
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{strategy_wave.pdf}
+\caption{Fala grających na trend w~sesjach 31--60 (szare pole). Odległość ceny od wartości, średnia i~rozstęp 8 okien: (a)~na rynku podstawowym, (b)~w~drugim scenariuszu. Rozstęp ucięto u~góry, bo w~jednym oknie odległość sięga $150$\%. (c)~Liczba spółek, których cena odbiega od wartości o~ponad 10\%, podczas fali do 30\% i~po niej (rynek podstawowy, jedno ziarno). (d)~O~ile większa jest po fali do 30\% odległość ceny od wartości niż na tym samym rynku bez fali; średnia z~sesji 61--120 i~trzech ziaren.}\label{fig:fala}
 \end{figure}
 
-\FloatBarrier
-\subsection{Odtwarzalność wag przy zadanej strukturze grafu}
+\paragraph{Dlaczego wracają?} Poinformowani przez cały czas oceniają wartość na podstawie znanych im wiadomości, choć z~błędem i~opóźnieniem. Gdy znika popyt, który gonił za wzrostem, ich zlecenia znów przeważają i~liczba źle wycenionych spółek spada w~ciągu dziesięciu sesji z~19 do 1 (rys.~\ref{fig:fala}c). Warunkiem jest cena, która może się poruszać. W~poprzedniej wersji modelu ceny po fali zwykle nie wracały, bo przy braku kupujących zostawały na poziomie ostatniej transakcji. Przez następne 60 sesji były średnio o~$28$~p.p. dalej od wartości niż bez fali, a~teraz o~$2$~p.p. Był to skutek uproszczenia, a~nie wniosek o~rynku: obie poprawki go usuwają.
 
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=\textwidth]{f8_graph_recovery.png}
-\caption{Wagi powiązań między aktywami oszacowane na nowo tą samą regresją: z~prawdziwych cen 2024--2025 i~z~cen
-symulowanych (średnia z~przebiegów komórki głównej), obok wag, których używają agenci.}\label{fig:recovery}
+\paragraph{Dlaczego odrywają się drugi raz?} Bo fala wzbogaca tych, którzy na trend grają stale. W~oknie od listopada 2025~r. mają oni po niej około 17\% majątku wszystkich inwestorów, a~bez fali 11\% (rys.~\ref{fig:majatek}a). To tyle, ile na rynku z~16\% grających na trend, na którym to samo okno traci równowagę w~6 z~6 przebiegów.
+
+Sprawdziliśmy to, odbierając majątek. W~sesji 90, gdy ceny są już spokojne, zabieramy stale grającym na trend to, co mają ponad swój udział sprzed fali, i~dzielimy między pozostałe grupy oprócz handlujących losowo. W~oknie od listopada 2025~r. druga utrata równowagi znika wtedy zupełnie: 0 z~14 przebiegów (siedem ziaren, dwa scenariusze) wobec 12 z~14 bez ingerencji (rys.~\ref{fig:majatek}b i~\ref{fig:kapital}b). Nie wystarczy samo wycofanie zleceń (9 z~14) ani odebranie tej samej kwoty handlującym losowo (8 z~14).
+W~oknie od grudnia 2023~r. drugiej utraty nie było w~żadnym wariancie, ale po odebraniu nadwyżki ceny są bliżej wartości: średnio $2{,}2$\% zamiast $3{,}8$\%. Oba okna wybraliśmy dlatego, że spokój się w~nich nie utrzymał, więc te liczby nie mówią, jak często zdarza się to w~innych okresach.
+
+\paragraph{Liczba osób czy ich majątek?} Przede wszystkim majątek. Dotąd oba rosły razem, bo inwestorzy zaczynają z~prawie tą samą kwotą. W~serii sprawdzającej zmieniamy je osobno: przed pierwszą sesją przenosimy pieniądze i~akcje między grającymi na trend a~handlującymi losowo (rys.~\ref{fig:kapital}a). Gdy na trend gra 16\% inwestorów, ale mają tylko 10\% majątku, rynek nie traci równowagi ani razu w~48 przebiegach. Gdy gra 10\%, ale mają 16\% majątku, traci ją w~14 i~17 z~24 przebiegów, czyli tak samo często jak przy 16\% inwestorów i~16\% majątku (15 i~17). Podział jest równie wyraźny, gdy za granicę przyjmiemy odległość 8 albo 12\% zamiast 10\%: przy 10\% majątku rynek traci równowagę najwyżej raz na 24 przebiegi, a~przy 16\% co najmniej 13 razy. W~badanym zakresie udział w~majątku ma więc większe znaczenie niż liczba osób, a~próg z~tab.~\ref{tab:trend} dotyczy rynku, na którym wszyscy zaczynają z~podobną kwotą. Sprawdziliśmy tylko dwa udziały i~jeden sposób ich zmiany.
+
+\paragraph{Czy to skutek jednakowych horyzontów?} Tylko w~małej części. Gdy grający na trend patrzą na 10, 20 albo 40 sesji wstecz, a~nie wszyscy na 20, rynek traci równowagę trochę rzadziej: przy 16\% w~4 i~3 z~8 przebiegów zamiast 5 i~6. Przy 20\% nadal dzieje się to w~7 z~8 przebiegów każdego scenariusza (rys.~\ref{fig:kapital}c).
+
+\paragraph{A po roku?} Ślad fali zostaje. W~przebiegach dwa razy dłuższych (240 sesji, siedem częściowo nakładających się okien, jedno ziarno) fala odebrała równowagę w~12 z~14 przebiegów. Ceny wróciły we wszystkich dwunastu, ale w~4 rynek stracił równowagę drugi raz, a~bez fali w~żadnym z~14 (rys.~\ref{fig:kapital}d). To osobne symulacje z~innym losowaniem, a~nie dalszy ciąg krótszych. W~drugim scenariuszu zdarzyło się to w~trzech oknach, więc nie jest to cecha jednego półrocza, choć w~oknie od listopada 2025~r. skutek jest najsilniejszy.
+
+\paragraph{A~gdy rynku nie zaczynamy od nowa?} Wtedy nawet 10\% grających na trend nie zapewnia spokoju (rys.~\ref{fig:horyzont}a). Przebieg bez przerwy przez 960 sesji, od stycznia 2023 do października 2026~r., traci równowagę przy każdym z~trzech ziaren: w~sesjach 600, 604 i~746. Przy 5\% grających na trend też tak się dzieje, tylko później, w~sesji 863, choć oczekiwaliśmy, że nie zdarzy się to wcale. W~ostatnich 120 sesjach odległość ceny od wartości wynosi średnio $15$\%, a~na rynku, który w~tym samym czasie zaczyna od nowa, $2{,}6$\%. Grający na trend mają w~chwili utraty równowagi tylko około 11\% majątku inwestorów, więc nie tłumaczy jej próg 16\% z~krótkich okien. W~tym czasie kontrarianie tracą prawie cały majątek, a~animatorzy połowę (rys.~\ref{fig:horyzont}b), a~kolejne duże zmiany wartości się kumulują. Nie sprawdziliśmy, co z~tego jest przyczyną.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{strategy_horizon.pdf}
+\caption{Jeden przebieg przez 960 sesji. (a)~Odległość ceny od wartości: średnia i~rozstęp trzech ziaren, na szaro rynek, który co 120 sesji zaczyna od nowa. Linia kropkowana to próg utraty równowagi. (b)~Majątek wybranych grup w~procentach majątku wszystkich inwestorów, według cen, przy 10\% grających na trend; średnia z~trzech ziaren.}\label{fig:horyzont}
 \end{figure}
 
-Korelacja wag odbudowanych z~wagami agentów wynosi 0,88 dla symulacji, 0,91 dla prawdziwych cen 2024--2025, 0,23
-i~0,31 dla symulacji na grafach losowych oraz $-0{,}04$ dla płaskich wejść. Wśród zadanych krawędzi 69\% w~symulacji i~41\% w~danych rzeczywistych ma ponownie
-ten sam znak przy $|t|>2$. Test dotyczy wag przy ustalonych rodzicach każdej spółki.
-
-\FloatBarrier
-\subsection{Struktura korelacji}\label{sec:korelacje}
-
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=\textwidth]{f8_correlation.png}
-\caption{Korelacje dziennych stóp zwrotu 18 spółek: prawdziwe, w~symulacji (średnia z~przebiegów komórki głównej)
-i~w~$R$.}\label{fig:corr}
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{strategy_richer.pdf}
+\caption{Skutek fali, który zostaje po powrocie cen. (a)~Udział stale grających na trend w~majątku inwestorów (według cen), rynek podstawowy, jedno ziarno. (b)~Odległość ceny od wartości w~oknie od listopada 2025~r., gdy w~sesji 90 nic nie zmieniamy, gdy odbieramy nadwyżkę grającym na trend i~gdy tyle samo odbieramy handlującym losowo; średnia z~obu scenariuszy i~siedmiu ziaren.}\label{fig:majatek}
 \end{figure}
 
-Wzór korelacji symulacja odtwarza lepiej niż $R$: korelacja 153 elementów macierzy symulowanej z~prawdziwą wynosi
-0,42, dla $R$ --- 0,17, dla symulacji na grafach losowych --- 0,27 i~0,25. Poziom korelacji jest jednak za wysoki:
-średnio 0,53 wobec 0,27 w~rzeczywistości ($R$: 0,76).
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{strategy_capital.pdf}
+\caption{Co decyduje o~utracie równowagi. (a)~Liczba grających na trend i~ich majątek zmieniane osobno. (b)~Druga utrata równowagi po fali w~zależności od tego, co robimy w~sesji 90; oba scenariusze, siedem ziaren. (c)~Jednakowe i~różne horyzonty grających na trend, jedno ziarno. (d)~Odległość ceny od wartości przez 240 sesji, średnia z~siedmiu okien, jedno ziarno.}\label{fig:kapital}
+\end{figure}
 
-\begin{table}[!htbp]
-\centering\small
-\caption{Korelacja reszt: rynek prawdziwy i~symulowany.}
-\label{tab:wspolruch}
-\begin{tabularx}{\textwidth}{@{}Y c c c c@{}}
-\toprule
-Seria & \makecell{$\rho_u$ (pary\\niepowiązane)} & \makecell{udział par\\z~korelacją $> 0{,}1$} &
-  \makecell{$\rho_u^{\mathrm{s}}$\\(dni stresu)} & \makecell{pary\\powiązane} \\
-\midrule
-prawdziwe spółki 2024--2025 & 0,000 & 0,31 & 0,017 & 0,191 \\ \addlinespace[3pt]
-symulacja, komórka główna (\cell{mixed}, $h = 0{,}2$) & 0,121 & 0,54 & 0,200 & 0,136 \\ \addlinespace[3pt]
-symulacja, płaskie wejścia (te same ziarna) & 0,002 & 0,03 & $-0{,}004$ & 0,001 \\
-\bottomrule
-\end{tabularx}
-\end{table}
+\paragraph{Odpowiedź na P5.} W~ciągu pół roku, przy podobnym majątku początkowym, ceny zaczynają się odrywać od wartości, gdy na trend gra ponad 10\% inwestorów, przy 16\% tracą z~nią kontakt w~większości przebiegów, a~od 20\% prawie zawsze. Gdy nadmiar odejdzie, ceny za każdym razem wracają, zwykle w~ciągu kilku sesji. Pod koniec okna 21 z~57 rynków nie jest jednak w~pełni spokojnych, a~7, wszystkie w~jednym oknie, traci równowagę drugi raz, bo fala zostawia stale grających na trend bogatszych. W~badanym zakresie majątek grających na trend ma większe znaczenie niż ich liczba. Na dłuższą metę spokój się nie utrzymuje: bez ponownego startu rynek traci równowagę po 600--860 sesjach nawet przy 5--10\% grających na trend.
 
-W~symulacji średnia korelacja reszt dla par niepowiązanych jest wyższa niż na rzeczywistym rynku
-(0,121 wobec 0,000). Próg 0,1 przekracza 54\% par w~symulacji i~31\% na rynku. Przy stałych cenach
-surowców i~indeksu średnia w~symulacji wynosi 0,002 (tab.~\ref{tab:wspolruch}). Jednym z~możliwych
-wyjaśnień jest opóźniona reakcja wielu spółek na ruch indeksu, która mogłaby pozostać w~resztach mimo
-uwzględnienia wyceny referencyjnej. Osobno nie testowaliśmy tego mechanizmu.
+\section{Dyskusja i~ograniczenia}
+\paragraph{Co wynik mówi o~prawdziwym rynku?} Stopniowe rozchodzenie się wiadomości jest założeniem przyjętym za
+literaturą~\cite{hongstein1999}, a~nie pomiarem. Na prawdziwych kursach naszych 50 spółek dostawcy reagują tego samego dnia, w~większości jeszcze przed otwarciem giełdy, a~na 47 innych reakcji prawie nie widać. Otrzymane $6{,}6$~p.p. nie jest
+więc prognozą zysku z~dzisiejszej giełdy. Pokazuje, ile graf jest wart, gdy wiadomości docierają do inwestorów w~różnym czasie,
+i~od czego ta wartość zależy.
 
-\FloatBarrier
-\section{Dyskusja i~ograniczenia}\label{sec:dyskusja}\label{sec:ograniczenia}
-Podobna zgodność dziennych stóp zwrotu z~danymi może towarzyszyć różnej dynamice dostosowania. W~E1 pełne wagi
-przenoszą część ekspozycji VLO na ropę na kursy COP i~EOG. Taki mechanizm jest zgodny z~rolą ograniczonej uwagi
-w~relacjach klient--dostawca~\cite{cohen,menzly2010}. Wynik E1 dotyczy dwóch rafinerii i~sieci zbudowanej na
-podstawie powiązań branżowych. W~sprawdzianie obejmującym wszystkie 29 krawędzi z~pominięciem indeksu
-jednodniowe opóźnienie wykryliśmy znacznie częściej w~symulacji niż w~danych (rozdz.~\ref{sec:opoznienia}).
-Skalę tej rozbieżności można sprawdzić w~innym okresie przy niezmienionych parametrach.
+\paragraph{Co założyliśmy, a~co wyszło z~handlu?} Część wyników wynika prawie wprost z~danych i~założeń. Gdy wszyscy poznają wiadomości od razu, graf nie może nic dać, a~średnią przewagę w~P2 niemal w~całości wyznacza to, jaką część nieznanych ruchów odsłania dana wiedza (korelacja $0{,}96$ w~26 wariantach). Symulacja przelicza ją tam na zysk. Inaczej jest w~P3 i~P5. To, że zysk maleje z~liczbą znających graf, że ceny przyspieszają także od nieaktualnych podpowiedzi i~że grający na trend odrywają je od wartości, bierze się dopiero ze wspólnego handlu i~z~samych danych nie da się tego odczytać.
 
-Zmiany składu i~siły naśladowania w~E2 pokazują, jak szeroko kursy mogą odchodzić od tej samej wyceny
-referencyjnej.
+\paragraph{Do czego graf jest potrzebny, skoro są ceny?} Dawne notowania są darmowe i~po roku mówią o~powiązaniach więcej niż nasz graf, a~z~pięciu lat kursów można wybrać co najmniej równie dobrych partnerów. Graf przydaje się tam, gdzie notowań brakuje: na spółkach z~20 dniami historii dodaje do cen $0{,}6$~p.p., a~na spółkach z~roczną historią $0{,}3$~p.p. Graf podaje też przyczynę
+powiązania, a~korelacja jej nie zna.
 
-W~wariancie bazowym średnia korelacja reszt w~parach niepowiązanych wynosiła 0,121, a~na rzeczywistym
-rynku była bliska zeru (tab.~\ref{tab:wspolruch}). W~E3a po jednoczesnym wyłączeniu limitu ryzyka
-i~rebalansowania oszacowana zmiana tej korelacji była mniejsza niż 0,001 co do wartości bezwzględnej przy obu
-badanych poziomach naśladowania (rozdz.~\ref{sec:p6}).
-Model wytwarza zatem nadmierny współruch, a~dwie badane reguły portfelowe mają w~tych wariantach niewielki
-wpływ na jego wielkość. We wszystkich wariantach E3a inwestorzy finansowali zakupy różnych akcji z~tego samego
-salda gotówki. Wkład tego mechanizmu pozostaje otwarty. Można go ocenić, porównując wspólne saldo z~osobnym
-saldem dla każdej akcji.
+\paragraph{Czy próg stabilności dotyczy prawdziwej giełdy?} Konkretne liczby nie. To, że zakupy pod wpływem wzrostu ceny napędzają dalszy wzrost, opisano w~literaturze~\cite{hongstein1999,scholl2021}. Także w~modelu He i~Li, bez arkusza zleceń, rynek zdominowany przez grających na trend traci stabilność~\cite{heli2015}. Położenie progu zależy jednak od zasad modelu. Nasz model nie zna krótkiej sprzedaży ani kredytu, a~nowi inwestorzy z~gotówką nie przychodzą.
+Zmiana którejkolwiek z~tych zasad mogłaby przesunąć próg. Sprawdziliśmy tylko drugi scenariusz, z~inną regułą ceny, szerszym spreadem i~większą gotówką animatorów, oraz różne horyzonty grających na trend i~próg został w~tym samym przedziale.
+
+\paragraph{Na czym dopracowaliśmy model?} Graf, zasadę tworzenia portfela i~sposób korzystania z~wiadomości o~partnerach zmienialiśmy, patrząc na wyniki z~lat 2018--2022, więc przewaga z~tych lat ($6{,}3$~p.p.) niczego nie dowodzi. Liczą się lata 2023--2026 i~drugi zestaw spółek, a~pełnym dowodem byłby dopiero nowy okres.
+
+\paragraph{Uproszczenia.} Cały ruch dnia jest w~modelu znany na początku sesji, choć naprawdę część powstaje dopiero w~jej trakcie. Inwestorzy nie wnioskują z~ceny, że ktoś wie więcej od nich. Graf jest stały, choć dostawcy
+zmieniają klientów. Osiem okien to niewiele, stąd szerokie przedziały. Wyniki dotyczą pierwszych 120 sesji od równych portfeli, a~nie stanu, do którego rynek dochodzi z~czasem, bo takiego stanu nie znaleźliśmy. Wybraliśmy tylko spółki notowane przez cały okres 2018--2026, więc brakuje firm, które upadły, zostały przejęte albo weszły na giełdę później.
 
 \section{Wnioski}
-Większy udział wyceniających sieciowych osłabił reakcję rafinerii w~dniu zmiany wyceny referencyjnej i~wzmocnił ją
-w~następnej sesji oraz w~obu sesjach łącznie (P1). W~porównaniu reakcji na WTI wariant sieciowy był bliższy
-oszacowaniu dla rzeczywistych rafinerii w~dniu zmiany ceny ropy, a~w~następnej sesji dawał silniejszą reakcję.
+\begin{enumerate}
+\item \textbf{Graf niesie prawdziwą informację.} Powiązania odczytane z~raportów rocznych wskazują kierunek ruchu milczącej spółki także w~latach, których nie
+użyto do budowy grafu.
+\item \textbf{Ta informacja jest warta {\boldmath $6{,}6$}~p.p. zysku w~pół roku} w~wariancie podstawowym: wiadomości rozchodzą się przez pięć sesji, analiza trwa pół sesji, graf zna 10\% inwestorów i~nie ma prowizji. Przy obiegu dwóch sesji jest to $3{,}2$~p.p., a~przy natychmiastowym zero. Przy innych założeniach o~handlu wychodzi od $3{,}7$ do $8{,}1$~p.p., a~na słabszych powiązaniach
+$2{,}4$~p.p. Strategia z~pozamienianymi spółkami daje $0{,}2$ i~$0{,}3$~p.p. Przewaga nie zależy od obecności kontrarian ani grających na trend, a~zysk z~samych wiadomości bez kontrarian znika.
+\item \textbf{Graf można zastąpić historią cen.} Po 20 dniach notowań na 47 spółkach i~po 60 na 50 spółkach różnicy między nimi nie odróżniamy od zera, a~dłuższa historia wygrywa. Więcej graf wnosi na spółkach o~krótkiej historii notowań: $0{,}6$~p.p. ponad to, co da się wyczytać z~cen, wobec $0{,}3$~p.p. na spółkach z~roczną historią. Podział na branże daje prawie to samo co graf, ale oba źródła razem dają więcej. Kto ma długą historię cen, grafu nie potrzebuje: równie wielu partnerów wybranych z~pięciu lat kursów daje średnio o~$0{,}2$ i~$0{,}6$~p.p. więcej.
+\item \textbf{O~zysku decyduje to, co graf odsłania na czas.} Trzy sesje analizy albo natychmiastowy obieg wiadomości odbierają mu prawie całą wartość.
+\item \textbf{Im więcej osób zna graf, tym szybciej ceny przejmują właśnie te ruchy, które można z~niego odczytać.} Reakcja na resztę wiadomości prawie się nie zmienia. Samo przyspieszenie to nacisk wielu jednakowych zleceń: nieaktualne podpowiedzi z~tego samego grafu działają na ceny podobnie, ale nie zbliżają ich do wartości. Bez prowizji średni zysk na osobę przy tym maleje, ale przy prowizji $0{,}4$\% na 47 spółkach przewaga pozostaje taka sama mimo szybszych cen. Partnerzy wybrani z~kursów działają podobnie jak graf. Zyski maleją głównie innym poinformowanym inwestorom, a~nie
+handlującym losowo.
+\item \textbf{Zbyt wielu grających na trend odrywa ceny od wartości.} Gdy inwestorzy mają podobny majątek, przy 10\% grających na trend przez pół roku nie dzieje się nic, przy 16\% rynek traci równowagę w~większości przebiegów, a~od 20\% prawie zawsze. W~badanym zakresie ważniejszy jest ich majątek niż liczba: 10\% osób z~16\% majątku wystarcza, by rynek stracił równowagę w~14 i~17 z~24 przebiegów. Gdy nadmiar odejdzie, ceny wracają, choć nie zawsze na stałe, bo fala wzbogaca grających na trend. Wszystko to widać w~dwóch scenariuszach rynku. Dotyczy to jednak półrocza od równego startu: w~przebiegu przez 960 sesji równowaga ginie także przy 5 i~10\%.
+\end{enumerate}
 
-Skład z~większym udziałem inwestorów trendowych oraz silniejsze naśladowanie zwiększyły zmienność, odchylenia
-od wyceny referencyjnej i~reakcję w~następnej sesji (P2). Po wyłączeniu limitu ryzyka i~rebalansowania
-współruch spółek niepowiązanych pozostał zbliżony, a~wspólne saldo gotówki działało we wszystkich wariantach E3a (P3).
-
-Oba warianty wyceny referencyjnej, z~pełnym grafem i~z~bezpośrednimi ekspozycjami, osiągnęły podobną zgodność
-z~dziennymi stopami zwrotu spółek. Jednocześnie w~symulacji wczorajsze zmiany cen dostawców i~surowców znacznie
-częściej wiązały się z~dzisiejszymi zmianami cen ich odbiorców niż w~danych z~lat 2024--2025.
-
-Rolę ceny dostawcy w~tym opóźnieniu można sprawdzić, porównując reakcję rafinerii przy tych samych wagach
-i~opóźnieniach obserwacji, gdy inwestorzy korzystają z~symulowanego kursu dostawcy albo z~jego wyceny
-referencyjnej. Dane z~niezależnego okresu pozwolą ocenić, czy rozbieżność w~tempie dostosowania utrzymuje
-się poza badaną próbką.
-
-\paragraph{Dostępność kodu i~danych.}
-Kod i~instrukcja odtworzenia analiz są w~\href{https://github.com/dmitrykitty/stock-exchange-simulation}{repozytorium projektu}.
-Do raportu dołączono archiwum tabel z~pełnymi kontrastami i~wynikami walidacji, a~źródła danych podano
-w~tabeli~\ref{tab:dane}.
-
-\clearpage
-\appendix
-\section{Pilotaż i~odstępstwa od projektu}\label{sec:odstepstwa}
-W~protokole badania i~w~repozytorium eksperymenty, pytania i~hipotezy mają numerację wniosku badawczego, w~którym
-były też eksperymenty pilotażowe na rynkach uproszczonych. Tabela~\ref{tab:numeracja} podaje odpowiedniki.
-
-\begin{table}[!htbp]
-\centering\small
-\caption{Numeracja w~artykule i~w~protokole badania.}\label{tab:numeracja}
-\begin{tabular}{@{}l l l l@{}}
-\toprule
-Artykuł & Protokół i~repozytorium & Pytanie & Hipoteza \\
-\midrule
-E1 & E7 & P1 = P7 & H1 = H5 \\
-E2 & E5 & P2 = P5 & H2 = H3 \\
-E3a, E3b & E6a (kanały), E6b (wiadomość o~spółce) & P3 = P6 & H3 = H4 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{table}[!htbp]
-\centering\small
-\caption{Odstępstwa badania głównego od wniosku badawczego.}\label{tab:odstepstwa}
-\begin{tabularx}{\textwidth}{@{}Y Y Y@{}}
-\toprule
-Wniosek & Badanie główne & Dlaczego \\
-\midrule
-ok.~1000 agentów & 525 inwestorów i~36 animatorów & czas przebiegu; na spółkę przypada ok.~110 inwestorów \\ \addlinespace[3pt]
-„kupuj, dopóki sygnał dodatni” & pozycja docelowa & stara reguła dawała autokorelację stóp zwrotu $+0{,}59$ \\ \addlinespace[3pt]
-limit ryzyka u~wszystkich & u~25\% inwestorów & limit u~wszystkich wywoływał spiralę sprzedaży i~krach \\ \addlinespace[3pt]
-animator centruje kwotowania na midpoincie z~własnymi kwotowaniami & na midpoincie bez własnych kwotowań & dawny
-  przesuw za zapas sumował się przy każdym przebudzeniu; w~pilotażu usuwa 4 z~6 załamań bez zmiany kalibracji
-  komórki głównej \\ \addlinespace[3pt]
-eksperyment z~portfelem wspólnym i~rozdzielonym & E3a (wyłączniki kanałów) i~E3b (wiadomość o~spółce) &
-  rozdz.~\ref{sec:eksperymenty} \\ \addlinespace[3pt]
-współruch $\operatorname{corr}(r^P) - \operatorname{corr}(r^R)$ & korelacja reszt $\rho_u$ &
-  rozdz.~\ref{sec:miary} \\ \addlinespace[3pt]
-eksperymenty na rynkach uproszczonych w~badaniu głównym & etapy wstępne, niepowtarzane & uproszczone rynki
-  (1 aktywo, łańcuch 3 spółek); eksperyment na łańcuchu sprawdzony z~nową regułą animatora: wnioski bez zmian \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\FloatBarrier
-\subsection{Weryfikacja implementacji}\label{sec:impl}
-Testy kontraktowe obejmują priorytet ceny i~czasu oraz rozliczanie częściowych wykonań. Losowe sekwencje
-zleceń porównują implementacje Python i~C++. Metadane wszystkich 690 przebiegów wykazują zgodność początkowych
-i~końcowych sum gotówki i~liczb akcji według aktywów. Powtarzalność sprawdza się dla jednakowej konfiguracji i~ziarna.
-Wersje repozytorium zapisane w~metadanych przebiegów mają te same moduły symulacji i~konfiguracje badania.
-
-\FloatBarrier
-\section{Załamania i~sprawdzenie wrażliwości}\label{sec:zal-osobno}
-
-W~E2 po jednym załamaniu wystąpiło w~składzie \cell{trend} przy $h=0$ i~$h=0{,}4$. W~każdym z~tych
-wariantów było to 1 na 30 przebiegów (95\% przedział Wilsona [0,006; 0,167]). Kurs DAL spadł do 17,85~USD
-przy wycenie referencyjnej 47,97~USD. Akcjami AMD handlowano po 1--2 centy przy wycenie 179,61~USD
-(63 transakcje w~sesji). Oba zdarzenia zaczęły się w~sesjach 318--320, podczas spadków z~kwietnia 2025~r.
-W~wariantach \cell{trend} z~$h>0$ załamał się 1 z~60 przebiegów, a~w~pozostałych wariantach E2
-1 z~210 (jednostronny test Fishera, $p=0{,}40$). W~pilotażu, przed zmianą reguły animatora, w~składzie
-\cell{trend} przy $h\geq 0{,}2$ próg przekroczyło 6 z~60 przebiegów.
-
-W~analizie wrażliwości przywróciliśmy oba przebiegi do porównań parowych E2 i~zastosowaliśmy tę samą
-regułę statystyczną. Wszystkie 18 głównych różnic pozostało dodatnich po poprawce Bonferroniego.
-Przykładowo zmiana z~\cell{mixed} na \cell{trend} przy $h=0$ zwiększyła liczbę dużych odchyleń
-średnio o~120 zamiast 118 na przebieg.
-
-\begin{samepage}
-W~E3b próg przekroczyły 32 z~60 przebiegów z~wiadomością (23 przy $h=0$ i~9 przy $h=0{,}6$).
-Wiadomość obniża wycenę NVDA o~połowę, podczas gdy $R$ pozostaje na wcześniejszym poziomie.
-Dlatego w~E3b próg służy wyłącznie do opisu odchylenia, zgodnie z~regułą z~rozdziału~\ref{sec:miary}.\par
-\end{samepage}
-
-\clearpage
-\section{Oznaczenia}\label{sec:oznaczenia}
-
-\begin{table}[!ht]
-\centering\small
-\caption{Oznaczenia używane w~równaniach.}\label{tab:oznaczenia}
-\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{0.72\textwidth}@{}}
-\toprule
-Symbol & Znaczenie \\
-\midrule
-\multicolumn{2}{@{}l}{\textit{Graf zależności}} \\ \addlinespace[2pt]
-$r_{i,t}$ & dzienna logarytmiczna stopa zwrotu spółki $i$ w~dniu $t$ \\
-$\mathcal P_i$ & rodzice spółki $i$ w~grafie: sygnały zewnętrzne, indeks i~--- w~wagach pełnych --- spółki-dostawcy \\
-$w_{ij}$ & waga krawędzi $j \to i$: o~ile procent zmienia się wycena spółki $i$, gdy rodzic $j$ zmienia się o~1\% \\
-$\beta_i$, $r^{\mathrm{S\&P500}}_t$ & wrażliwość spółki na rynek i~dzienna stopa zwrotu indeksu \\
-$\alpha_i$, $u_{i,t}$ & wyraz wolny i~reszta regresji \\
-\cmidrule(lr){1-2}
-\multicolumn{2}{@{}l}{\textit{Wycena i~sygnał inwestora}} \\ \addlinespace[2pt]
-$V_{a,i}(t)$ & wycena spółki $i$ przez agenta $a$ w~chwili $t$; $V_{a,i}(0)$ to cena startowa z~osobistym błędem
-  agenta (odchylenie standardowe 2\%) \\
-$P_i(t)$ & cena spółki na symulowanej giełdzie; dla sygnału zewnętrznego --- jego poziom z~danych \\
-$P^{\mathrm{obs}}_{a,j}(t)$ & cena rodzica widziana przez agenta z~opóźnieniem: $P_j(t - d_a)$, średnio $d_a = 0{,}05$
-  sesji \\
-$\hat w_{a,ij}$ & waga z~osobistym błędem agenta: $w_{ij}(1 + \eta_{a,ij})$, $\sigma_\eta = 0{,}1$ \\
-$b$, $\gamma$ & sygnał własny agenta w~przedziale $[-1, 1]$; odchylenie wyceny od ceny, przy którym sygnał osiąga
-  $\pm 1$ ($\gamma = 0{,}05$) \\
-$s$, $h$, $\bar d$ & sygnał końcowy, siła naśladowania i~średni kierunek ostatnich zleceń znajomych \\
-\cmidrule(lr){1-2}
-\multicolumn{2}{@{}l}{\textit{Trajektoria referencyjna}} \\ \addlinespace[2pt]
-$R_i(t)$ & cena referencyjna spółki $i$ w~sesji $t$; $R_i(0)$ to cena startowa \\
-$X_k(t)$ & poziom sygnału zewnętrznego $k$ (ropa, gaz, miedź, złoto, indeks) z~danych \\
-\cmidrule(lr){1-2}
-\multicolumn{2}{@{}l}{\textit{Wskaźniki}} \\ \addlinespace[2pt]
-$P_{i,t}$, $R_{i,t}$ & cena spółki i~jej trajektoria referencyjna na koniec sesji $t$ \\
-$r^P_{i,t}$, $r^R_{i,t}$ & dzienne stopy zwrotu ceny i~trajektorii referencyjnej \\
-$\pi_0$, $\pi_1$ & reakcja ceny na zmianę $R$ w~tej samej i~następnej sesji; $\pi^{(2)}_0$,
-  $\pi^{(2)}_1$ --- to samo dla rafinerii \\
-$\Pi^{(2)}$ & łączna odpowiedź rafinerii w~dwóch sesjach: $\pi^{(2)}_0 + \pi^{(2)}_1$ \\
-$A_\sigma$ & wzmocnienie zmienności: mediana po spółkach stosunku $\sigma(\Delta \ln P)$ do $\sigma(\Delta \ln R)$ \\
-$N_{10}$ & liczba spółko-dni z~$|\ln (P/R)| > 0{,}1$ \\
-$u_{i,t}$ & reszta stopy zwrotu po usunięciu części wyjaśnionej przez własne $R$ spółki \\
-$\rho_u$, $\rho_u^{\mathrm{s}}$ & średnia korelacja reszt par niepowiązanych: we wszystkie dni i~w~dniach stresu \\
-$\Delta_{i,k}$ & różnica $\ln P$ spółki $i$ z~wiadomością i~bez niej $k$ sesji po wiadomości \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-% =================================================================================================================
+\renewcommand{\bibfont}{\footnotesize}
 \bibliographystyle{unsrtnat}
 \bibliography{references}
+
+\appendix
+\section{Tabele uzupełniające}\label{sec:dodatek}
+\paragraph{Prognozy i~wyniki.} Odsłonięta część ruchów to spadek średniego błędu wiedzy o~wartości, więc łączy dwie rzeczy: jak daleko oszacowanie sięga we właściwą stronę i~jak bardzo jest rozproszone. Średnią przewagę lepiej opisuje sama pierwsza z~nich:
+\begin{equation}\label{eq:useful}
+ C=\frac{\sum_{i,s}\,\widehat u_{i}(s)\,u_{i}(s)}{\sum_{i,s}\,u_{i}(s)^2},
+\end{equation}
+gdzie $u_i(s)$ to ruch spółki $i$, którego śledzący wiadomości w~sesji $s$ jeszcze nie zna, a~$\widehat u_i(s)$ jego oszacowanie, oba liczone względem średniej z~50 spółek. Jest to współczynnik, a~nie odsetek, więc nie musi leżeć między 0 a~1. $C=0{,}2$ oznacza, że przy nieznanym ruchu o~1\% oszacowanie przesuwa się przeciętnie o~$0{,}2$\% w~dobrą stronę. Jednemu procentowi $C$ odpowiada $0{,}35$~p.p. przewagi. Ten współczynnik wyznaczyliśmy na pierwszych 50 spółkach. W~10 pozostałych wariantach myli się on przeciętnie o~$0{,}3$~p.p., a~odsłonięta część ruchów, dopasowana tak samo, o~$0{,}5$~p.p. (rys.~\ref{fig:inne}c). Tej miary nie zapisaliśmy przed symulacjami, więc traktujemy ją jako wyjaśnienie, a~nie prognozę.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Co wie inwestor i~ile dzięki temu zyskuje ponad śledzących tylko wiadomości. Prognozy zapisano przed uruchomieniem.}\label{tab:prognoza}
+\begin{tabular}{@{}l r r r r c r@{}}
+\toprule
+& Odsłonięte & $C$ & \multicolumn{3}{c}{Przewaga (p.p.)} & Okna\\ \cmidrule(lr){4-6}
+Co wie inwestor & ruchy (\%) & (\%) & prognoza & wynik & przedział 95\% & (z 8)\\
+\midrule
+\multicolumn{7}{@{}l}{\emph{50 spółek z~badania}}\\
+Tylko dni wyników partnerów & $0{,}1$ & $1$ & $0{,}1$ & $0{,}2$ & $-0{,}2$ do $0{,}7$ & 5\\
+Powiązania ujawnione (45 par) & $4{,}5$ & $9$ & $2{,}6$ & $3{,}2$ & $1{,}5$ do $4{,}9$ & 8\\
+Powiązania ukryte (60 par) & $6{,}9$ & $12$ & $4{,}1$ & $3{,}9$ & $1{,}9$ do $5{,}8$ & 8\\
+Cały graf (105 par) & $9{,}8$ & $17$ & $5{,}8$ & $6{,}6$ & $3{,}3$ do $9{,}8$ & 8\\
+Branże (234 pary) & $8{,}6$ & $16$ & $5{,}1$ & $5{,}3$ & $2{,}6$ do $8{,}0$ & 8\\
+Graf i~branże (281 par) & $11{,}3$ & $20$ & $6{,}7$ & $6{,}8$ & $3{,}3$ do $10{,}3$ & 8\\
+20 dni notowań & $4{,}3$ & $13$ & $2{,}5$ & $4{,}0$ & $1{,}7$ do $6{,}3$ & 8\\
+60 dni notowań & $8{,}7$ & $18$ & $5{,}1$ & $5{,}9$ & $2{,}4$ do $9{,}4$ & 8\\
+250 dni notowań & $12{,}3$ & $21$ & $7{,}2$ & $7{,}2$ & $3{,}6$ do $10{,}7$ & 8\\
+1250 dni notowań & $13{,}5$ & $22$ & $8{,}0$ & $7{,}8$ & $3{,}8$ do $11{,}9$ & 8\\
+20 dni i~graf & $8{,}2$ & $16$ & $4{,}8$ & $5{,}4$ & $2{,}3$ do $8{,}5$ & 8\\
+60 dni i~graf & $10{,}6$ & $18$ & $6{,}2$ & $6{,}2$ & $2{,}7$ do $9{,}6$ & 8\\
+250 dni i~graf & $12{,}9$ & $20$ & $7{,}6$ & $7{,}2$ & $3{,}4$ do $11{,}0$ & 8\\
+1250 dni i~graf & $13{,}6$ & $22$ & $8{,}0$ & $7{,}8$ & $3{,}7$ do $11{,}9$ & 8\\
+20 dni i~pusty graf & $4{,}7$ & $5$ & $2{,}8$ & $2{,}4$ & $1{,}1$ do $3{,}6$ & 8\\
+60 dni i~pusty graf & $8{,}7$ & $11$ & $5{,}1$ & $4{,}4$ & $2{,}0$ do $6{,}8$ & 8\\
+\addlinespace[3pt]
+\multicolumn{7}{@{}l}{\emph{47 innych spółek}}\\
+Graf (123 pary) & $4{,}5$ & $6$ & $2{,}7$ & $2{,}4$ & $1{,}6$ do $3{,}3$ & 8\\
+Branże (99 par) & $4{,}0$ & $6$ & $2{,}3$ & $2{,}1$ & $1{,}5$ do $2{,}7$ & 8\\
+20 dni notowań & $1{,}6$ & $8$ & $0{,}9$ & $2{,}3$ & $1{,}3$ do $3{,}4$ & 8\\
+60 dni notowań & $5{,}3$ & $11$ & $3{,}0$ & $3{,}8$ & $1{,}7$ do $5{,}9$ & 8\\
+250 dni notowań & $7{,}9$ & $14$ & $4{,}6$ & $4{,}8$ & $2{,}7$ do $6{,}9$ & 8\\
+1250 dni notowań & $8{,}6$ & $13$ & $5{,}0$ & $4{,}7$ & $2{,}6$ do $6{,}8$ & 8\\
+60 dni i~graf & $5{,}4$ & $11$ & $3{,}1$ & $3{,}8$ & $2{,}0$ do $5{,}7$ & 8\\
+60 dni i~pusty graf & $5{,}7$ & $7$ & $3{,}3$ & $2{,}9$ & $1{,}5$ do $4{,}4$ & 8\\
+\addlinespace[3pt]
+\multicolumn{7}{@{}l}{\emph{25 spółek ma 20 dni notowań, 25 ma 250}}\\
+Ceny i~pusty graf & $7{,}7$ & $10$ & $4{,}4$ & $4{,}1$ & $1{,}9$ do $6{,}3$ & 8\\
+Ceny i~graf & $9{,}7$ & $19$ & $5{,}7$ & $6{,}2$ & $2{,}9$ do $9{,}6$ & 8\\
+\bottomrule
+\end{tabular}
+\tablenote{Odsłonięte ruchy: o~ile procent maleje średni błąd wiedzy o~wartości spółki w~porównaniu z~inwestorem, który zna tylko wiadomości; na tej podstawie powstały prognozy. $C$: równanie~\eqref{eq:useful}. Pusty graf: ten sam wzór co w~wierszu „i~graf”, ale bez powiązań. Prognozę dla grafu na 47 spółkach podajemy w~pierwotnej postaci, z~przelicznikiem $0{,}59$; z~późniejszym $0{,}57$ wynosi ona $2{,}6$.}
+\end{table}
+
+\paragraph{Zestawienie wariantów.} Tabela~\ref{tab:warianty} zbiera wyniki P1, P3 i~P4; warianty P2 zawiera tab.~\ref{tab:prognoza}. We wszystkich wariantach oprócz natychmiastowego obiegu wiadomości cały przedział leży powyżej zera, zarówno
+w~porównaniu ze śledzącymi wiadomości, jak i~z~grupą z~błędnym grafem.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Zysk znających graf (\% majątku) i~ich przewaga (p.p.). Kolumna „okna” podaje, w~ilu z~8 okien przewaga była
+dodatnia.}\label{tab:warianty}
+\setlength{\tabcolsep}{3.1pt}
+\begin{tabular}{@{}l r r c r r c r@{}}
+\toprule
+& & \multicolumn{3}{c}{Przewaga nad: tylko wiadomości} & \multicolumn{3}{c}{Przewaga nad: błędny graf}\\ \cmidrule(lr){3-5}\cmidrule(l){6-8}
+Wariant & Zysk & średnia & przedział 95\% & okna & średnia & przedział 95\% & okna\\
+\midrule
+\textbf{Wariant podstawowy} & $+9{,}3$ & $+6{,}6$ & $3{,}3$ do $9{,}8$ & 8 & $+6{,}4$ & $3{,}8$ do $9{,}0$ & 8\\
+Graf zna 2\% inwestorów & $+11{,}3$ & $+7{,}6$ & $3{,}8$ do $11{,}5$ & 8 & $+7{,}5$ & $4{,}4$ do $10{,}6$ & 8\\
+Graf zna 20\% inwestorów & $+7{,}4$ & $+5{,}6$ & $2{,}7$ do $8{,}5$ & 8 & $+5{,}4$ & $3{,}2$ do $7{,}6$ & 8\\
+Graf zna 30\% inwestorów & $+6{,}1$ & $+4{,}8$ & $2{,}2$ do $7{,}4$ & 8 & $+4{,}6$ & $2{,}6$ do $6{,}5$ & 8\\
+Graf zna 38\% inwestorów & $+5{,}1$ & $+3{,}9$ & $1{,}5$ do $6{,}2$ & 8 & $+3{,}9$ & $2{,}2$ do $5{,}5$ & 8\\
+Analiza natychmiastowa & $+10{,}4$ & $+8{,}0$ & $4{,}0$ do $12{,}0$ & 8 & $+7{,}7$ & $4{,}6$ do $10{,}9$ & 8\\
+Analiza przez 1 sesję & $+7{,}5$ & $+4{,}3$ & $2{,}2$ do $6{,}5$ & 8 & $+4{,}3$ & $2{,}6$ do $6{,}0$ & 8\\
+Analiza przez 2 sesje & $+5{,}4$ & $+1{,}7$ & $0{,}8$ do $2{,}6$ & 8 & $+1{,}8$ & $1{,}2$ do $2{,}4$ & 8\\
+Analiza przez 3 sesje & $+4{,}3$ & $+0{,}4$ & $0{,}1$ do $0{,}7$ & 7 & $+0{,}4$ & $0{,}2$ do $0{,}7$ & 8\\
+Wiadomości: 1 sesja & $+4{,}6$ & $0{,}0$ & $-0{,}1$ do $0{,}1$ & 4 & $0{,}0$ & $-0{,}2$ do $0{,}2$ & 3\\
+Wiadomości: 2 sesje & $+6{,}7$ & $+3{,}2$ & $1{,}7$ do $4{,}7$ & 8 & $+3{,}7$ & $2{,}4$ do $5{,}1$ & 8\\
+Wiadomości: 10 sesji & $+9{,}4$ & $+6{,}7$ & $2{,}5$ do $10{,}8$ & 8 & $+5{,}9$ & $3{,}5$ do $8{,}3$ & 8\\
+Wiadomości: 20 sesji & $+8{,}2$ & $+6{,}2$ & $1{,}2$ do $11{,}2$ & 8 & $+5{,}0$ & $2{,}6$ do $7{,}5$ & 8\\
+Oszczędny handel, prowizja $\approx$0\% & $+9{,}0$ & $+4{,}6$ & $1{,}7$ do $7{,}6$ & 8 & $+4{,}2$ & $2{,}0$ do $6{,}4$ & 8\\
+Oszczędny handel, prowizja 0,4\% & $+3{,}8$ & $+3{,}7$ & $1{,}4$ do $6{,}0$ & 8 & $+4{,}2$ & $2{,}3$ do $6{,}1$ & 8\\
+\bottomrule
+\end{tabular}
+\tablenote{W~dwóch ostatnich wierszach inwestor pomija transakcje, na których nie spodziewa się zarobić; zyski podano po odjęciu prowizji.}
+\end{table}
 
 \end{document}

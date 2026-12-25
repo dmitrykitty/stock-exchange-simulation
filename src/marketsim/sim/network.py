@@ -64,6 +64,7 @@ from marketsim.graph.api import DependencyGraph
 from marketsim.graph.reference import reference_path
 from marketsim.market import Gateway, make_exchange
 from marketsim.market.api import Report, Status, TimeInForce
+from marketsim.sim.ownership import assign_holdings, thresholds
 from marketsim.sim.recorder import Recorder
 from marketsim.sim.scheduler import Scheduler
 from marketsim.sim.settings import AgentSettings
@@ -96,6 +97,7 @@ def _allocate(total: int, indices: np.ndarray, out: np.ndarray) -> None:
 def make_network_population(
     settings: AgentSettings, n_assets: int, rng: np.random.Generator, attention_rng: np.random.Generator,
     total_shares: list[int] | None = None, maker_shares: list[int] | None = None,
+    fixed_asset: int | None = None,
 ) -> NetworkPopulation:
     """Investor groups, fund quotas and integer resources as in F4, with shares in every asset.
 
@@ -127,7 +129,10 @@ def make_network_population(
     fund_indices = np.flatnonzero(funds)
     retail_indices = np.flatnonzero(~funds[:n])
     follows = np.zeros((len(kinds), n_assets), dtype=bool)
-    if s.attention == 0 or s.attention >= n_assets:
+    if s.ownership != "random":
+        assign_holdings(follows[:n], kinds, funds, s.attention, s.ownership, attention_rng,
+                        fixed_asset=fixed_asset)
+    elif s.attention == 0 or s.attention >= n_assets:
         follows[:n] = True
     else:
         for agent in range(n):
@@ -192,6 +197,7 @@ class NetworkSimulation:
         self.population = make_network_population(
             s, n_assets, np.random.default_rng(population_seed), np.random.default_rng(attention_seed),
             self.asset_total_shares, self.asset_maker_shares,
+            fixed_asset=self.assets.index(s.company_shock.asset) if s.company_shock.asset in self.assets else None,
         )
         n = len(self.population.kinds)
         self.investors = s.investors
@@ -256,6 +262,8 @@ class NetworkSimulation:
             chosen = (np.arange(self.investors) if limited == self.investors else
                       np.random.default_rng(risk_seed).choice(self.investors, limited, replace=False))
             self.risk_limited[chosen] = True
+        self._limits = thresholds(self.risk_limited, s.risk_limit, s.risk_limit_span,
+                                  np.random.default_rng(risk_seed.spawn(1)[0]))
         # F7 (E6): news about one company at a fixed time, the same control as the live mode's "Company news".
         cs = s.company_shock
         if cs.asset and cs.change != 0:
@@ -312,7 +320,7 @@ class NetworkSimulation:
     def _price(self, j: int) -> int:
         price = self._prices[j]
         if price is None:
-            price = self._prices[j] = market_price(self.gateway.market(), self.start_ticks[j], j)
+            price = self._prices[j] = market_price(self.gateway.market(), self.start_ticks[j], j, self.settings.one_sided)
         return price
 
     def _observed_company(self, j: int, t: float, now: float) -> int:
@@ -356,9 +364,8 @@ class NetworkSimulation:
             remaining = self.gateway.cancel(agent, order_id, now)
         self._open[agent].discard(order_id)
         if remaining:
-            # The order left a book; its asset is not tracked here, so every cached quote is dropped.
-            self._tops = [None] * len(self.assets)
-            self._prices = [None] * len(self.assets)
+            asset = self.recorder.asset_of(order_id)  # the order left this book, so its cached quote is dropped
+            self._tops[asset] = self._prices[asset] = None
             self.recorder.event(now, kind, {"order_id": order_id, "agent": agent, "remaining_qty": remaining})
 
     def _place(self, agent: int, asset: int, intent: OrderIntent, now: float) -> Report:
@@ -397,7 +404,7 @@ class NetworkSimulation:
         self._peak[agent] = max(self._peak[agent], wealth)
         # An empty portfolio (zero peak, also right after a cooldown) has nothing to lose: no drawdown.
         drawdown = 1 - wealth / self._peak[agent] if self._peak[agent] > 0 else 0.0
-        if drawdown <= s.risk_limit:
+        if drawdown <= self._limits[agent]:
             return False
         self._derisk_until[agent] = now + s.risk_cooldown
         # Every position actually held is cut, followed or not: with ``holdings: all`` and limited attention an
@@ -707,6 +714,9 @@ class NetworkSimulation:
             session = int(end) - 1
         end = float(self.config.n_sessions if end is None else end)
         self._snapshot(end, session)
+        self._history_times.append(end)
+        for j in range(len(self.assets)):
+            self._history_prices[j].append(self._price(j))
         for agent, orders in enumerate(self._open):
             for order_id in sorted(orders):
                 self._withdraw(agent, order_id, end, "run_end_cancelled")

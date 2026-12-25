@@ -1,0 +1,59 @@
+{
+  "universe": "50 individual company stocks",
+  "estimation": "2021-2023 daily log returns, top three peers by minimum annual residual correlation",
+  "denomination": "Original 18 start prices, additional 32 normalized to USD 100",
+  "sources": "data/mapping/firm50_sources.json",
+  "company_transmission": {
+    "1": {
+      "pairs": 150,
+      "median_abs_response": 0.36388521207332936,
+      "max_abs_response": 3.6711019735195016
+    },
+    "2": {
+      "pairs": 211,
+      "median_abs_response": 0.07861593951075141,
+      "max_abs_response": 0.9972902714479269
+    },
+    "3": {
+      "pairs": 247,
+      "median_abs_response": 0.020068130202469236,
+      "max_abs_response": 0.5435892231347381
+    },
+    "4": {
+      "pairs": 207,
+      "median_abs_response": 0.005437413382618389,
+      "max_abs_response": 0.315519898176718
+    },
+    "5": {
+      "pairs": 143,
+      "median_abs_response": 0.0013250311292203269,
+      "max_abs_response": 0.03212713037233058
+    },
+    "6": {
+      "pairs": 99,
+      "median_abs_response": 0.00019614343355843668,
+      "max_abs_response": 0.015449553537199122
+    },
+    "7": {
+      "pairs": 70,
+      "median_abs_response": 4.636927532520771e-05,
+      "max_abs_response": 0.0019519720771376465
+    },
+    "8": {
+      "pairs": 59,
+      "median_abs_response": 1.1680349871984173e-05,
+      "max_abs_response": 0.00012320387949396207
+    },
+    "9": {
+      "pairs": 30,
+      "median_abs_response": 7.308598394448135e-06,
+      "max_abs_response": 7.473342460595615e-05
+    },
+    "10": {
+      "pairs": 25,
+      "median_abs_response": 2.969730974972548e-06,
+      "max_abs_response": 8.003675351465118e-06
+    }
+  },
+  "spectral_radius_full": 0.8922026842834782
+}

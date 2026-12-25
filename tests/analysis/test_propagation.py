@@ -116,7 +116,10 @@ def test_p4_compares_every_market_variant_with_the_mixed_market():
 
 
 def test_stress_shocks_are_temporary_and_balanced():
-    real = load_external("real_2024_2025")
+    try:
+        real = load_external("real_2024_2025")
+    except FileNotFoundError as exc:  # processed data are not in the repository
+        pytest.skip(str(exc))
     levels = ss.stress_levels(real, 0.25)
     factor = (levels.wti / real.wti).to_numpy()
     signs = ss.stress_signs()

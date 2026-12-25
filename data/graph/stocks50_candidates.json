@@ -1,0 +1,994 @@
+{
+  "status": "Unweighted candidate network. Industry links are not verified company contracts.",
+  "industries": {
+    "COP": "211",
+    "EOG": "211",
+    "VLO": "324",
+    "MPC": "324",
+    "NEE": "22",
+    "DUK": "22",
+    "DAL": "481",
+    "UAL": "481",
+    "ODFL": "484",
+    "FCX": "212",
+    "NEM": "212",
+    "NUE": "331",
+    "AA": "331",
+    "NVDA": "334",
+    "AMD": "334",
+    "GOOGL": "514",
+    "META": "514",
+    "JPM": "521CI",
+    "DOW": "325",
+    "GT": "326",
+    "SNA": "332",
+    "CAT": "333",
+    "EMR": "335",
+    "F": "3361MV",
+    "BA": "3364OT",
+    "DHI": "23",
+    "VMC": "327",
+    "IP": "322",
+    "PKG": "322",
+    "ADM": "311FT",
+    "CALM": "111CA",
+    "KO": "311FT",
+    "TAP": "311FT",
+    "MCD": "722",
+    "MSFT": "511",
+    "VZ": "513",
+    "ACN": "5415",
+    "PGR": "524",
+    "GS": "523",
+    "SYK": "339",
+    "HCA": "622",
+    "LLY": "325",
+    "NKE": "315AL",
+    "WMT": "452",
+    "DIS": "512",
+    "MHK": "313TT",
+    "DELL": "334",
+    "MU": "334",
+    "UNP": "482",
+    "PG": "325"
+  },
+  "external": [
+    "wti",
+    "henry_hub",
+    "copper",
+    "gold",
+    "sp500"
+  ],
+  "edges": [
+    {
+      "parent": "wti",
+      "child": "COP",
+      "source": "commodity",
+      "reason": "Crude oil exploration and production revenue directly tracks WTI price"
+    },
+    {
+      "parent": "henry_hub",
+      "child": "COP",
+      "source": "commodity",
+      "reason": "Natural gas co-production revenue of upstream oil and gas producer"
+    },
+    {
+      "parent": "sp500",
+      "child": "COP",
+      "source": "index",
+      "reason": "Common US equity market factor (S&P 500)"
+    },
+    {
+      "parent": "wti",
+      "child": "EOG",
+      "source": "commodity",
+      "reason": "Crude oil exploration and production revenue directly tracks WTI price"
+    },
+    {
+      "parent": "henry_hub",
+      "child": "EOG",
+      "source": "commodity",
+      "reason": "Natural gas co-production revenue of upstream oil and gas producer"
+    },
+    {
+      "parent": "sp500",
+      "child": "EOG",
+      "source": "index",
+      "reason": "Common US equity market factor (S&P 500)"
+    },
+    {
+      "parent": "wti",
+      "child": "VLO",
+      "source": "commodity",
+      "reason": "Crude oil is the primary feedstock of petroleum refiners; refining margins co-move with WTI"
+    },
+    {
+      "parent": "sp500",
+      "child": "VLO",
+      "source": "index",
+      "reason": "Common US equity market factor (S&P 500)"
+    },
+    {
+      "parent": "COP",
+      "child": "VLO",
+      "source": "bea",
+      "reason": "BEA 2023: petroleum refining (324) spends 50.8% of output on oil and gas extraction (211)"
+    },
+    {
+      "parent": "EOG",
+      "child": "VLO",
+      "source": "bea",
+      "reason": "BEA 2023: petroleum refining (324) spends 50.8% of output on oil and gas extraction (211)"
+    },
+    {
+      "parent": "wti",
+      "child": "MPC",
+      "source": "commodity",
+      "reason": "Crude oil is the primary feedstock of petroleum refiners; refining margins co-move with WTI"
+    },
+    {
+      "parent": "sp500",
+      "child": "MPC",
+      "source": "index",
+      "reason": "Common US equity market factor (S&P 500)"
+    },
+    {
+      "parent": "COP",
+      "child": "MPC",
+      "source": "bea",
+      "reason": "BEA 2023: petroleum refining (324) spends 50.8% of output on oil and gas extraction (211)"
+    },
+    {
+      "parent": "EOG",
+      "child": "MPC",
+      "source": "bea",
+      "reason": "BEA 2023: petroleum refining (324) spends 50.8% of output on oil and gas extraction (211)"
+    },
+    {
+      "parent": "henry_hub",
+      "child": "NEE",
+      "source": "commodity",
+      "reason": "Natural gas fuel input for gas-fired electricity generation (regulated fuel pass-through)"
+    },
+    {
+      "parent": "sp500",
+      "child": "NEE",
+      "source": "index",
+      "reason": "Common US equity market factor (S&P 500)"
+    },
+    {
+      "parent": "henry_hub",
+      "child": "DUK",
+      "source": "commodity",
+      "reason": "Natural gas fuel input for gas-fired electricity generation (regulated fuel pass-through)"
+    },
+    {
+      "parent": "sp500",
+      "child": "DUK",
+      "source": "index",
+      "reason": "Common US equity market factor (S&P 500)"
+    },
+    {
+      "parent": "wti",
+      "child": "DAL",
+      "source": "commodity",
+      "reason": "Jet fuel cost exposure for scheduled airline; direct weight is weak without refiner pass-through"
+    },
+    {
+      "parent": "sp500",
+      "child": "DAL",
+      "source": "index",
+      "reason": "Common US equity market factor (S&P 500)"
+    },
+    {
+      "parent": "VLO",
+      "child": "DAL",
+      "source": "bea",
+      "reason": "BEA 2023: air transportation (481) spends 12.9% of output on refined petroleum jet fuel (324)"
+    },
+    {
+      "parent": "MPC",
+      "child": "DAL",
+      "source": "bea",
+      "reason": "BEA 2023: air transportation (481) spends 12.9% of output on refined petroleum jet fuel (324)"
+    },
+    {
+      "parent": "wti",
+      "child": "UAL",
+      "source": "commodity",
+      "reason": "Jet fuel cost exposure for scheduled airline; direct weight is borderline without refiner pass-through"
+    },
+    {
+      "parent": "sp500",
+      "child": "UAL",
+      "source": "index",
+      "reason": "Common US equity market factor (S&P 500)"
+    },
+    {
+      "parent": "VLO",
+      "child": "UAL",
+      "source": "bea",
+      "reason": "BEA 2023: air transportation (481) spends 12.9% of output on refined petroleum jet fuel (324)"
+    },
+    {
+      "parent": "MPC",
+      "child": "UAL",
+      "source": "bea",
+      "reason": "BEA 2023: air transportation (481) spends 12.9% of output on refined petroleum jet fuel (324)"
+    },
+    {
+      "parent": "wti",
+      "child": "ODFL",
+      "source": "commodity",
+      "reason": "Diesel fuel input cost for LTL trucking carrier; mitigated by fuel surcharges"
+    },
+    {
+      "parent": "sp500",
+      "child": "ODFL",
+      "source": "index",
+      "reason": "Common US equity market factor (S&P 500)"
+    },
+    {
+      "parent": "VLO",
+      "child": "ODFL",
+      "source": "bea",
+      "reason": "BEA 2023: truck transportation (484) spends 3.7% of output on refined petroleum diesel fuel (324)"
+    },
+    {
+      "parent": "MPC",
+      "child": "ODFL",
+      "source": "bea",
+      "reason": "BEA 2023: truck transportation (484) spends 3.7% of output on refined petroleum diesel fuel (324)"
+    },
+    {
+      "parent": "copper",
+      "child": "FCX",
+      "source": "commodity",
+      "reason": "Copper mining revenue directly follows COMEX copper price"
+    },
+    {
+      "parent": "sp500",
+      "child": "FCX",
+      "source": "index",
+      "reason": "Common US equity market factor (S&P 500)"
+    },
+    {
+      "parent": "gold",
+      "child": "NEM",
+      "source": "commodity",
+      "reason": "Gold mining revenue directly follows spot and futures gold price"
+    },
+    {
+      "parent": "sp500",
+      "child": "NEM",
+      "source": "index",
+      "reason": "Common US equity market factor (S&P 500)"
+    },
+    {
+      "parent": "copper",
+      "child": "NUE",
+      "source": "commodity",
+      "reason": "Industrial construction and manufacturing metals cycle shared by steel and copper"
+    },
+    {
+      "parent": "sp500",
+      "child": "NUE",
+      "source": "index",
+      "reason": "Common US equity market factor (S&P 500)"
+    },
+    {
+      "parent": "copper",
+      "child": "AA",
+      "source": "commodity",
+      "reason": "Global industrial base-metals demand cycle shared by primary aluminum and copper"
+    },
+    {
+      "parent": "sp500",
+      "child": "AA",
+      "source": "index",
+      "reason": "Common US equity market factor (S&P 500)"
+    },
+    {
+      "parent": "sp500",
+      "child": "NVDA",
+      "source": "index",
+      "reason": "Common US equity market factor (S&P 500)"
+    },
+    {
+      "parent": "sp500",
+      "child": "AMD",
+      "source": "index",
+      "reason": "Common US equity market factor (S&P 500)"
+    },
+    {
+      "parent": "sp500",
+      "child": "GOOGL",
+      "source": "index",
+      "reason": "Common US equity market factor (S&P 500)"
+    },
+    {
+      "parent": "NVDA",
+      "child": "GOOGL",
+      "source": "manual",
+      "reason": "AI accelerator GPUs supplied to cloud and AI data-center services (capital expenditure not in BEA current use)"
+    },
+    {
+      "parent": "AMD",
+      "child": "GOOGL",
+      "source": "manual",
+      "reason": "Data-center CPUs and AI accelerators supplied to cloud and internet services (CapEx link)"
+    },
+    {
+      "parent": "sp500",
+      "child": "META",
+      "source": "index",
+      "reason": "Common US equity market factor (S&P 500)"
+    },
+    {
+      "parent": "NVDA",
+      "child": "META",
+      "source": "manual",
+      "reason": "AI accelerator GPUs supplied for AI training and inference infrastructure (CapEx link)"
+    },
+    {
+      "parent": "AMD",
+      "child": "META",
+      "source": "manual",
+      "reason": "Data-center CPUs and AI accelerators supplied for cloud and AI infrastructure (CapEx link)"
+    },
+    {
+      "parent": "sp500",
+      "child": "JPM",
+      "source": "index",
+      "reason": "Common US equity market factor (S&P 500)"
+    },
+    {
+      "parent": "sp500",
+      "child": "DOW",
+      "source": "index",
+      "reason": "Market exposure estimated on 2021-2023 returns"
+    },
+    {
+      "parent": "sp500",
+      "child": "GT",
+      "source": "index",
+      "reason": "Market exposure estimated on 2021-2023 returns"
+    },
+    {
+      "parent": "sp500",
+      "child": "SNA",
+      "source": "index",
+      "reason": "Market exposure estimated on 2021-2023 returns"
+    },
+    {
+      "parent": "sp500",
+      "child": "CAT",
+      "source": "index",
+      "reason": "Market exposure estimated on 2021-2023 returns"
+    },
+    {
+      "parent": "sp500",
+      "child": "EMR",
+      "source": "index",
+      "reason": "Market exposure estimated on 2021-2023 returns"
+    },
+    {
+      "parent": "sp500",
+      "child": "F",
+      "source": "index",
+      "reason": "Market exposure estimated on 2021-2023 returns"
+    },
+    {
+      "parent": "sp500",
+      "child": "BA",
+      "source": "index",
+      "reason": "Market exposure estimated on 2021-2023 returns"
+    },
+    {
+      "parent": "sp500",
+      "child": "DHI",
+      "source": "index",
+      "reason": "Market exposure estimated on 2021-2023 returns"
+    },
+    {
+      "parent": "sp500",
+      "child": "VMC",
+      "source": "index",
+      "reason": "Market exposure estimated on 2021-2023 returns"
+    },
+    {
+      "parent": "sp500",
+      "child": "IP",
+      "source": "index",
+      "reason": "Market exposure estimated on 2021-2023 returns"
+    },
+    {
+      "parent": "sp500",
+      "child": "PKG",
+      "source": "index",
+      "reason": "Market exposure estimated on 2021-2023 returns"
+    },
+    {
+      "parent": "sp500",
+      "child": "ADM",
+      "source": "index",
+      "reason": "Market exposure estimated on 2021-2023 returns"
+    },
+    {
+      "parent": "sp500",
+      "child": "CALM",
+      "source": "index",
+      "reason": "Market exposure estimated on 2021-2023 returns"
+    },
+    {
+      "parent": "sp500",
+      "child": "KO",
+      "source": "index",
+      "reason": "Market exposure estimated on 2021-2023 returns"
+    },
+    {
+      "parent": "sp500",
+      "child": "TAP",
+      "source": "index",
+      "reason": "Market exposure estimated on 2021-2023 returns"
+    },
+    {
+      "parent": "sp500",
+      "child": "MCD",
+      "source": "index",
+      "reason": "Market exposure estimated on 2021-2023 returns"
+    },
+    {
+      "parent": "sp500",
+      "child": "MSFT",
+      "source": "index",
+      "reason": "Market exposure estimated on 2021-2023 returns"
+    },
+    {
+      "parent": "sp500",
+      "child": "VZ",
+      "source": "index",
+      "reason": "Market exposure estimated on 2021-2023 returns"
+    },
+    {
+      "parent": "sp500",
+      "child": "ACN",
+      "source": "index",
+      "reason": "Market exposure estimated on 2021-2023 returns"
+    },
+    {
+      "parent": "sp500",
+      "child": "PGR",
+      "source": "index",
+      "reason": "Market exposure estimated on 2021-2023 returns"
+    },
+    {
+      "parent": "sp500",
+      "child": "GS",
+      "source": "index",
+      "reason": "Market exposure estimated on 2021-2023 returns"
+    },
+    {
+      "parent": "sp500",
+      "child": "SYK",
+      "source": "index",
+      "reason": "Market exposure estimated on 2021-2023 returns"
+    },
+    {
+      "parent": "sp500",
+      "child": "HCA",
+      "source": "index",
+      "reason": "Market exposure estimated on 2021-2023 returns"
+    },
+    {
+      "parent": "sp500",
+      "child": "LLY",
+      "source": "index",
+      "reason": "Market exposure estimated on 2021-2023 returns"
+    },
+    {
+      "parent": "sp500",
+      "child": "NKE",
+      "source": "index",
+      "reason": "Market exposure estimated on 2021-2023 returns"
+    },
+    {
+      "parent": "sp500",
+      "child": "WMT",
+      "source": "index",
+      "reason": "Market exposure estimated on 2021-2023 returns"
+    },
+    {
+      "parent": "sp500",
+      "child": "DIS",
+      "source": "index",
+      "reason": "Market exposure estimated on 2021-2023 returns"
+    },
+    {
+      "parent": "sp500",
+      "child": "MHK",
+      "source": "index",
+      "reason": "Market exposure estimated on 2021-2023 returns"
+    },
+    {
+      "parent": "sp500",
+      "child": "DELL",
+      "source": "index",
+      "reason": "Market exposure estimated on 2021-2023 returns"
+    },
+    {
+      "parent": "sp500",
+      "child": "MU",
+      "source": "index",
+      "reason": "Market exposure estimated on 2021-2023 returns"
+    },
+    {
+      "parent": "sp500",
+      "child": "UNP",
+      "source": "index",
+      "reason": "Market exposure estimated on 2021-2023 returns"
+    },
+    {
+      "parent": "sp500",
+      "child": "PG",
+      "source": "index",
+      "reason": "Market exposure estimated on 2021-2023 returns"
+    },
+    {
+      "parent": "CAT",
+      "child": "COP",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 333 -> 211, share 0.0324. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "SNA",
+      "child": "COP",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 332 -> 211, share 0.0252. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "DOW",
+      "child": "COP",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 325 -> 211, share 0.0224. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "CAT",
+      "child": "EOG",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 333 -> 211, share 0.0324. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "SNA",
+      "child": "EOG",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 332 -> 211, share 0.0252. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "DOW",
+      "child": "EOG",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 325 -> 211, share 0.0224. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "DOW",
+      "child": "VLO",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 325 -> 324, share 0.0527. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "DOW",
+      "child": "MPC",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 325 -> 324, share 0.0527. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "MCD",
+      "child": "DAL",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 722 -> 481, share 0.0261. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "MCD",
+      "child": "UAL",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 722 -> 481, share 0.0261. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "PGR",
+      "child": "ODFL",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 524 -> 484, share 0.0291. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "CAT",
+      "child": "FCX",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 333 -> 212, share 0.0308. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "GS",
+      "child": "FCX",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 523 -> 212, share 0.0247. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "DHI",
+      "child": "FCX",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 23 -> 212, share 0.0232. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "CAT",
+      "child": "NEM",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 333 -> 212, share 0.0308. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "GS",
+      "child": "NEM",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 523 -> 212, share 0.0247. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "DHI",
+      "child": "NEM",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 23 -> 212, share 0.0232. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "VZ",
+      "child": "GOOGL",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 513 -> 514, share 0.0221. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "ACN",
+      "child": "GOOGL",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 5415 -> 514, share 0.0211. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "VZ",
+      "child": "META",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 513 -> 514, share 0.0221. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "ACN",
+      "child": "META",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 5415 -> 514, share 0.0211. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "DOW",
+      "child": "GT",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 325 -> 326, share 0.2686. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "SNA",
+      "child": "GT",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 332 -> 326, share 0.0282. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "NUE",
+      "child": "SNA",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 331 -> 332, share 0.2107. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "NUE",
+      "child": "CAT",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 331 -> 333, share 0.1050. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "SNA",
+      "child": "CAT",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 332 -> 333, share 0.0545. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "EMR",
+      "child": "CAT",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 335 -> 333, share 0.0383. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "NUE",
+      "child": "EMR",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 331 -> 335, share 0.1230. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "SNA",
+      "child": "EMR",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 332 -> 335, share 0.0689. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "NVDA",
+      "child": "EMR",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 334 -> 335, share 0.0257. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "NUE",
+      "child": "F",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 331 -> 3361MV, share 0.0756. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "CAT",
+      "child": "F",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 333 -> 3361MV, share 0.0452. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "SNA",
+      "child": "F",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 332 -> 3361MV, share 0.0352. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "NVDA",
+      "child": "BA",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 334 -> 3364OT, share 0.0692. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "SNA",
+      "child": "BA",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 332 -> 3364OT, share 0.0350. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "NUE",
+      "child": "BA",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 331 -> 3364OT, share 0.0235. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "SNA",
+      "child": "DHI",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 332 -> 23, share 0.0534. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "VMC",
+      "child": "DHI",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 327 -> 23, share 0.0397. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "VLO",
+      "child": "DHI",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 324 -> 23, share 0.0222. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "FCX",
+      "child": "VMC",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 212 -> 327, share 0.0677. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "ODFL",
+      "child": "VMC",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 484 -> 327, share 0.0302. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "NEE",
+      "child": "VMC",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 22 -> 327, share 0.0270. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "DOW",
+      "child": "IP",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 325 -> 322, share 0.0388. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "NEE",
+      "child": "IP",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 22 -> 322, share 0.0287. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "SNA",
+      "child": "IP",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 332 -> 322, share 0.0270. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "DOW",
+      "child": "PKG",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 325 -> 322, share 0.0388. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "NEE",
+      "child": "PKG",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 22 -> 322, share 0.0287. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "SNA",
+      "child": "PKG",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 332 -> 322, share 0.0270. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "CALM",
+      "child": "ADM",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 111CA -> 311FT, share 0.2389. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "ODFL",
+      "child": "ADM",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 484 -> 311FT, share 0.0328. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "IP",
+      "child": "ADM",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 322 -> 311FT, share 0.0226. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "ADM",
+      "child": "CALM",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 311FT -> 111CA, share 0.0649. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "DOW",
+      "child": "CALM",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 325 -> 111CA, share 0.0480. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "ODFL",
+      "child": "CALM",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 484 -> 111CA, share 0.0224. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "CALM",
+      "child": "KO",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 111CA -> 311FT, share 0.2389. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "ODFL",
+      "child": "KO",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 484 -> 311FT, share 0.0328. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "IP",
+      "child": "KO",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 322 -> 311FT, share 0.0226. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "CALM",
+      "child": "TAP",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 111CA -> 311FT, share 0.2389. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "ODFL",
+      "child": "TAP",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 484 -> 311FT, share 0.0328. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "IP",
+      "child": "TAP",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 322 -> 311FT, share 0.0226. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "ADM",
+      "child": "MCD",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 311FT -> 722, share 0.0619. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "NEE",
+      "child": "MCD",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 22 -> 722, share 0.0208. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "DIS",
+      "child": "VZ",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 512 -> 513, share 0.0583. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "NVDA",
+      "child": "VZ",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 334 -> 513, share 0.0234. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "DOW",
+      "child": "SYK",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 325 -> 339, share 0.0344. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "NUE",
+      "child": "SYK",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 331 -> 339, share 0.0343. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "SNA",
+      "child": "SYK",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 332 -> 339, share 0.0240. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "MCD",
+      "child": "HCA",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 722 -> 622, share 0.0240. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "SYK",
+      "child": "HCA",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 339 -> 622, share 0.0221. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "DOW",
+      "child": "HCA",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 325 -> 622, share 0.0203. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "MHK",
+      "child": "NKE",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 313TT -> 315AL, share 0.0732. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "NEE",
+      "child": "WMT",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 22 -> 452, share 0.0308. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "DOW",
+      "child": "MHK",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 325 -> 313TT, share 0.2016. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "CALM",
+      "child": "MHK",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 111CA -> 313TT, share 0.0313. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "VLO",
+      "child": "UNP",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 324 -> 482, share 0.0428. Sector proxy, not a verified company contract."
+    },
+    {
+      "parent": "DHI",
+      "child": "UNP",
+      "source": "bea",
+      "reason": "BEA 2023 industry input 23 -> 482, share 0.0321. Sector proxy, not a verified company contract."
+    }
+  ]
+}

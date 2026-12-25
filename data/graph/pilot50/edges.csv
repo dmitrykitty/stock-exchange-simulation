@@ -1,0 +1,156 @@
+parent,child,w_direct,w_full,t_stat_direct,t_stat_full,source,justification
+wti,COP,0.5146146308714371,0.4700873210449916,20.297859723098078,19.078159519185544,commodity,Crude oil exploration and production revenue directly tracks WTI price
+henry_hub,COP,0.0055796302183919125,0.004390720944523814,0.7713589250164775,0.6351260861921862,commodity,Natural gas co-production revenue of upstream oil and gas producer
+sp500,COP,0.6167777516397419,-0.09765816495584004,10.886503276848579,-0.9296515410578945,index,Common US equity market factor (S&P 500)
+FF_Mach,COP,,0.20312381531145407,,2.169406718836061,bea,"BEA 2023 industry input 333 -> 211, share 0.0324. Sector proxy, not a verified company contract."
+FF_FabPr,COP,,0.0757545268937776,,3.1884088727159523,bea,"BEA 2023 industry input 332 -> 211, share 0.0252. Sector proxy, not a verified company contract."
+FF_Chems,COP,,0.39835538114640723,,4.382858940781452,bea,"BEA 2023 industry input 325 -> 211, share 0.0224. Sector proxy, not a verified company contract."
+wti,EOG,0.5522287975282936,0.5109265037097269,18.88502299215936,17.671706220070437,commodity,Crude oil exploration and production revenue directly tracks WTI price
+henry_hub,EOG,0.004285497735827462,0.003411027918923968,0.5136682365064162,0.4205053271136503,commodity,Natural gas co-production revenue of upstream oil and gas producer
+sp500,EOG,0.6207240268526495,-0.08639997558135282,9.499234622571603,-0.7009505279450708,index,Common US equity market factor (S&P 500)
+FF_Mach,EOG,,0.2175501291965043,,1.9801659775427527,bea,"BEA 2023 industry input 333 -> 211, share 0.0324. Sector proxy, not a verified company contract."
+FF_FabPr,EOG,,0.05122416008486859,,1.8373943565985713,bea,"BEA 2023 industry input 332 -> 211, share 0.0252. Sector proxy, not a verified company contract."
+FF_Chems,EOG,,0.40617664028753436,,3.8085868322350924,bea,"BEA 2023 industry input 325 -> 211, share 0.0224. Sector proxy, not a verified company contract."
+wti,VLO,0.4299483376701564,0.057718925597335546,14.125685809193595,1.8889307414340115,commodity,Crude oil is the primary feedstock of petroleum refiners; refining margins co-move with WTI
+sp500,VLO,0.6027820099194473,-0.14169440734056898,8.859518811224369,-1.558223701168294,index,Common US equity market factor (S&P 500)
+COP,VLO,,0.5005403001602554,,8.632943601012384,bea,BEA 2023: petroleum refining (324) spends 50.8% of output on oil and gas extraction (211)
+EOG,VLO,,0.17165407236062813,,3.4517450370675182,bea,BEA 2023: petroleum refining (324) spends 50.8% of output on oil and gas extraction (211)
+FF_Chems,VLO,,0.33626596065098047,,4.319810979171217,bea,"BEA 2023 industry input 325 -> 324, share 0.0527. Sector proxy, not a verified company contract."
+wti,MPC,0.3489776412412614,0.02746467534547914,14.023236936110834,1.1441690679944183,commodity,Crude oil is the primary feedstock of petroleum refiners; refining margins co-move with WTI
+sp500,MPC,0.6935329370201351,0.01810506261902279,12.467355534752716,0.2534516161039858,index,Common US equity market factor (S&P 500)
+COP,MPC,,0.444472736812073,,9.758496663672535,bea,BEA 2023: petroleum refining (324) spends 50.8% of output on oil and gas extraction (211)
+EOG,MPC,,0.1333355538937272,,3.413096001684368,bea,BEA 2023: petroleum refining (324) spends 50.8% of output on oil and gas extraction (211)
+FF_Chems,MPC,,0.32548774202045083,,5.3227296866229885,bea,"BEA 2023 industry input 325 -> 324, share 0.0527. Sector proxy, not a verified company contract."
+henry_hub,NEE,0.0014947851906952359,0.0014947851906952359,0.23175389875690827,0.23175389875690827,commodity,Natural gas fuel input for gas-fired electricity generation (regulated fuel pass-through)
+sp500,NEE,0.7361102291016518,0.7361102291016518,14.652559101273578,14.652559101273578,index,Common US equity market factor (S&P 500)
+henry_hub,DUK,0.0004715976553567591,0.0004715976553567591,0.1009742093506867,0.1009742093506867,commodity,Natural gas fuel input for gas-fired electricity generation (regulated fuel pass-through)
+sp500,DUK,0.384115409479017,0.384115409479017,10.55900317745708,10.55900317745708,index,Common US equity market factor (S&P 500)
+wti,DAL,-0.04318730701570439,-0.12872367908653518,-1.4836523282897298,-4.355126841515982,commodity,Jet fuel cost exposure for scheduled airline; direct weight is weak without refiner pass-through
+sp500,DAL,1.2739507120814813,0.1470415607425458,19.578762064345568,1.4215386771321779,index,Common US equity market factor (S&P 500)
+VLO,DAL,,0.1460389655686396,,2.603911371283566,bea,BEA 2023: air transportation (481) spends 12.9% of output on refined petroleum jet fuel (324)
+MPC,DAL,,0.09061455895013971,,1.3192755708008737,bea,BEA 2023: air transportation (481) spends 12.9% of output on refined petroleum jet fuel (324)
+FF_Meals,DAL,,1.0740441261143079,,11.756321829054817,bea,"BEA 2023 industry input 722 -> 481, share 0.0261. Sector proxy, not a verified company contract."
+wti,UAL,-0.07005126066689171,-0.17946421584878414,-1.9346527496510906,-4.855840160429514,commodity,Jet fuel cost exposure for scheduled airline; direct weight is borderline without refiner pass-through
+sp500,UAL,1.4164472314211394,0.05995011305258491,17.500241973803295,0.46350319887921243,index,Common US equity market factor (S&P 500)
+VLO,UAL,,0.20630830392635832,,2.9418350062669334,bea,BEA 2023: air transportation (481) spends 12.9% of output on refined petroleum jet fuel (324)
+MPC,UAL,,0.08982989966735468,,1.045929969025983,bea,BEA 2023: air transportation (481) spends 12.9% of output on refined petroleum jet fuel (324)
+FF_Meals,UAL,,1.2873077695941348,,11.268753662727738,bea,"BEA 2023 industry input 722 -> 481, share 0.0261. Sector proxy, not a verified company contract."
+wti,ODFL,-0.017688774266631957,0.011524926471265767,-0.7293695874189645,0.4189982475313468,commodity,Diesel fuel input cost for LTL trucking carrier; mitigated by fuel surcharges
+sp500,ODFL,1.243302489203429,1.2625231384720812,22.934184299508825,16.72842148473445,index,Common US equity market factor (S&P 500)
+VLO,ODFL,,-0.08047362156860886,,-1.541686242721141,bea,BEA 2023: truck transportation (484) spends 3.7% of output on refined petroleum diesel fuel (324)
+MPC,ODFL,,0.013771854088981877,,0.21414767232049933,bea,BEA 2023: truck transportation (484) spends 3.7% of output on refined petroleum diesel fuel (324)
+FF_Insur,ODFL,,0.03006957626656194,,0.3831809134562391,bea,"BEA 2023 industry input 524 -> 484, share 0.0291. Sector proxy, not a verified company contract."
+copper,FCX,1.020769982721622,0.9183262631872672,21.998487244742385,20.628886174167537,commodity,Copper mining revenue directly follows COMEX copper price
+sp500,FCX,1.095310256003795,-0.10223349808074023,16.57086977480435,-0.7491390849640414,index,Common US equity market factor (S&P 500)
+FF_Mach,FCX,,0.7661126830149734,,7.834346863659237,bea,"BEA 2023 industry input 333 -> 212, share 0.0308. Sector proxy, not a verified company contract."
+FF_Fin,FCX,,0.31287166512526143,,3.0973781403062564,bea,"BEA 2023 industry input 523 -> 212, share 0.0247. Sector proxy, not a verified company contract."
+FF_Cnstr,FCX,,0.012622489954945304,,0.2085192460843752,bea,"BEA 2023 industry input 23 -> 212, share 0.0232. Sector proxy, not a verified company contract."
+gold,NEM,1.2901056596722953,1.3096364595167793,20.101858259961343,20.08982346050378,commodity,Gold mining revenue directly follows spot and futures gold price
+sp500,NEM,0.38254828320907897,0.27721068528660187,7.14387658206308,2.2564878434473465,index,Common US equity market factor (S&P 500)
+FF_Mach,NEM,,-0.12984736666636365,,-1.5064462609672773,bea,"BEA 2023 industry input 333 -> 212, share 0.0308. Sector proxy, not a verified company contract."
+FF_Fin,NEM,,0.1830471659189178,,1.9933420380527624,bea,"BEA 2023 industry input 523 -> 212, share 0.0247. Sector proxy, not a verified company contract."
+FF_Cnstr,NEM,,0.04143014922161892,,0.7650610280510054,bea,"BEA 2023 industry input 23 -> 212, share 0.0232. Sector proxy, not a verified company contract."
+copper,NUE,0.3649183285578623,0.3649183285578623,7.138866730345928,7.138866730345928,commodity,Industrial construction and manufacturing metals cycle shared by steel and copper
+sp500,NUE,1.057796434784137,1.057796434784137,14.52709979882497,14.52709979882497,index,Common US equity market factor (S&P 500)
+copper,AA,0.9590646965325138,0.9590646965325138,13.03944573008314,13.03944573008314,commodity,Global industrial base-metals demand cycle shared by primary aluminum and copper
+sp500,AA,1.2344314352534922,1.2344314352534922,11.782065224893696,11.782065224893696,index,Common US equity market factor (S&P 500)
+sp500,NVDA,2.1512807141132524,2.1512807141132524,28.61785449709261,28.61785449709261,index,Common US equity market factor (S&P 500)
+sp500,AMD,1.9817359439446507,1.9817359439446507,25.844477160323617,25.844477160323617,index,Common US equity market factor (S&P 500)
+sp500,GOOGL,1.3436462219308098,1.5607043386935833,30.602879657621394,12.615738759410856,index,Common US equity market factor (S&P 500)
+NVDA,GOOGL,,0.03459820700651184,,1.3163075003848526,manual,AI accelerator GPUs supplied to cloud and AI data-center services (capital expenditure not in BEA current use)
+AMD,GOOGL,,0.054535765101106914,,2.1739930783914767,manual,Data-center CPUs and AI accelerators supplied to cloud and internet services (CapEx link)
+FF_Telcm,GOOGL,,-0.2062997605267099,,-3.288164274752972,bea,"BEA 2023 industry input 513 -> 514, share 0.0221. Sector proxy, not a verified company contract."
+FF_BusSv,GOOGL,,-0.20879486235803457,,-2.7353179302757336,bea,"BEA 2023 industry input 5415 -> 514, share 0.0211. Sector proxy, not a verified company contract."
+sp500,META,1.6773424444001814,1.1741928008470361,21.334889418093557,5.212295387792239,index,Common US equity market factor (S&P 500)
+NVDA,META,,0.07516112939914121,,1.5703433415102326,manual,AI accelerator GPUs supplied for AI training and inference infrastructure (CapEx link)
+AMD,META,,0.08278891280703177,,1.8123684069535733,manual,Data-center CPUs and AI accelerators supplied for cloud and AI infrastructure (CapEx link)
+FF_Telcm,META,,-0.12459822516107602,,-1.0905967411754791,bea,"BEA 2023 industry input 513 -> 514, share 0.0221. Sector proxy, not a verified company contract."
+FF_BusSv,META,,0.22981866288432234,,1.6533730511103817,bea,"BEA 2023 industry input 5415 -> 514, share 0.0211. Sector proxy, not a verified company contract."
+sp500,JPM,0.8709547204067954,0.8709547204067954,22.234154301138908,22.234154301138908,index,Common US equity market factor (S&P 500)
+sp500,FF_Chems,0.9905487589463478,0.9905487589463478,37.08341399875908,37.08341399875908,index,Market exposure estimated on 2021-2023 returns
+sp500,FF_Rubbr,1.0426133061746843,0.7227810664892137,36.05760115096563,15.493764565854633,index,Market exposure estimated on 2021-2023 returns
+FF_Chems,FF_Rubbr,,0.3096553582439556,,7.769793794400371,bea,"BEA 2023 industry input 325 -> 326, share 0.2686. Sector proxy, not a verified company contract."
+FF_FabPr,FF_Rubbr,,0.00988516183640531,,0.8304715883246387,bea,"BEA 2023 industry input 332 -> 326, share 0.0282. Sector proxy, not a verified company contract."
+sp500,FF_FabPr,1.325573530579544,1.052158204226543,14.821684795121856,10.256268970832927,index,Market exposure estimated on 2021-2023 returns
+NUE,FF_FabPr,,0.22897641381005163,,5.175105657726525,bea,"BEA 2023 industry input 331 -> 332, share 0.2107. Sector proxy, not a verified company contract."
+sp500,FF_Mach,1.1413687166387034,0.5581616578256254,43.58202343804097,15.705973059303343,index,Market exposure estimated on 2021-2023 returns
+NUE,FF_Mach,,0.07748645627752326,,7.176875045770627,bea,"BEA 2023 industry input 331 -> 333, share 0.1050. Sector proxy, not a verified company contract."
+FF_FabPr,FF_Mach,,0.04289842948719838,,4.654254449648979,bea,"BEA 2023 industry input 332 -> 333, share 0.0545. Sector proxy, not a verified company contract."
+FF_ElcEq,FF_Mach,,0.32623854160325094,,14.16217305826209,bea,"BEA 2023 industry input 335 -> 333, share 0.0383. Sector proxy, not a verified company contract."
+sp500,FF_ElcEq,1.3297548694328425,0.9429284784445671,36.91973147940798,16.879441619949784,index,Market exposure estimated on 2021-2023 returns
+NUE,FF_ElcEq,,0.08274314746479683,,4.871106860132464,bea,"BEA 2023 industry input 331 -> 335, share 0.1230. Sector proxy, not a verified company contract."
+FF_FabPr,FF_ElcEq,,0.13982740825486978,,10.238259406092245,bea,"BEA 2023 industry input 332 -> 335, share 0.0689. Sector proxy, not a verified company contract."
+NVDA,FF_ElcEq,,0.04772656652054763,,2.957626329524576,bea,"BEA 2023 industry input 334 -> 335, share 0.0257. Sector proxy, not a verified company contract."
+sp500,FF_Autos,1.71742747348451,1.656612469606452,22.7837646053487,11.767678804756347,index,Market exposure estimated on 2021-2023 returns
+NUE,FF_Autos,,-0.09740079559394288,,-2.426145922390975,bea,"BEA 2023 industry input 331 -> 3361MV, share 0.0756. Sector proxy, not a verified company contract."
+FF_Mach,FF_Autos,,0.04523191032722035,,0.3870509657280139,bea,"BEA 2023 industry input 333 -> 3361MV, share 0.0452. Sector proxy, not a verified company contract."
+FF_FabPr,FF_Autos,,0.09467049737160288,,2.8895993366454107,bea,"BEA 2023 industry input 332 -> 3361MV, share 0.0352. Sector proxy, not a verified company contract."
+sp500,FF_Aero,0.9111886186000002,0.8937703737325176,27.198823174261374,16.48563877855376,index,Market exposure estimated on 2021-2023 returns
+NVDA,FF_Aero,,-0.07048307068956305,,-4.500579417868478,bea,"BEA 2023 industry input 334 -> 3364OT, share 0.0692. Sector proxy, not a verified company contract."
+FF_FabPr,FF_Aero,,0.06743995561072622,,5.088052671095031,bea,"BEA 2023 industry input 332 -> 3364OT, share 0.0350. Sector proxy, not a verified company contract."
+NUE,FF_Aero,,0.06670469080922503,,4.046247993786509,bea,"BEA 2023 industry input 331 -> 3364OT, share 0.0235. Sector proxy, not a verified company contract."
+sp500,FF_Cnstr,1.2005389338868886,0.17856122492952237,30.838775077169025,3.8575290080499807,index,Market exposure estimated on 2021-2023 returns
+FF_FabPr,FF_Cnstr,,-0.025555482393218858,,-2.1658808400685508,bea,"BEA 2023 industry input 332 -> 23, share 0.0534. Sector proxy, not a verified company contract."
+FF_BldMt,FF_Cnstr,,0.9185674622071665,,27.304296261522595,bea,"BEA 2023 industry input 327 -> 23, share 0.0397. Sector proxy, not a verified company contract."
+VLO,FF_Cnstr,,-0.01486786986394989,,-1.1136987663321898,bea,"BEA 2023 industry input 324 -> 23, share 0.0222. Sector proxy, not a verified company contract."
+sp500,FF_BldMt,1.16107741155871,0.8666388968742665,37.27647696339515,18.996916166964617,index,Market exposure estimated on 2021-2023 returns
+FCX,FF_BldMt,,0.07499957513685579,,5.701839724441967,bea,"BEA 2023 industry input 212 -> 327, share 0.0677. Sector proxy, not a verified company contract."
+ODFL,FF_BldMt,,0.15508510285346577,,7.7797528041214825,bea,"BEA 2023 industry input 484 -> 327, share 0.0302. Sector proxy, not a verified company contract."
+NEE,FF_BldMt,,-0.011378394217390786,,-0.5310259609684542,bea,"BEA 2023 industry input 22 -> 327, share 0.0270. Sector proxy, not a verified company contract."
+sp500,FF_Paper,0.6720095014906315,0.1718191319895696,24.89261633592488,4.111227293351813,index,Market exposure estimated on 2021-2023 returns
+FF_Chems,FF_Paper,,0.5026973161917474,,14.750529202601284,bea,"BEA 2023 industry input 325 -> 322, share 0.0388. Sector proxy, not a verified company contract."
+NEE,FF_Paper,,0.0482887429634887,,2.804033601359251,bea,"BEA 2023 industry input 22 -> 322, share 0.0287. Sector proxy, not a verified company contract."
+FF_FabPr,FF_Paper,,-0.025144603875048924,,-2.469815724187324,bea,"BEA 2023 industry input 332 -> 322, share 0.0270. Sector proxy, not a verified company contract."
+sp500,FF_Boxes,0.8192813837339491,0.10594625964943127,22.616511690468897,1.9020115218539204,index,Market exposure estimated on 2021-2023 returns
+FF_Chems,FF_Boxes,,0.6397330226197465,,14.084043306861338,bea,"BEA 2023 industry input 325 -> 322, share 0.0388. Sector proxy, not a verified company contract."
+NEE,FF_Boxes,,0.09318352503239768,,4.059793988474302,bea,"BEA 2023 industry input 22 -> 322, share 0.0287. Sector proxy, not a verified company contract."
+FF_FabPr,FF_Boxes,,0.008297079061412416,,0.6114663032624535,bea,"BEA 2023 industry input 332 -> 322, share 0.0270. Sector proxy, not a verified company contract."
+sp500,FF_Food,0.43749377908414705,0.14719169774883306,17.416114315914,4.066372902764244,index,Market exposure estimated on 2021-2023 returns
+FF_Agric,FF_Food,,0.05077191137532344,,2.799929183176824,bea,"BEA 2023 industry input 111CA -> 311FT, share 0.2389. Sector proxy, not a verified company contract."
+ODFL,FF_Food,,-0.018633403867844595,,-1.2278707320793072,bea,"BEA 2023 industry input 484 -> 311FT, share 0.0328. Sector proxy, not a verified company contract."
+FF_Paper,FF_Food,,0.4140368825780357,,13.569522875875956,bea,"BEA 2023 industry input 322 -> 311FT, share 0.0226. Sector proxy, not a verified company contract."
+sp500,FF_Agric,0.6921941975540178,-0.0868074540786959,15.28064988883758,-1.1691479332197185,index,Market exposure estimated on 2021-2023 returns
+FF_Food,FF_Agric,,0.14315923226965657,,2.456356775229289,bea,"BEA 2023 industry input 311FT -> 111CA, share 0.0649. Sector proxy, not a verified company contract."
+FF_Chems,FF_Agric,,0.8009806040755227,,14.516676143183034,bea,"BEA 2023 industry input 325 -> 111CA, share 0.0480. Sector proxy, not a verified company contract."
+ODFL,FF_Agric,,-0.06220104523845052,,-2.297403142567329,bea,"BEA 2023 industry input 484 -> 111CA, share 0.0224. Sector proxy, not a verified company contract."
+sp500,FF_Soda,0.5564211100650573,0.3676445089537341,21.208610233919778,8.980197130651923,index,Market exposure estimated on 2021-2023 returns
+FF_Agric,FF_Soda,,0.0018485895604141572,,0.09013592673554759,bea,"BEA 2023 industry input 111CA -> 311FT, share 0.2389. Sector proxy, not a verified company contract."
+ODFL,FF_Soda,,0.001818019478903754,,0.10592363614659862,bea,"BEA 2023 industry input 484 -> 311FT, share 0.0328. Sector proxy, not a verified company contract."
+FF_Paper,FF_Soda,,0.2756587288614625,,7.987873803475747,bea,"BEA 2023 industry input 322 -> 311FT, share 0.0226. Sector proxy, not a verified company contract."
+sp500,FF_Beer,0.518053465335615,0.332893190336059,20.010301717554984,8.224774799134646,index,Market exposure estimated on 2021-2023 returns
+FF_Agric,FF_Beer,,0.0013527512604716851,,0.06671702882189134,bea,"BEA 2023 industry input 111CA -> 311FT, share 0.2389. Sector proxy, not a verified company contract."
+ODFL,FF_Beer,,0.004562664581004072,,0.26888972669184796,bea,"BEA 2023 industry input 484 -> 311FT, share 0.0328. Sector proxy, not a verified company contract."
+FF_Paper,FF_Beer,,0.265729512280907,,7.788620690448158,bea,"BEA 2023 industry input 322 -> 311FT, share 0.0226. Sector proxy, not a verified company contract."
+sp500,FF_Meals,0.9065341723831045,0.8940098615070696,39.19876955433209,30.878903199531873,index,Market exposure estimated on 2021-2023 returns
+FF_Food,FF_Meals,,0.07853560091118411,,2.295010339895643,bea,"BEA 2023 industry input 311FT -> 722, share 0.0619. Sector proxy, not a verified company contract."
+NEE,FF_Meals,,-0.02963756107688459,,-1.7286319073158969,bea,"BEA 2023 industry input 22 -> 722, share 0.0208. Sector proxy, not a verified company contract."
+sp500,FF_Softw,1.3359486429925487,1.3359486429925487,52.89062608217026,52.89062608217026,index,Market exposure estimated on 2021-2023 returns
+sp500,FF_Telcm,0.7461683708792614,0.8709747513927873,28.301146925830796,20.886766174268352,index,Market exposure estimated on 2021-2023 returns
+FF_Fun,FF_Telcm,,0.09720252353075884,,5.153249447022549,bea,"BEA 2023 industry input 512 -> 513, share 0.0583. Sector proxy, not a verified company contract."
+NVDA,FF_Telcm,,-0.11918916650440692,,-9.848038716619275,bea,"BEA 2023 industry input 334 -> 513, share 0.0234. Sector proxy, not a verified company contract."
+sp500,FF_BusSv,1.1764164078135804,1.1764164078135804,57.161596438531525,57.161596438531525,index,Market exposure estimated on 2021-2023 returns
+sp500,FF_Insur,0.6615148674100919,0.6615148674100919,25.820985101701414,25.820985101701414,index,Market exposure estimated on 2021-2023 returns
+sp500,FF_Fin,1.1066225986887355,1.1066225986887355,47.35471085314543,47.35471085314543,index,Market exposure estimated on 2021-2023 returns
+sp500,FF_MedEq,0.9507413573132955,1.011975636463036,35.42612794791321,22.455047062917576,index,Market exposure estimated on 2021-2023 returns
+FF_Chems,FF_MedEq,,0.002485792360638825,,0.058820082594892235,bea,"BEA 2023 industry input 325 -> 339, share 0.0344. Sector proxy, not a verified company contract."
+NUE,FF_MedEq,,-0.025447613523349788,,-1.6951766612569044,bea,"BEA 2023 industry input 331 -> 339, share 0.0343. Sector proxy, not a verified company contract."
+FF_FabPr,FF_MedEq,,-0.02512888405632671,,-2.1822165539485394,bea,"BEA 2023 industry input 332 -> 339, share 0.0240. Sector proxy, not a verified company contract."
+sp500,FF_Hlth,0.9252154820260196,0.1997107965272233,28.74940795594367,2.8377112580669377,index,Market exposure estimated on 2021-2023 returns
+FF_Meals,FF_Hlth,,0.09443995176841308,,2.0540037805446474,bea,"BEA 2023 industry input 722 -> 622, share 0.0240. Sector proxy, not a verified company contract."
+FF_MedEq,FF_Hlth,,0.5128577148219676,,13.018349814287337,bea,"BEA 2023 industry input 339 -> 622, share 0.0221. Sector proxy, not a verified company contract."
+FF_Chems,FF_Hlth,,0.15374972782367968,,3.8767904770207617,bea,"BEA 2023 industry input 325 -> 622, share 0.0203. Sector proxy, not a verified company contract."
+sp500,FF_Drugs,0.5836293212842323,0.5836293212842323,24.37533224408591,24.37533224408591,index,Market exposure estimated on 2021-2023 returns
+sp500,FF_Clths,1.2444031100780486,1.011846819652906,31.07942656091754,19.761575902225918,index,Market exposure estimated on 2021-2023 returns
+FF_Txtls,FF_Clths,,0.19273035312363596,,6.967233402239212,bea,"BEA 2023 industry input 313TT -> 315AL, share 0.0732. Sector proxy, not a verified company contract."
+sp500,FF_Rtail,1.098960728459292,1.1052975664450242,43.89869922991578,38.88527736461662,index,Market exposure estimated on 2021-2023 returns
+NEE,FF_Rtail,,-0.008601442650370883,,-0.47152935929053413,bea,"BEA 2023 industry input 22 -> 452, share 0.0308. Sector proxy, not a verified company contract."
+sp500,FF_Fun,1.353904918703007,1.353904918703007,28.069682008609615,28.069682008609615,index,Market exposure estimated on 2021-2023 returns
+sp500,FF_Txtls,1.2066407115227908,0.2691168447615074,23.54271338055519,3.579304889432534,index,Market exposure estimated on 2021-2023 returns
+FF_Chems,FF_Txtls,,1.0283428307625515,,14.83792315808241,bea,"BEA 2023 industry input 325 -> 313TT, share 0.2016. Sector proxy, not a verified company contract."
+FF_Agric,FF_Txtls,,-0.11716343232652704,,-2.8669311244889606,bea,"BEA 2023 industry input 111CA -> 313TT, share 0.0313. Sector proxy, not a verified company contract."
+sp500,FF_Hardw,1.0690990269204195,1.0690990269204195,39.53514044987098,39.53514044987098,index,Market exposure estimated on 2021-2023 returns
+sp500,FF_Chips,1.4076492188916352,1.4076492188916352,53.986040385943916,53.986040385943916,index,Market exposure estimated on 2021-2023 returns
+sp500,FF_Trans,1.0269681734555045,0.8225210496664309,40.814098445762234,22.169663664353596,index,Market exposure estimated on 2021-2023 returns
+VLO,FF_Trans,,0.05272636682573051,,4.519689977671796,bea,"BEA 2023 industry input 324 -> 482, share 0.0428. Sector proxy, not a verified company contract."
+FF_Cnstr,FF_Trans,,0.13876405143414333,,6.095819178358818,bea,"BEA 2023 industry input 23 -> 482, share 0.0321. Sector proxy, not a verified company contract."
+sp500,FF_Hshld,0.6290189863412217,0.6290189863412217,25.78291522030139,25.78291522030139,index,Market exposure estimated on 2021-2023 returns
